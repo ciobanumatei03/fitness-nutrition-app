@@ -1,8 +1,24 @@
 @import "tailwindcss";
 
+* {
+  box-sizing: border-box;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Oxygen, Ubuntu, Cantarell, sans-serif;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: hsl(204, 19%, 95%);
+  --foreground: hsl(0, 9%, 85%);
+  --primary: hsl(243, 75%, 59%); /* Indigo as primary color */
+  --primary-dark: #4338ca;
+  --secondary: #10b981; /* Emerald green as accent */
+  --secondary-dark: #059669;
+  --dark: #1f2937;
+  --light: #f9fafb;
+  --gray: #6b7280;
+  --success: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
 }
 
 @theme inline {
@@ -12,15 +28,59 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--dark);
+}
+
+html,
+body {
+  min-height: 100vh;
+  overflow-y: auto;
+}
+
+.feature-icon {
+  @apply bg-gradient-to-br from-[var(--primary)] to-[var(--secondary)] w-15 h-15 rounded-full flex items-center justify-center mb-5;
+}
+
+.feature-icon svg {
+  @apply w-7 h-7 text-white;
+}
+
+.feature-card {
+  @apply bg-white rounded-2xl p-7 shadow-md transform transition-all duration-300 hover:-translate-y-2;
+}
+
+.feature-title {
+  @apply text-xl font-semibold mb-5;
+}
+
+.feature-description {
+  @apply text-gray-600 opacity-80;
+}
+
+.cta-section {
+  @apply bg-gradient-to-br from-[var(--primary)] to-[var(--secondary)] text-white py-20;
+}
+
+.cta-section h2 {
+  @apply text-4xl font-bold mb-8 text-center;
+}
+
+.cta-section p {
+  @apply text-lg mb-10 text-center max-w-[600px] mx-auto font-medium;
+}
+
+.bg-custom-gradient {
+  background: radial-gradient(
+      65.29% 66.81% at 31.38% 37.3%,
+      rgba(16, 185, 129, 0.34) 0%,
+      rgba(30, 30, 30, 0) 100%
+    ),
+    radial-gradient(
+      88.46% 36.76% at 55.47% 63.24%,
+      rgba(79, 70, 229, 0.45) 0%,
+      rgba(79, 70, 229, 0) 100%
+    ),
+    rgb(18, 18, 18);
 }

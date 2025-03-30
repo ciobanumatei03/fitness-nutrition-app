@@ -1,0 +1,90 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("POSTGRES_PRISMA_URL")
+  directUrl = env("POSTGRES_URL_NON_POOLING")
+}
+
+model User {
+  id String @id @default(cuid())
+  firstName String
+  lastName String
+  email String @unique
+  password String
+  profile Profile?
+  profileStatus String @default("incomplete")
+  createdAt DateTime @default(now())
+}
+
+model Profile {
+  id String @id @default(cuid())
+  userId String @unique
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  age Int
+  height Float
+  weight Float
+  activityLevel String
+  goals String[]
+  preferences Json @default("{}")
+  createdAt DateTime @default(now())
+  workoutPlan WorkoutPlan?
+  nutritionPlan NutritionPlan?
+
+}
+
+model WorkoutPlan {
+  id String @id @default(cuid())
+  profileId String @unique
+  profile Profile? @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  name String
+  workouts Workout[] @relation("WorkoutToPlan")
+  createdAt DateTime @default(now())
+}
+
+model Workout {
+  id String @id @default(cuid())
+  name String
+  type String
+  workoutPlans WorkoutPlan[] @relation("WorkoutToPlan")
+  exercices Exercise[] @relation("WorkoutToExercises")
+  createdAt DateTime @default(now())
+}
+
+model Exercise {
+  id String @id @default(cuid())
+  name String
+  muscleGroup String
+  workouts Workout[] @relation("WorkoutToExercises")
+  createdAt DateTime @default(now())
+}
+
+model NutritionPlan {
+  id String @id @default(cuid())
+  profileId String @unique
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  name String
+  meals Meal[] @relation("NutritionPlanToMeals")
+  createdAt DateTime @default(now())
+}
+
+model Meal {
+  id String @id @default(cuid()) 
+  nutritionPlans NutritionPlan[] @relation("NutritionPlanToMeals")
+  name String
+  calories Int
+  protein Float
+  carbs Float
+  fats Float
+  saturatedFats Float
+  createdAt DateTime @default(now())
+}
+
