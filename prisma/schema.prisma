@@ -14,14 +14,31 @@ datasource db {
   directUrl = env("POSTGRES_URL_NON_POOLING")
 }
 
+enum ProfileStatus {
+  NOT_STARTED
+  GOALS
+  ACTIVITY_LEVEL
+  BODY_METRICS
+  WORKOUT_PREFERENCE
+  DIET_PREFERENCE
+  PERSONAL_INFO
+  COMPLETED
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
 model User {
   id String @id @default(cuid())
   firstName String
   lastName String
   email String @unique
   password String
+  role Role @default(USER)
   profile Profile?
-  profileStatus String @default("incomplete")
+  profileStatus ProfileStatus @default(NOT_STARTED)
   createdAt DateTime @default(now())
 }
 
