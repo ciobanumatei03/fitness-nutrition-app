@@ -31,14 +31,12 @@ export async function GET() {
     });
   }
 
-  const response = {
+  return NextResponse.json({
     user: {
       id: user.id,
       email: user.email,
       role: user.role,
     },
     status: user.profileStatus.toLowerCase().replace(/_/g, "-"),
-  };
-
-  return NextResponse.json(response);
+  });
 }

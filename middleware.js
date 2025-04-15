@@ -1,10 +1,21 @@
 import { NextResponse } from "next/server";
-import { getStepIndex, onBoardingSteps } from "@/lib/onboarding";
+import { getStepIndex } from "@/lib/onboarding";
+
+const PROTECTED_PATHS = ["/", "/account/create"];
 
 export async function middleware(request) {
   const url = request.nextUrl;
   const path = url.pathname;
-  const step = path.split("/").pop();
+
+  if (!PROTECTED_PATHS.some((prefix) => path.startsWith(prefix))) {
+    return NextResponse.next();
+  }
+
+  if (!path.startsWith("/account/create/")) {
+    if (path !== "/") {
+      return NextResponse.next();
+    }
+  }
 
   const response = await fetch(`${url.origin}/api/session`, {
     headers: {
@@ -12,9 +23,7 @@ export async function middleware(request) {
     },
   });
 
-  const data = await response.json();
-  const { user, status } = data;
-  const currentStatus = status === "not-started" ? "goals" : status;
+  const { user, status } = await response.json();
 
   if (user?.role === "ADMIN") {
     return NextResponse.next();
@@ -23,32 +32,39 @@ export async function middleware(request) {
   if (path === "/") {
     if (!user) return NextResponse.next();
     if (status !== "completed") {
-      url.pathname = `/account/create/${currentStatus}`;
-      return NextResponse.redirect(url);
+      const currentStatus = status === "not-started" ? "goals" : status;
+      return NextResponse.redirect(
+        new URL(`/account/create/${currentStatus}`, url)
+      );
     }
     return NextResponse.next();
   }
 
-  if (!path.startsWith("/account/create/")) {
+  const step = path.split("/").pop();
+
+  if (step === "welcome") {
     return NextResponse.next();
   }
 
   if (!user) {
-    if (step === "welcome") return NextResponse.next();
-    url.pathname = "/account/create/welcome";
-    return NextResponse.redirect(url);
+    return NextResponse.redirect(new URL("/account/create/welcome", url));
   }
 
-  if (step === "welcome" || status === "completed") {
+  if (status === "completed") {
     return NextResponse.next();
   }
 
-  if (step !== currentStatus) {
-    url.pathname = `/account/create/${currentStatus}`;
-    return NextResponse.redirect(url);
+  const currentStatus = status === "not-started" ? "goals" : status;
+  const requestedStepIndex = getStepIndex(step);
+  const currentStepIndex = getStepIndex(currentStatus);
+
+  if (requestedStepIndex <= currentStepIndex) {
+    return NextResponse.next();
   }
 
-  return NextResponse.next();
+  return NextResponse.redirect(
+    new URL(`/account/create/${currentStatus}`, url)
+  );
 }
 
 export const config = {
