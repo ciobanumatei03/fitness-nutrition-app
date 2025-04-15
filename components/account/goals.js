@@ -1,14 +1,47 @@
-import GoalsForm from "./goals-form";
+"use client";
 
-export default function Goals() {
+import { useState, useEffect } from "react";
+import { useActionState } from "react";
+import Checkbox from "../ui/checkbox";
+import { GOALS } from "@/lib/constants";
+import NextButton from "../ui/next-button";
+import { submitGoals } from "@/lib/actions";
+import { useRouter } from "next/navigation";
+
+export default function GoalsForm({ step }) {
+  const router = useRouter();
+  const [selectedGoals, setSelectedGoals] = useState([]);
+  const [state, formAction] = useActionState(submitGoals.bind(null, step), {
+    success: false,
+    error: null,
+  });
+
+  useEffect(() => {
+    if (state.success) {
+      router.push(state.redirect);
+    }
+  }, [state.success, state.redirect, router]);
+
+  function toggleGoal(goal) {
+    setSelectedGoals((prev) =>
+      prev.includes(goal) ? prev.filter((g) => g !== goal) : [...prev, goal]
+    );
+  }
+
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen text-white pb-4">
-      <div className="w-full max-w-lg p-15 bg-[rgba(255,255,255,0.1)] backdrop-blur-lg rounded-xl shadow-2xl">
-        <h1 className="text-3xl font-bold text-center mb-6 bg-clip-text text-transparent bg-gradient-to-r from-[var(--primary)] to-[var(--secondary)]">
-          Now let&apos;s select Your Fitness Goals
-        </h1>
-        <GoalsForm />
-      </div>
-    </div>
+    <form action={formAction}>
+      {GOALS.map((goal) => (
+        <Checkbox
+          name="goal"
+          key={goal}
+          label={goal}
+          value={goal}
+          checked={selectedGoals.includes(goal)}
+          onChange={() => toggleGoal(goal)}
+        />
+      ))}
+
+      <NextButton disabled={selectedGoals.length <= 0} />
+    </form>
   );
 }

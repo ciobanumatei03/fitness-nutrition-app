@@ -1,30 +1,34 @@
 "use client";
 
-import { IoChevronBack } from "react-icons/io5";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import BackButton from "./ui/back-button";
+import { useEffect, useRef } from "react";
+
 export default function ProgressBar({ currentStep, totalSteps }) {
-  const router = useRouter();
-  const [progress, setProgress] = useState(0);
+  const progressBarRef = useRef(null);
+  const prevStepRef = useRef(currentStep);
 
   useEffect(() => {
-    const progressPercentage = (currentStep / totalSteps) * 100;
-    setProgress(progressPercentage);
+    const targetProgress = (currentStep / totalSteps) * 100;
+
+    if (prevStepRef.current !== currentStep) {
+      progressBarRef.current.style.width = `${targetProgress}%`;
+
+      prevStepRef.current = currentStep;
+    }
   }, [currentStep, totalSteps]);
 
   return (
-    <div className="fixed top-[80px] left-0 mb-0 z-5 w-full px-4 py-1">
+    <div className="fixed top-[48px] left-0 mb-0 z-5 w-full px-4 py-8">
       <div className="flex items-center h-6 w-full">
-        <button
-          onClick={() => router.back()}
-          className="bg-gray-500 cursor-pointer"
-        >
-          <IoChevronBack size={24} />
-        </button>
+        <BackButton step={currentStep} />
         <div className="w-full mx-4 h-1 bg-gray-600 rounded-lg relative overflow-hidden">
           <div
-            className="absolute top-0 left-0 h-full bg-[var(--secondary)] transition-all duration-300 ease-out"
-            style={{ width: `${progress}%` }}
+            ref={progressBarRef}
+            className="absolute top-0 left-0 h-full bg-[var(--secondary)]"
+            style={{
+              width: `${(currentStep / totalSteps) * 100}%`,
+              transition: "width 0.5s ease-in-out",
+            }}
           />
         </div>
         <span className="text-gray-200 text-sm">

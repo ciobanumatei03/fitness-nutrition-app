@@ -18,10 +18,11 @@ enum ProfileStatus {
   NOT_STARTED
   GOALS
   ACTIVITY_LEVEL
-  BODY_METRICS
   WORKOUT_PREFERENCE
   DIET_PREFERENCE
-  PERSONAL_INFO
+  ALLERGIES
+  PERSONAL_INFO1
+  PERSONAL_INFO2
   COMPLETED
 }
 
@@ -46,16 +47,15 @@ model Profile {
   id String @id @default(cuid())
   userId String @unique
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  age Int
-  height Float
-  weight Float
-  activityLevel String
-  goals String[]
+  age Int?
+  height Float?
+  weight Float?
+  activityLevel String?
+  goals String[] @default([])
   preferences Json @default("{}")
   createdAt DateTime @default(now())
   workoutPlan WorkoutPlan?
   nutritionPlan NutritionPlan?
-
 }
 
 model WorkoutPlan {

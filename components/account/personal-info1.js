@@ -1,14 +1,85 @@
-import PersonalInfo1Form from "./personal-info1-form";
+"use client";
+import Radio from "../ui/radio";
+import RadioGroup from "../ui/radio-group";
+import Select from "../ui/select";
+import Input from "../ui/input";
+import { COUNTRIES } from "@/lib/countries";
+import NextButton from "../ui/next-button";
+import { useActionState } from "react";
+import { submitPersonalInfo1 } from "@/lib/actions";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+export default function PersonalInfo1Form({ step }) {
+  const router = useRouter();
+  const [selectedSex, setSelectedSex] = useState("");
 
-export default function PersonalInfo1() {
+  const [state, formAction] = useActionState(submitPersonalInfo1, {
+    sex: "",
+    dob: "",
+    country: "Romania",
+    errors: {},
+  });
+
+  const handleSexChange = (value) => {
+    setSelectedSex(value);
+  };
+
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen text-white pb-4">
-      <div className="w-full max-w-lg p-15 bg-[rgba(255,255,255,0.1)] backdrop-blur-lg rounded-xl shadow-2xl">
-        <h1 className="text-3xl font-bold text-center mb-6 bg-clip-text text-transparent bg-gradient-to-r from-[var(--primary)] to-[var(--secondary)]">
-          Let&apos;s gather more information about you
-        </h1>
-        <PersonalInfo1Form />
+    <form action={formAction} className="space-y-8 p-6 text-white">
+      <div>
+        <label className="font-bold text-lg mb-2 block">
+          Please select which sex we should use to calculate your calorie needs.
+        </label>
+        <RadioGroup name="sex" className="flex gap-6 mb-2">
+          <Radio
+            value="male"
+            label="Male"
+            name="sex"
+            checked={selectedSex === "male"}
+            onChange={(e) => handleSexChange(e.target.value)}
+          />
+          <Radio
+            value="female"
+            label="Female"
+            name="sex"
+            checked={selectedSex === "female"}
+            onChange={(e) => handleSexChange(e.target.value)}
+          />
+        </RadioGroup>
+        {state.errors?.sex && (
+          <p className="text-red-400 text-sm mt-1">{state.errors.sex}</p>
+        )}
       </div>
-    </div>
+
+      <div>
+        <label className="font-bold text-lg mb-2 block">
+          When were you born?
+        </label>
+        <Input
+          label="mm/dd/yyyy"
+          name="dob"
+          type="date"
+          error={state.errors?.dob}
+        />
+      </div>
+
+      <div>
+        <label className="font-bold text-lg mb-2 block">
+          Where do you live?
+        </label>
+        <Select name="country" options={COUNTRIES} defaultValue="Romania" />
+        {state.errors?.country && (
+          <p className="text-red-400 text-sm mt-1">{state.errors.country}</p>
+        )}
+      </div>
+
+      <div className="mt-10">
+        <p className="text-sm text-gray-300 mb-0 text-center">
+          We use this information to calculate an accurate calorie goal for you.
+        </p>
+
+        <NextButton />
+      </div>
+    </form>
   );
 }

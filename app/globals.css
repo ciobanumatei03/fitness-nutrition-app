@@ -83,4 +83,18 @@ body {
       rgba(79, 70, 229, 0) 100%
     ),
     rgb(18, 18, 18);
+  background-attachment: fixed;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-in forwards;
 }

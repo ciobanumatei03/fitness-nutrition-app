@@ -16,9 +16,7 @@ export default function Input({
       } `}
     >
       <legend
-        className={`px-2 text-[1rem] transition-all duration-300 ${
-          value ? "text-sm text-[hsl(242,62%,85%)]" : "text-gray-200"
-        }`}
+        className={`px-2 text-[14px] text-white transition-all duration-300`}
       >
         {label}
       </legend>
@@ -28,7 +26,9 @@ export default function Input({
         name={name}
         defaultValue={value}
         placeholder={placeholder}
-        className="w-full bg-transparent text-white text-lg focus:outline-none placeholder-gray-400"
+        className={`w-full bg-transparent text-white text-lg focus:outline-none placeholder-gray-400 ${
+          type === "number" ? "appearance-none" : ""
+        }`}
       />
 
       {error && <p className="text-red-400 text-sm mt-2">{error}</p>}

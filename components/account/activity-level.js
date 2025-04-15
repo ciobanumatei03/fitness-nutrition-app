@@ -1,14 +1,41 @@
-import ActivityLevelForm from "./activity-level-form";
+"use client";
 
-export default function ActivityLevel() {
+import { useState, useEffect } from "react";
+import Checkbox from "../ui/checkbox";
+import { ACTIVITY_LEVELS } from "@/lib/constants";
+import NextButton from "../ui/next-button";
+import { submitActivityLevel } from "@/lib/actions";
+import { useActionState } from "react";
+import { useRouter } from "next/navigation";
+
+export default function ActivityLevel({ step }) {
+  const [selectedLevel, setSelectedLevel] = useState("");
+  const router = useRouter();
+  const [state, formAction] = useActionState(
+    submitActivityLevel.bind(null, step),
+    { success: false, error: null }
+  );
+
+  useEffect(() => {
+    if (state.success) {
+      router.push(state.redirect);
+    }
+  }, [state.success, state.redirect, router]);
+
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen text-white pb-4">
-      <div className="w-full max-w-lg p-15 bg-[rgba(255,255,255,0.1)] backdrop-blur-lg rounded-xl shadow-2xl">
-        <h1 className="text-3xl font-bold text-center mb-6 bg-clip-text text-transparent bg-gradient-to-r from-[var(--primary)] to-[var(--secondary)]">
-          How active are you in daily life?
-        </h1>
-        <ActivityLevelForm />
-      </div>
-    </div>
+    <form action={formAction}>
+      {ACTIVITY_LEVELS.map((level) => (
+        <Checkbox
+          name="activity-level"
+          key={level.split(" ")[0]}
+          label={level}
+          value={level}
+          checked={selectedLevel === level}
+          onChange={() => setSelectedLevel(level)}
+        />
+      ))}
+
+      <NextButton disabled={!selectedLevel} />
+    </form>
   );
 }

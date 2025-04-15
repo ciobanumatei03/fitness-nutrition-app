@@ -1,14 +1,51 @@
-import WorkoutPreferenceForm from "./workout-preference-form";
+"use client";
 
-export default function WorkoutPreferences() {
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import Checkbox from "../ui/checkbox";
+import { WORKOUT_PREFERENCES } from "@/lib/constants";
+import NextButton from "../ui/next-button";
+import { useActionState } from "react";
+import { submitWorkoutPreferences } from "@/lib/actions";
+
+export default function WorkoutPreferenceForm({ step }) {
+  const [selectedWorkouts, setSelectedWorkouts] = useState([]);
+  const router = useRouter();
+  const [state, formAction] = useActionState(
+    submitWorkoutPreferences.bind(null, step),
+    {
+      success: false,
+      error: null,
+    }
+  );
+
+  useEffect(() => {
+    if (state.success) {
+      router.push(state.redirect);
+    }
+  }, [state.success, state.redirect, router]);
+  function toggleWorkout(workout) {
+    setSelectedWorkouts((prev) =>
+      prev.includes(workout)
+        ? prev.filter((w) => w !== workout)
+        : [...prev, workout]
+    );
+  }
+
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen text-white pb-4">
-      <div className="w-full max-w-lg p-10 bg-[rgba(255,255,255,0.1)] backdrop-blur-lg rounded-xl shadow-2xl">
-        <h1 className="text-3xl font-bold text-center mb-6 bg-clip-text text-transparent bg-gradient-to-r from-[var(--primary)] to-[var(--secondary)]">
-          Choose Your Workout Preferences
-        </h1>
-        <WorkoutPreferenceForm />
-      </div>
-    </div>
+    <form action={formAction}>
+      {WORKOUT_PREFERENCES.map((workout) => (
+        <Checkbox
+          name="workout"
+          key={workout}
+          label={workout}
+          value={workout}
+          checked={selectedWorkouts.includes(workout)}
+          onChange={() => toggleWorkout(workout)}
+        />
+      ))}
+
+      <NextButton disabled={selectedWorkouts.length <= 0} />
+    </form>
   );
 }

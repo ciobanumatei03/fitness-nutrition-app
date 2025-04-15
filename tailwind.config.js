@@ -8,28 +8,18 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        primary: {
-          DEFAULT: "#4f46e5",
-          light: "#6366f1",
-          dark: "#4338ca",
-          hover: "#3730a3",
-        },
-        secondary: {
-          DEFAULT: "#10b981",
-          light: "#34d399",
-          dark: "#059669",
-          hover: "#047857",
-        },
-        background: {
-          DEFAULT: "#0f172a",
-          light: "#1e293b",
-          dark: "#020617",
-        },
-        text: {
-          DEFAULT: "#f8fafc",
-          muted: "#94a3b8",
-          dark: "#1e293b",
-        },
+        primary: "var(--primary)",
+        "primary-dark": "var(--primary-dark)",
+        secondary: "var(--secondary)",
+        "secondary-dark": "var(--secondary-dark)",
+        background: "var(--background)",
+        foreground: "var(--foreground)",
+        dark: "var(--dark)",
+        light: "var(--light)",
+        gray: "var(--gray)",
+        success: "var(--success)",
+        danger: "var(--danger)",
+        warning: "var(--warning)",
       },
       fontFamily: {
         sans: ["var(--font-inter)"],

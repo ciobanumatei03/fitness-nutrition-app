@@ -1,15 +1,47 @@
-import AllergiesForm from "./allergies-form";
+"use client";
 
-export default function Allergies() {
+import { ALLERGIES } from "@/lib/constants";
+import Checkbox from "@/components/ui/checkbox";
+import { useState, useEffect } from "react";
+import NextButton from "../ui/next-button";
+import { submitAllergies } from "@/lib/actions";
+import { useActionState } from "react";
+import { useRouter } from "next/navigation";
+
+export default function AllergiesForm({ step }) {
+  const [selectedAllergies, setSelectedAllergies] = useState([]);
+  const router = useRouter();
+  const [state, formAction] = useActionState(submitAllergies.bind(null, step), {
+    success: false,
+    error: null,
+  });
+
+  useEffect(() => {
+    if (state.success) {
+      router.push(state.redirect);
+    }
+  }, [state.success, state.redirect, router]);
+
+  function toggleAllergy(allergy) {
+    setSelectedAllergies((prev) =>
+      prev.includes(allergy)
+        ? prev.filter((a) => a !== allergy)
+        : [...prev, allergy]
+    );
+  }
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen text-white pb-4">
-      <div className="w-full max-w-lg p-15 bg-[rgba(255,255,255,0.1)] backdrop-blur-lg rounded-xl shadow-2xl">
-        <h1 className="text-3xl font-bold text-center mb-6 bg-clip-text text-transparent bg-gradient-to-r from-[var(--primary)] to-[var(--secondary)]">
-          Do you have any allergies or intolerances?
-          <p className="text-sm text-gray-200 mt-1">Select all that apply</p>
-        </h1>
-        <AllergiesForm />
-      </div>
-    </div>
+    <form action={formAction}>
+      {ALLERGIES.map((allergy) => (
+        <Checkbox
+          key={allergy}
+          name="allergy"
+          label={allergy}
+          value={allergy}
+          checked={selectedAllergies.includes(allergy)}
+          onChange={() => toggleAllergy(allergy)}
+        />
+      ))}
+      <NextButton disabled={selectedAllergies.length <= 0} />
+    </form>
   );
 }

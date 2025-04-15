@@ -9,7 +9,7 @@ export default function Checkbox({ label, checked, onChange, name }) {
       }`}
     >
       <div
-        className={`w-6 h-6 flex items-center justify-center rounded-md border-2 transition-all duration-300
+        className={`flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-md border-2 my-auto transition-all duration-300
         ${
           checked
             ? "border-[var(--primary)] bg-[var(--primary)] scale-110"
