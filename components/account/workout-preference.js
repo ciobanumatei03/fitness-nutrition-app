@@ -45,7 +45,7 @@ export default function WorkoutPreferenceForm({ step }) {
         />
       ))}
 
-      <NextButton disabled={selectedWorkouts.length <= 0} />
+      <NextButton disabled={selectedWorkouts.length <= 0} text="Next" />
     </form>
   );
 }

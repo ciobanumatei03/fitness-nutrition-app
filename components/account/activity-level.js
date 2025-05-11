@@ -35,7 +35,7 @@ export default function ActivityLevel({ step }) {
         />
       ))}
 
-      <NextButton disabled={!selectedLevel} />
+      <NextButton disabled={!selectedLevel} text="Next" />
     </form>
   );
 }

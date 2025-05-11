@@ -4,6 +4,7 @@ import Input from "./ui/input";
 import { useRouter } from "next/navigation";
 import { useActionState } from "react";
 import { redirect } from "next/navigation";
+import NextButton from "./ui/next-button";
 
 export default function RegisterForm({ action }) {
   const router = useRouter();
@@ -71,9 +72,7 @@ export default function RegisterForm({ action }) {
         >
           Back
         </button>
-        <button className="flex-1 bg-[var(--primary)] text-amber-50 py-3 rounded-lg text-lg font-semibold shadow-lg hover:bg-[var(--primary-dark)] transition-all duration-300 disabled:bg-gray-500 cursor-pointer">
-          Continue
-        </button>
+        <NextButton text="Continue" />
       </div>
     </form>
   );

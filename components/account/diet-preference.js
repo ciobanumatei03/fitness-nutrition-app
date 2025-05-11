@@ -44,7 +44,7 @@ export default function DietPreferenceForm({ step }) {
         />
       ))}
 
-      <NextButton disabled={selectedDiets.length <= 0} />
+      <NextButton disabled={selectedDiets.length <= 0} text="Next" />
     </form>
   );
 }

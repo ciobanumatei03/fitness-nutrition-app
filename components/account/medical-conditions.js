@@ -1,0 +1,52 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import Checkbox from "../ui/checkbox";
+import { MEDICAL_CONDITIONS } from "@/lib/constants";
+import NextButton from "../ui/next-button";
+import { submitMedicalConditions } from "@/lib/actions";
+import { useActionState } from "react";
+
+export default function MedicalConditionsForm({ step }) {
+  const [selectedConditions, setSelectedConditions] = useState([]);
+  const router = useRouter();
+  const [state, formAction] = useActionState(
+    submitMedicalConditions.bind(null, step),
+    {
+      success: false,
+      error: null,
+    }
+  );
+
+  useEffect(() => {
+    if (state.success) {
+      router.push(state.redirect);
+    }
+  }, [state.success, state.redirect, router]);
+
+  function toggleCondition(condition) {
+    setSelectedConditions((prev) =>
+      prev.includes(condition)
+        ? prev.filter((c) => c !== condition)
+        : [...prev, condition]
+    );
+  }
+
+  return (
+    <form action={formAction}>
+      {MEDICAL_CONDITIONS.map((condition) => (
+        <Checkbox
+          key={condition}
+          name="medical-condition"
+          label={condition}
+          value={condition}
+          checked={selectedConditions.includes(condition)}
+          onChange={() => toggleCondition(condition)}
+        />
+      ))}
+
+      <NextButton disabled={selectedConditions.length <= 0} text="Next" />
+    </form>
+  );
+}

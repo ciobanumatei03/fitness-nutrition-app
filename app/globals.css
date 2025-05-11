@@ -9,7 +9,7 @@
 :root {
   --background: hsl(204, 19%, 95%);
   --foreground: hsl(0, 9%, 85%);
-  --primary: hsl(243, 75%, 59%); /* Indigo as primary color */
+  --primary: hsl(243, 75%, 63%); /* Indigo as primary color */
   --primary-dark: #4338ca;
   --secondary: #10b981; /* Emerald green as accent */
   --secondary-dark: #059669;
@@ -79,7 +79,7 @@ body {
     ),
     radial-gradient(
       88.46% 36.76% at 55.47% 63.24%,
-      rgba(79, 70, 229, 0.45) 0%,
+      hsla(243, 75%, 59%, 0.45) 0%,
       rgba(79, 70, 229, 0) 100%
     ),
     rgb(18, 18, 18);
@@ -97,4 +97,20 @@ body {
 
 .animate-fade-in {
   animation: fadeIn 0.3s ease-in forwards;
+}
+
+.text-gradient {
+  @apply bg-gradient-to-r from-[var(--primary)] to-[var(--secondary)] text-transparent bg-clip-text;
+}
+
+.card {
+  @apply bg-[rgba(255,250,240,0.9)] border border-[rgba(0,0,0,0.05)] backdrop-blur-sm shadow-[0_8px_30px_rgba(0,0,0,0.1)] rounded-[28px] p-6 flex flex-col items-center relative overflow-hidden transition-transform hover:scale-102 duration-300;
+}
+
+.active {
+  @apply bg-[var(--primary)] text-[var(--secondary)];
+}
+
+.header-gradient {
+  @apply bg-gradient-to-r from-[#defff8] to-[#029bb6] transition-all duration-300 brightness-105 hover:brightness-110;
 }

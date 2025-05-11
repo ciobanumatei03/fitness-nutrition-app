@@ -41,7 +41,7 @@ export default function GoalsForm({ step }) {
         />
       ))}
 
-      <NextButton disabled={selectedGoals.length <= 0} />
+      <NextButton disabled={selectedGoals.length <= 0} text="Next" />
     </form>
   );
 }

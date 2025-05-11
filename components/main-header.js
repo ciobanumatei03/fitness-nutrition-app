@@ -1,41 +1,70 @@
 import { MdOutlineFitnessCenter } from "react-icons/md";
+import SignOutButton from "./ui/sign-out-button";
 import Link from "next/link";
 import Logo from "./logo";
-export default function MainHeader() {
+import { signOut } from "@/app/auth";
+import NavLink from "./nav-link";
+export default function MainHeader({ session }) {
+  const isLoggedIn = !!session?.user;
+
   return (
-    <header className="w-full bg-white p-4 shadow-md fixed top-0 z-100">
-      <nav className="flex items-center justify-between gap-4 mx-10">
-        <Logo />
-        <ul className="flex items-center gap-7 text-[var(--dark)] font-medium">
-          <li>
-            <Link
-              className="hover:text-[var(--primary)] transition-all duration-200"
-              href="/"
-            >
-              Workouts
-            </Link>
-          </li>
-          <li>
-            <Link
-              className="hover:text-[var(--primary)] transition-all duration-200"
-              href="/"
-            >
-              Nutrition
-            </Link>
-          </li>
-        </ul>
-        <div className="flex items-center gap-4 text-[var(--dark)]">
-          <Link
-            href="/account/sign-in"
-            className="bg-white text-[var(--primary)] font-semibold px-4 py-2 rounded-md border-[var(--primary)] border-1 hover:bg-[var(--primary)] hover:text-white transition-all duration-300 cursor-pointer"
-          >
-            Login
-          </Link>
-          <button className="bg-[var(--primary)] text-white font-semibold px-4 py-2 rounded-md border-[var(--primary)] border-1 hover:bg-[var(--primary-dark)] hover:text-white transition-all duration-300 cursor-pointer">
-            Sign Up
-          </button>
+    <header className="w-full header-gradient px-6 py-2 fixed top-0 z-200 text-center">
+      <div className="w-full mx-auto p-0 box-border sm:w-[90%] md:w-[80%] lg:w-[70%] xl:w-[60%]">
+        <nav className="flex items-center justify-between gap-4 mx-10">
+          <Logo />
+          {isLoggedIn ? (
+            <div className="flex items-center gap-4">
+              <span className="font-medium text-sm text-gray-700 border-r border-gray-300 pr-4">
+                Salut,{" "}
+                <Link
+                  href="/settings"
+                  className="hover:text-amber-500 text-blue-500 font-semibold"
+                >
+                  {session.user.firstName}
+                </Link>
+              </span>
+              <form
+                action={async () => {
+                  "use server";
+                  await signOut();
+                }}
+              >
+                <button
+                  type="submit"
+                  className="text-sm text-gray-700 hover:text-red-500 border px-3 py-1 rounded-md border-gray-200 hover:border-red-400 transition-all duration-200 cursor-pointer"
+                >
+                  Sign Out
+                </button>
+              </form>
+            </div>
+          ) : (
+            <div className="flex items-center gap-3">
+              <Link
+                href="/account/sign-in"
+                className="text-sm text-[var(--primary)] font-semibold hover:bg-gray-300 px-3 py-1.5 rounded-md transition-all duration-200"
+              >
+                Login
+              </Link>
+              <Link
+                href="/account/create"
+                className="text-sm bg-[var(--primary)] text-white px-4 py-1.5 rounded-md hover:bg-[var(--primary-dark)] transition"
+              >
+                Sign Up
+              </Link>
+            </div>
+          )}
+        </nav>
+      </div>
+      {isLoggedIn && (
+        <div className="w-full bg-gradient-to-r from-[var(--primary)] to-[var(--secondary)] shadow-inner fixed top-[80px] z-50 left-0">
+          <nav className="flex justify-center gap-12">
+            <NavLink href="/">My Home</NavLink>
+            <NavLink href="/nutrition">Nutrition</NavLink>
+            <NavLink href="/workouts">Workouts</NavLink>
+            <NavLink href="/settings">Settings</NavLink>
+          </nav>
         </div>
-      </nav>
+      )}
     </header>
   );
 }

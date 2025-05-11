@@ -41,7 +41,7 @@ export default function AllergiesForm({ step }) {
           onChange={() => toggleAllergy(allergy)}
         />
       ))}
-      <NextButton disabled={selectedAllergies.length <= 0} />
+      <NextButton disabled={selectedAllergies.length <= 0} text="Next" />
     </form>
   );
 }

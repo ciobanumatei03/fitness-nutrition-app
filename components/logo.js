@@ -1,16 +1,19 @@
 import Link from "next/link";
-import { MdOutlineFitnessCenter } from "react-icons/md";
-
+import Image from "next/image";
 export default function Logo() {
   return (
-    <div>
-      <Link
-        className="flex items-center gap6 justify-center text-2xl font-bold text-[var(--primary)]"
-        href="/"
-      >
-        <MdOutlineFitnessCenter color="000000" size={32} className="mr-2" />
-        <span>Fitness App</span>
-      </Link>
-    </div>
+    <Link href="/" className="flex items-center gap-3">
+      <Image
+        src="/images/logo.png"
+        alt="logo"
+        width={64}
+        height={64}
+        quality={100}
+        priority
+      />
+      <span className="text-xl font-bold text-[var(--primary)]">
+        Fitness App
+      </span>
+    </Link>
   );
 }

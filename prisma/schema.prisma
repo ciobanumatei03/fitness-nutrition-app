@@ -21,6 +21,7 @@ enum ProfileStatus {
   WORKOUT_PREFERENCE
   DIET_PREFERENCE
   ALLERGIES
+  MEDICAL_CONDITIONS
   PERSONAL_INFO1
   PERSONAL_INFO2
   COMPLETED
@@ -47,15 +48,21 @@ model Profile {
   id String @id @default(cuid())
   userId String @unique
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  age Int?
+  sex String?
+  dob DateTime?
+  countryOfResidence String?
   height Float?
   weight Float?
+  goalWeight Float?
   activityLevel String?
   goals String[] @default([])
   preferences Json @default("{}")
+  medicalConditions String[] @default([])
   createdAt DateTime @default(now())
   workoutPlan WorkoutPlan?
-  nutritionPlan NutritionPlan?
+  nutritionPlan NutritionPlan? @relation(fields: [nutritionPlanId], references: [id])
+  nutritionPlanId String?
+  mealLogs MealLog[]
 }
 
 model WorkoutPlan {
@@ -86,11 +93,16 @@ model Exercise {
 
 model NutritionPlan {
   id String @id @default(cuid())
-  profileId String @unique
-  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
   name String
+  type String
+  imageUrl String?
+  dailyCalories Int
+  dailyProtein Float
+  dailyCarbs Float
+  dailyFats Float
   meals Meal[] @relation("NutritionPlanToMeals")
   createdAt DateTime @default(now())
+  profiles Profile[]
 }
 
 model Meal {
@@ -101,7 +113,66 @@ model Meal {
   protein Float
   carbs Float
   fats Float
-  saturatedFats Float
+  createdAt DateTime @default(now())
+  mealFoods MealFood[]
+}
+
+model FoodItem {
+  id String @id @default(cuid())
+  name String
+  brand String?
+  imageUrl String?
+  calories Float
+  protein Float
+  carbs Float
+  fats Float
+  sourceId String?
+  foodLogs FoodLog[]
+  mealFoods MealFood[]
   createdAt DateTime @default(now())
 }
 
+model MealLog {
+  id String @id @default(cuid())
+  profileId String
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  date DateTime
+  mealType String
+  foodLogs FoodLog[]
+  createdAt DateTime @default(now())
+}
+
+model FoodLog {
+  id String @id @default(cuid())
+  mealLogId String
+  mealLog MealLog @relation(fields: [mealLogId], references: [id], onDelete: Cascade)
+
+  foodItemId String?
+  foodItem FoodItem? @relation(fields: [foodItemId], references: [id])
+
+  name String
+  quantity Float
+  unit String
+  calories Float
+  protein Float
+  carbs Float
+  fats Float
+}
+
+model MealFood {
+  id String @id @default(cuid())
+  mealId String
+  meal Meal @relation(fields: [mealId], references: [id], onDelete: Cascade)
+
+  foodItemId String?
+  foodItem FoodItem? @relation(fields: [foodItemId], references: [id])
+
+  name String
+  quantity Float
+  unit String
+  calories Float
+  protein Float
+  carbs Float
+  fats Float
+}

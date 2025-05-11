@@ -146,7 +146,7 @@ export default async function Home() {
                     />
                   </svg>
                 </div>
-                <h3 className="feature-title">Reminderd &amp; Notifications</h3>
+                <h3 className="feature-title">Reminders &amp; Notifications</h3>
                 <p className="feature-description">
                   Stay on track with customizable workout reminders and
                   motivational notifications
@@ -186,7 +186,7 @@ export default async function Home() {
             </p>
             <Link
               className="bg-white py-[15px] px-[30px] rounded-md text-[var(--primary)] font-semibold w-fit mx-auto text-center block transform transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
-              href="/account"
+              href="/account/create/welcome"
             >
               Start Your Journey Now
             </Link>

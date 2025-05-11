@@ -8,21 +8,35 @@ import NextButton from "../ui/next-button";
 import { useActionState } from "react";
 import { submitPersonalInfo1 } from "@/lib/actions";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 export default function PersonalInfo1Form({ step }) {
   const router = useRouter();
   const [selectedSex, setSelectedSex] = useState("");
-
-  const [state, formAction] = useActionState(submitPersonalInfo1, {
-    sex: "",
-    dob: "",
-    country: "Romania",
-    errors: {},
-  });
+  const [state, formAction] = useActionState(
+    submitPersonalInfo1.bind(null, step),
+    {
+      sex: "",
+      dob: "",
+      country: "Romania",
+      errors: {},
+    }
+  );
 
   const handleSexChange = (value) => {
     setSelectedSex(value);
   };
+
+  useEffect(() => {
+    if (state.sex) {
+      setSelectedSex(state.sex);
+    }
+  }, [state.sex]);
+
+  useEffect(() => {
+    if (state.success) {
+      router.push(state.redirect);
+    }
+  }, [state.success, state.redirect, router]);
 
   return (
     <form action={formAction} className="space-y-8 p-6 text-white">
@@ -34,18 +48,17 @@ export default function PersonalInfo1Form({ step }) {
           <Radio
             value="male"
             label="Male"
-            name="sex"
             checked={selectedSex === "male"}
             onChange={(e) => handleSexChange(e.target.value)}
           />
           <Radio
             value="female"
             label="Female"
-            name="sex"
             checked={selectedSex === "female"}
             onChange={(e) => handleSexChange(e.target.value)}
           />
         </RadioGroup>
+        {selectedSex && <input type="hidden" name="sex" value={selectedSex} />}
         {state.errors?.sex && (
           <p className="text-red-400 text-sm mt-1">{state.errors.sex}</p>
         )}
@@ -78,7 +91,7 @@ export default function PersonalInfo1Form({ step }) {
           We use this information to calculate an accurate calorie goal for you.
         </p>
 
-        <NextButton />
+        <NextButton text="Next" />
       </div>
     </form>
   );

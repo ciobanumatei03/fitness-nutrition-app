@@ -27,7 +27,7 @@ export default function ProgressBar({ currentStep, totalSteps }) {
             className="absolute top-0 left-0 h-full bg-[var(--secondary)]"
             style={{
               width: `${(currentStep / totalSteps) * 100}%`,
-              transition: "width 0.5s ease-in-out",
+              transition: "width 2s ease-in-out",
             }}
           />
         </div>

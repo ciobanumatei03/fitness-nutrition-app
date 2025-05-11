@@ -2,7 +2,6 @@ export default function Input({
   label,
   type = "text",
   name,
-  value,
   placeholder,
   error,
 }) {
@@ -24,7 +23,6 @@ export default function Input({
       <input
         type={type}
         name={name}
-        defaultValue={value}
         placeholder={placeholder}
         className={`w-full bg-transparent text-white text-lg focus:outline-none placeholder-gray-400 ${
           type === "number" ? "appearance-none" : ""

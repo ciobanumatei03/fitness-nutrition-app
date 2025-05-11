@@ -1,7 +1,7 @@
 export default function Checkbox({ label, checked, onChange, name }) {
   return (
     <label
-      className={`flex items-center w-full px-4 py-3 rounded-lg cursor-pointer transition-all duration-300 mb-5
+      className={`flex items-center w-full px-4 py-3 rounded-lg cursor-pointer mb-5
       ${
         checked
           ? "border-2 border-[var(--primary)] bg-[rgba(255,255,255,0.1)] shadow-[var(--primary)] scale-105"

@@ -21,7 +21,7 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
           where: {
             email: credentials.email,
           },
-          select: { id: true, email: true, password: true },
+          select: { id: true, email: true, firstName: true, password: true },
         });
         if (
           !user ||
@@ -29,7 +29,7 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
         ) {
           throw new Error("Invalid credentials");
         }
-        return { id: user.id, email: user.email };
+        return { id: user.id, email: user.email, firstName: user.firstName };
       },
     }),
   ],
@@ -37,11 +37,13 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
+        token.firstName = user.firstName;
       }
       return token;
     },
     async session({ session, token }) {
       session.user.id = token.id;
+      session.user.firstName = token.firstName;
       return session;
     },
   },

@@ -2,11 +2,13 @@
 
 import { useFormStatus } from "react-dom";
 import LoadingSpinner from "./loading-spinner";
-export default function NextButton({ disabled }) {
+export default function NextButton({ disabled, text }) {
   const { pending } = useFormStatus();
   return (
     <button
-      className={`mt-6 w-full bg-[var(--primary)] text-white py-3 rounded-lg text-lg font-semibold shadow-lg cursor-pointer
+      className={`${
+        text !== "Continue" && text !== "Login" ? "w-full mt-6" : ""
+      } bg-[var(--primary)] flex-1 text-white py-3 rounded-lg text-lg font-semibold shadow-lg cursor-pointer
         ${
           disabled || pending
             ? "opacity-50 cursor-auto"
@@ -14,7 +16,7 @@ export default function NextButton({ disabled }) {
         }`}
       disabled={disabled || pending}
     >
-      {pending ? <LoadingSpinner /> : "Next"}
+      {pending ? <LoadingSpinner /> : text}
     </button>
   );
 }
