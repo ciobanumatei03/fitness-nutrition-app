@@ -54,7 +54,7 @@ export default async function NutritionPage() {
               key={plan.id}
               className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl transition-all transform hover:-translate-y-1"
             >
-              <div className="relative w-full aspect-[5/4] bg-gray-100">
+              <div className="relative w-full aspect-[1/1] bg-gray-100">
                 <Image
                   src={plan.imageUrl}
                   alt={plan.name}
@@ -100,7 +100,7 @@ export default async function NutritionPage() {
                   </div>
                 </div>
                 <Link
-                  href={`/nutrition/plan/${plan.id}`}
+                  href={`/nutrition/${plan.type}/details`}
                   className="block w-full text-center bg-[var(--primary)] text-white px-6 py-3 rounded-xl hover:bg-[var(--primary-dark)] transition font-semibold"
                 >
                   View Details
@@ -111,7 +111,14 @@ export default async function NutritionPage() {
         </div>
 
         <section className="mt-20 bg-gradient-to-r from-[var(--primary)] to-[var(--primary-dark)] rounded-3xl p-12 text-white relative overflow-hidden">
-          <div className="absolute inset-0 bg-[url('/pattern.png')] opacity-10"></div>
+          <div className="absolute inset-0 opacity-10">
+            <Image
+              src="/patterns/topography.svg"
+              alt=""
+              fill
+              className="object-cover"
+            />
+          </div>
           <div className="relative z-10 max-w-3xl mx-auto text-center">
             <h2 className="text-4xl font-bold mb-4">
               Ready for a Personalized Nutrition Plan?
