@@ -54,7 +54,7 @@ export default async function NutritionPage() {
               key={plan.id}
               className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl transition-all transform hover:-translate-y-1"
             >
-              <div className="relative w-full aspect-[1/1] bg-gray-100">
+              <div className="relative w-full aspect-[3/2] bg-gray-100">
                 <Image
                   src={plan.imageUrl}
                   alt={plan.name}

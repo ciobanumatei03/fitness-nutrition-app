@@ -67,13 +67,13 @@ async function seedPlans() {
       },
     });
 
-    console.log(`✅ Created plan: ${createdPlan.name}`);
+    console.log(`Created plan: ${createdPlan.name}`);
   }
 }
 
 seedPlans()
   .catch((e) => {
-    console.error("❌ Error:", e);
+    console.error("Error:", e);
     process.exit(1);
   })
   .finally(async () => {

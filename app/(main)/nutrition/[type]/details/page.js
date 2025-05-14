@@ -1,11 +1,17 @@
+import { auth } from "@/app/auth";
 import { PrismaClient } from "@prisma/client";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { activateNutritionPlan } from "@/lib/actions";
 
 const prisma = new PrismaClient();
 
 export default async function NutritionDetailsPage({ params }) {
+  const session = await auth();
+  if (!session) {
+    redirect("/account/sign-in");
+  }
   const { type } = await params;
   const plan = await prisma.nutritionPlan.findFirst({
     where: { type: type },
@@ -74,7 +80,7 @@ export default async function NutritionDetailsPage({ params }) {
       </section>
 
       <div className="max-w-6xl mx-auto -mt-10 relative pb-20">
-        <div className="relative aspect-[1/1] w-full rounded-2xl overflow-hidden shadow-2xl transform transition-all hover:scale-[1.01] mb-12">
+        <div className="relative aspect-[4/2] w-full rounded-2xl overflow-hidden shadow-2xl transform transition-all hover:scale-[1.01] mb-12">
           <Image
             src={plan.imageUrl}
             alt={plan.name}
@@ -83,13 +89,8 @@ export default async function NutritionDetailsPage({ params }) {
             priority
           />
 
-          <div className="absolute bottom-0 left-0 p-6">
-            <div className="flex items-center gap-2 mb-2">
-              <span className="bg-emerald-500 h-3 w-3 rounded-full"></span>
-              <span className="text-white text-sm font-medium">
-                {plan.type} Plan
-              </span>
-            </div>
+          <div className="absolute bottom-0 left-0 p-6 flex items-center gap-2">
+            <span className="bg-emerald-500 h-3 w-3 rounded-full"></span>
             <h2 className="text-white text-2xl font-bold">{plan.name}</h2>
           </div>
         </div>
@@ -382,7 +383,7 @@ export default async function NutritionDetailsPage({ params }) {
           </div>
         </section>
 
-        <div className="mt-16">
+        <div className="mt-16 flex justify-between">
           <Link
             href="/nutrition"
             className="inline-flex items-center gap-2 px-6 py-3 bg-gray-100 text-gray-800 rounded-xl font-semibold hover:bg-gray-200 transition"
@@ -401,6 +402,14 @@ export default async function NutritionDetailsPage({ params }) {
             </svg>
             Back to Plans
           </Link>
+          <form action={activateNutritionPlan.bind(null, plan.id)}>
+            <button
+              type="submit"
+              className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl font-bold transition mt-6"
+            >
+              Activate Plan
+            </button>
+          </form>
         </div>
       </div>
     </main>

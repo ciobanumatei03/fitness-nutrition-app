@@ -7,19 +7,60 @@ import {
   MdEmojiEvents,
   MdCalendarToday,
 } from "react-icons/md";
-import prisma from "@/lib/prisma";
+
+import MotivationFocusCards from "./motivation-focus-cards";
+
 export default async function LoggedPage() {
   const session = await auth();
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
 
-  const calories = { consumed: 1200, burned: 300, goal: 2200 };
+  const profile = await prisma.profile.findUnique({
+    where: { userId: session.user.id },
+    include: {
+      nutritionPlan: true,
+      mealLogs: {
+        where: {
+          date: {
+            gte: today,
+            lt: new Date(today.getTime() + 24 * 60 * 60 * 1000),
+          },
+        },
+        include: {
+          foodLogs: true,
+        },
+      },
+    },
+  });
+
+  const total = { calories: 0, protein: 0, carbs: 0, fats: 0 };
+
+  for (const mealLog of profile?.mealLogs || []) {
+    for (const food of mealLog.foodLogs) {
+      total.calories += food.calories;
+      total.protein += food.protein;
+      total.carbs += food.carbs;
+      total.fats += food.fats;
+    }
+  }
+
+  const calories = {
+    consumed: Math.round(total.calories),
+    burned: 0,
+    goal: profile?.nutritionPlan?.dailyCalories,
+  };
   const macros = {
-    protein: 90,
-    carbs: 180,
-    fats: 40,
-    goal: { protein: 120, carbs: 250, fats: 50 },
+    protein: Math.round(total.protein),
+    carbs: Math.round(total.carbs),
+    fats: Math.round(total.fats),
+    goal: {
+      protein: profile?.nutritionPlan?.dailyProtein,
+      carbs: profile?.nutritionPlan?.dailyCarbs,
+      fats: profile?.nutritionPlan?.dailyFats,
+    },
   };
   const weightHistory = [80, 79.5, 79, 78.8, 78.5];
-  const streak = 7;
+  const streak = 0;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[var(--background)] to-[var(--primary)] pt-30">
@@ -44,124 +85,130 @@ export default async function LoggedPage() {
       </div>
 
       <main className="max-w-6xl mx-auto px-4 pb-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-15 mt-15">
-          <div className="card">
-            <MdFastfood className="absolute right-4 top-4 text-[var(--primary-light)] text-4xl opacity-60" />
-            <h3 className="text-lg font-bold text-[var(--primary)] mb-2">
-              Calories
-            </h3>
-            <div className="relative flex items-center justify-center mb-2">
-              <svg width="80" height="80">
-                <circle
-                  cx="40"
-                  cy="40"
-                  r="34"
-                  stroke="#e5e7eb"
-                  strokeWidth="8"
-                  fill="none"
-                />
-                <circle
-                  cx="40"
-                  cy="40"
-                  r="34"
-                  stroke="url(#caloriesGradient)"
-                  strokeWidth="8"
-                  fill="none"
-                  strokeDasharray={2 * Math.PI * 34}
-                  strokeDashoffset={
-                    2 * Math.PI * 34 * (1 - calories.consumed / calories.goal)
-                  }
-                  strokeLinecap="round"
-                />
-                <defs>
-                  <linearGradient
-                    id="caloriesGradient"
-                    x1="0"
-                    y1="0"
-                    x2="80"
-                    y2="80"
-                  >
-                    <stop offset="0%" stopColor="var(--primary)" />
-                    <stop offset="100%" stopColor="var(--secondary)" />
-                  </linearGradient>
-                </defs>
-              </svg>
-              <span className="absolute text-xl font-bold text-[var(--primary)]">
-                {Math.round((calories.consumed / calories.goal) * 100)}%
-              </span>
+        {profile?.nutritionPlan && (
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-15 mt-15">
+            <div className="card">
+              <MdFastfood className="absolute right-4 top-4 text-[var(--primary-light)] text-4xl opacity-60" />
+              <h3 className="text-lg font-bold text-[var(--primary)] mb-2">
+                Calories
+              </h3>
+              <div className="relative flex items-center justify-center mb-2">
+                <svg width="80" height="80">
+                  <circle
+                    cx="40"
+                    cy="40"
+                    r="34"
+                    stroke="#e5e7eb"
+                    strokeWidth="8"
+                    fill="none"
+                  />
+                  <circle
+                    cx="40"
+                    cy="40"
+                    r="34"
+                    stroke="url(#caloriesGradient)"
+                    strokeWidth="8"
+                    fill="none"
+                    strokeDasharray={2 * Math.PI * 34}
+                    strokeDashoffset={
+                      2 * Math.PI * 34 * (1 - calories.consumed / calories.goal)
+                    }
+                    strokeLinecap="round"
+                  />
+                  <defs>
+                    <linearGradient
+                      id="caloriesGradient"
+                      x1="0"
+                      y1="0"
+                      x2="80"
+                      y2="80"
+                    >
+                      <stop offset="0%" stopColor="var(--primary)" />
+                      <stop offset="100%" stopColor="var(--secondary)" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <span className="absolute text-xl font-bold text-[var(--primary)]">
+                  {Math.round((calories.consumed / calories.goal) * 100)}%
+                </span>
+              </div>
+              <div className="text-sm text-gray-600">
+                <b>{calories.consumed}</b> / {calories.goal} kcal
+              </div>
+              <div className="text-xs text-gray-400">
+                Burned: {calories.burned} kcal
+              </div>
             </div>
-            <div className="text-sm text-gray-600">
-              <b>{calories.consumed}</b> / {calories.goal} kcal
-            </div>
-            <div className="text-xs text-gray-400">
-              Burned: {calories.burned} kcal
-            </div>
-          </div>
-          <div className="card">
-            <MdShowChart className="absolute right-4 top-4 text-[var(--secondary)] text-4xl opacity-60" />
-            <h3 className="text-lg font-bold text-[var(--secondary)] mb-2">
-              Macros
-            </h3>
-            <div className="w-full">
-              <div className="mb-1 text-sm">
-                Protein: <b>{macros.protein}g</b> / {macros.goal.protein}g
-                <div className="w-full bg-gray-200 rounded-full h-2 mt-1">
-                  <div
-                    className="bg-[var(--primary)] h-2 rounded-full"
-                    style={{
-                      width: `${(macros.protein / macros.goal.protein) * 100}%`,
-                    }}
-                  ></div>
+            <div className="card">
+              <MdShowChart className="absolute right-4 top-4 text-[var(--secondary)] text-4xl opacity-60" />
+              <h3 className="text-lg font-bold text-[var(--secondary)] mb-2">
+                Macros
+              </h3>
+              <div className="w-full">
+                <div className="mb-1 text-sm">
+                  Protein: <b>{macros.protein}g</b> / {macros.goal.protein}g
+                  <div className="w-full bg-gray-200 rounded-full h-2 mt-1">
+                    <div
+                      className="bg-[var(--primary)] h-2 rounded-full"
+                      style={{
+                        width: `${
+                          (macros.protein / macros.goal.protein) * 100
+                        }%`,
+                      }}
+                    ></div>
+                  </div>
+                </div>
+                <div className="mb-1 text-sm">
+                  Carbs: <b>{macros.carbs}g</b> / {macros.goal.carbs}g
+                  <div className="w-full bg-gray-200 rounded-full h-2 mt-1">
+                    <div
+                      className="bg-[var(--secondary)] h-2 rounded-full"
+                      style={{
+                        width: `${(macros.carbs / macros.goal.carbs) * 100}%`,
+                      }}
+                    ></div>
+                  </div>
+                </div>
+                <div className="mb-1 text-sm">
+                  Fats: <b>{macros.fats}g</b> / {macros.goal.fats}g
+                  <div className="w-full bg-gray-200 rounded-full h-2 mt-1">
+                    <div
+                      className="bg-yellow-400 h-2 rounded-full"
+                      style={{
+                        width: `${(macros.fats / macros.goal.fats) * 100}%`,
+                      }}
+                    ></div>
+                  </div>
                 </div>
               </div>
-              <div className="mb-1 text-sm">
-                Carbs: <b>{macros.carbs}g</b> / {macros.goal.carbs}g
-                <div className="w-full bg-gray-200 rounded-full h-2 mt-1">
-                  <div
-                    className="bg-[var(--secondary)] h-2 rounded-full"
-                    style={{
-                      width: `${(macros.carbs / macros.goal.carbs) * 100}%`,
-                    }}
-                  ></div>
+            </div>
+            <div className="card">
+              <MdFitnessCenter className="absolute right-4 top-4 text-[var(--primary)] text-4xl opacity-60" />
+              <h3 className="text-lg font-bold text-[var(--primary)] mb-2">
+                Progress
+              </h3>
+              <div className="w-full text-center">
+                <div className="mb-1 text-sm">
+                  Current weight:{" "}
+                  <b>{weightHistory[weightHistory.length - 1]} kg</b>
                 </div>
-              </div>
-              <div className="mb-1 text-sm">
-                Fats: <b>{macros.fats}g</b> / {macros.goal.fats}g
-                <div className="w-full bg-gray-200 rounded-full h-2 mt-1">
-                  <div
-                    className="bg-yellow-400 h-2 rounded-full"
-                    style={{
-                      width: `${(macros.fats / macros.goal.fats) * 100}%`,
-                    }}
-                  ></div>
+                <div className="mb-1 text-xs text-gray-400">
+                  Last 5 days: {weightHistory.join(" → ")} kg
                 </div>
               </div>
             </div>
-          </div>
-          <div className="card">
-            <MdFitnessCenter className="absolute right-4 top-4 text-[var(--primary)] text-4xl opacity-60" />
-            <h3 className="text-lg font-bold text-[var(--primary)] mb-2">
-              Progress
-            </h3>
-            <div className="w-full text-center">
-              <div className="mb-1 text-sm">
-                Current weight:{" "}
-                <b>{weightHistory[weightHistory.length - 1]} kg</b>
+            <div className="card">
+              <MdEmojiEvents className="absolute right-4 top-4 text-yellow-500 text-4xl opacity-60" />
+              <h3 className="text-lg font-bold text-yellow-500 mb-2">Streak</h3>
+              <div className="text-4xl font-extrabold text-yellow-500 mb-1">
+                {streak}
               </div>
-              <div className="mb-1 text-xs text-gray-400">
-                Last 5 days: {weightHistory.join(" → ")} kg
-              </div>
+              <div className="text-sm text-gray-600">days in a row</div>
             </div>
           </div>
-          <div className="card">
-            <MdEmojiEvents className="absolute right-4 top-4 text-yellow-500 text-4xl opacity-60" />
-            <h3 className="text-lg font-bold text-yellow-500 mb-2">Streak</h3>
-            <div className="text-4xl font-extrabold text-yellow-500 mb-1">
-              {streak}🔥
-            </div>
-            <div className="text-sm text-gray-600">days in a row</div>
-          </div>
-        </div>
+        )}
+
+        {!profile?.nutritionPlan && <h2>No plan selected</h2>}
 
         <div className="flex flex-wrap gap-4 mb-15 justify-center">
           <Link
@@ -184,24 +231,7 @@ export default async function LoggedPage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:px-0">
-          <div className="p-6 bg-gradient-to-r from-[var(--primary)] to-[var(--secondary)] rounded-2xl text-white shadow-lg flex flex-col justify-center items-center">
-            <h4 className="text-xl font-bold mb-2">Today’s Focus</h4>
-            <p className="text-lg">
-              Stay hydrated and hit your protein goal! 💧💪
-            </p>
-          </div>
-          <div className="p-6 bg-white rounded-2xl shadow-lg flex flex-col justify-center items-center">
-            <h4 className="text-xl font-bold mb-2 text-[var(--primary)]">
-              Motivation
-            </h4>
-            <p className="text-lg italic text-gray-700">
-              “Success is the sum of small efforts, repeated day in and day
-              out.” <br />
-              <span className="text-xs text-gray-400">– Robert Collier</span>
-            </p>
-          </div>
-        </div>
+        <MotivationFocusCards />
       </main>
     </div>
   );
