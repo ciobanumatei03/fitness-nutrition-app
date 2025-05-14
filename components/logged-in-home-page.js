@@ -7,6 +7,7 @@ import {
   MdEmojiEvents,
   MdCalendarToday,
 } from "react-icons/md";
+import prisma from "@/lib/prisma";
 
 import MotivationFocusCards from "./motivation-focus-cards";
 
