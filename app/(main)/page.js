@@ -1,4 +1,4 @@
-import { auth } from "@/app/auth";
+import { auth } from "../auth";
 import prisma from "@/lib/prisma";
 import { checkProfileStatus } from "@/lib/auth-guard";
 import LoggedPage from "@/components/home/logged-in-home-page";
