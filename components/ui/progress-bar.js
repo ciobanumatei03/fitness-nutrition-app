@@ -1,6 +1,6 @@
 "use client";
 
-import BackButton from "./ui/back-button";
+import BackButton from "@/components/ui/back-button";
 import { useEffect, useRef } from "react";
 
 export default function ProgressBar({ currentStep, totalSteps }) {
