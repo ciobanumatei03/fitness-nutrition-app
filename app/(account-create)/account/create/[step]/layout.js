@@ -1,4 +1,4 @@
-import ProgressBar from "@/components/progress-bar";
+import ProgressBar from "@/components/ui/progress-bar";
 import steps from "@/lib/steps";
 
 export default async function AccountStepLayout({ children, params }) {
