@@ -11,11 +11,12 @@ export async function GET(request) {
   const res = await fetch(
     `https://api.nal.usda.gov/fdc/v1/foods/search?query=${encodeURIComponent(
       query
-    )}&pageSize=10&api_key=${apiKey}`
+    )}&dataType=Foundation,Survey%20(FNDDS)&pageSize=10&api_key=${apiKey}`
   );
 
   const data = await res.json();
 
+  // În `api/usda-search/route.js`
   const results =
     data.foods?.map((item) => ({
       id: item.fdcId,
@@ -34,6 +35,11 @@ export async function GET(request) {
       fats:
         item.foodNutrients?.find((n) => n.nutrientName === "Total lipid (fat)")
           ?.value || 0,
+      servingSize: item.servingSize || 100,
+      servingUnit: item.servingSizeUnit || "g",
+      dataType: item.dataType || null,
+      category: item.foodCategory || null,
+      ingredients: item.ingredients || null,
     })) || [];
 
   return Response.json(results);

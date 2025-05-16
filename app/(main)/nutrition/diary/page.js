@@ -1,53 +1,95 @@
-"use client";
-import { useState } from "react";
-import DiaryModal from "./diary-modal";
+import NutritionDiaryPageClient from "./diary-page-client";
+import prisma from "@/lib/prisma";
 
-const mealTimes = ["Breakfast", "Lunch", "Dinner", "Snacks"];
+export default async function NutritionDiaryPage({ searchParams }) {
+  const { id } = await searchParams;
+  const profile = await prisma.profile.findUnique({
+    where: { id: id },
+    select: {
+      nutritionPlan: {
+        select: {
+          dailyProtein: true,
+          dailyCarbs: true,
+          dailyFats: true,
+        },
+      },
+    },
+  });
 
-export default function NutritionDiaryPage() {
-  const [selectedMeal, setSelectedMeal] = useState(null);
+  const dailyGoal = {
+    protein: profile.nutritionPlan.dailyProtein,
+    carbs: profile.nutritionPlan.dailyCarbs,
+    fat: profile.nutritionPlan.dailyFats,
+  };
+
+  const today = new Date();
+  const daySample = today.getDate() % 2 == 0;
+
+  const sampleFoods = daySample
+    ? {
+        Breakfast: [
+          {
+            name: "Oatmeal with fruits",
+            calories: 320,
+            protein: 8,
+            carbs: 56,
+            fat: 6,
+          },
+          {
+            name: "Greek yogurt",
+            calories: 150,
+            protein: 15,
+            carbs: 8,
+            fat: 5,
+          },
+        ],
+        Lunch: [
+          {
+            name: "Grilled chicken salad",
+            calories: 450,
+            protein: 35,
+            carbs: 20,
+            fat: 15,
+          },
+        ],
+        Dinner: [
+          {
+            name: "Salmon with vegetables",
+            calories: 520,
+            protein: 40,
+            carbs: 25,
+            fat: 22,
+          },
+        ],
+        Snacks: [
+          { name: "Apple", calories: 95, protein: 0, carbs: 25, fat: 0 },
+          { name: "Mixed nuts", calories: 170, protein: 5, carbs: 7, fat: 15 },
+        ],
+      }
+    : {
+        Breakfast: [],
+        Lunch: [],
+        Dinner: [],
+        Snacks: [],
+      };
+
+  const total = { calories: 0, protein: 0, carbs: 0, fat: 0 };
+
+  Object.values(sampleFoods).forEach((meal) =>
+    meal.forEach((food) => {
+      total.calories += food.calories;
+      total.protein += food.protein;
+      total.carbs += food.carbs;
+      total.fat += food.fat;
+    })
+  );
 
   return (
-    <main className="min-h-screen bg-gray-50 py-24 px-4 max-w-4xl mx-auto pt-[160px]">
-      <h1 className="text-4xl font-extrabold mb-6 text-center">
-        Your Nutrition Diary
-      </h1>
-      <p className="text-center text-gray-500 mb-12">
-        {new Date().toLocaleDateString("en-GB", {
-          weekday: "long",
-          day: "2-digit",
-          month: "long",
-          year: "numeric",
-        })}
-      </p>
-
-      <div className="space-y-10">
-        {mealTimes.map((meal) => (
-          <section
-            key={meal}
-            className="bg-white rounded-xl shadow p-6 border border-gray-100"
-          >
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-2xl font-bold">{meal}</h2>
-              <button
-                onClick={() => setSelectedMeal(meal)}
-                className="px-4 py-2 rounded-lg bg-[var(--primary)] text-white font-semibold hover:bg-[var(--primary-dark)] transition"
-              >
-                + Add Food
-              </button>
-            </div>
-
-            <p className="text-gray-400 italic">No food logged yet.</p>
-          </section>
-        ))}
-      </div>
-
-      {selectedMeal && (
-        <DiaryModal
-          mealType={selectedMeal}
-          onClose={() => setSelectedMeal(null)}
-        />
-      )}
-    </main>
+    <NutritionDiaryPageClient
+      totals={total}
+      initialDate={today}
+      initialFoods={sampleFoods}
+      dailyGoal={dailyGoal}
+    />
   );
 }

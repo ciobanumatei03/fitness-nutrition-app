@@ -1,10 +1,10 @@
-import { MdOutlineFitnessCenter } from "react-icons/md";
-import SignOutButton from "./ui/sign-out-button";
 import Link from "next/link";
 import Logo from "./logo";
 import { signOut } from "@/app/auth";
 import NavLink from "./nav-link";
-export default function MainHeader({ session }) {
+import prisma from "@/lib/prisma";
+import SignOutButton from "@/components/ui/sign-out-button";
+export default async function MainHeader({ session, profileStatus }) {
   const isLoggedIn = !!session?.user;
 
   return (
@@ -12,7 +12,7 @@ export default function MainHeader({ session }) {
       <div className="w-full mx-auto p-0 box-border sm:w-[90%] md:w-[80%] lg:w-[70%] xl:w-[60%]">
         <nav className="flex items-center justify-between gap-4 mx-10">
           <Logo />
-          {isLoggedIn ? (
+          {isLoggedIn && profileStatus === "COMPLETED" ? (
             <div className="flex items-center gap-4">
               <span className="font-medium text-sm text-gray-700 border-r border-gray-300 pr-4">
                 Salut,{" "}
@@ -37,7 +37,7 @@ export default function MainHeader({ session }) {
                 </button>
               </form>
             </div>
-          ) : (
+          ) : !isLoggedIn ? (
             <div className="flex items-center gap-3">
               <Link
                 href="/account/sign-in"
@@ -52,10 +52,12 @@ export default function MainHeader({ session }) {
                 Sign Up
               </Link>
             </div>
+          ) : (
+            <SignOutButton />
           )}
         </nav>
       </div>
-      {isLoggedIn && (
+      {isLoggedIn && profileStatus === "COMPLETED" && (
         <div className="w-full bg-gradient-to-r from-[var(--primary)] to-[var(--secondary)] shadow-inner fixed top-[80px] z-50 left-0">
           <nav className="flex justify-center gap-12">
             <NavLink href="/">My Home</NavLink>

@@ -2,7 +2,7 @@
 import Image from "next/image";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import ImageCard from "@/components/ImageCard";
+import ImageCard from "@/components/ui/ImageCard";
 export default function WelcomePage() {
   return (
     <div className="relative z-10 flex flex-col items-center text-center max-w-2xl p-8">

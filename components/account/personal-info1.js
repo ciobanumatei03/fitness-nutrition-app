@@ -1,10 +1,10 @@
 "use client";
-import Radio from "../ui/radio";
-import RadioGroup from "../ui/radio-group";
-import Select from "../ui/select";
-import Input from "../ui/input";
+import Radio from "@/components/ui/radio";
+import RadioGroup from "@/components/ui/radio-group";
+import Select from "@/components/ui/select";
+import Input from "@/components/ui/input";
 import { COUNTRIES } from "@/lib/countries";
-import NextButton from "../ui/next-button";
+import NextButton from "@/components/ui/next-button";
 import { useActionState } from "react";
 import { submitPersonalInfo1 } from "@/lib/actions";
 import { useRouter } from "next/navigation";

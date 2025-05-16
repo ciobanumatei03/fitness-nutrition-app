@@ -8,10 +8,11 @@ import {
   MdCalendarToday,
 } from "react-icons/md";
 import prisma from "@/lib/prisma";
-
-import MotivationFocusCards from "./motivation-focus-cards";
+import { checkProfileStatus } from "@/lib/auth-guard";
+import MotivationFocusCards from "@/components/shared/motivation-focus-cards";
 
 export default async function LoggedPage() {
+  await checkProfileStatus("/");
   const session = await auth();
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -213,7 +214,7 @@ export default async function LoggedPage() {
 
         <div className="flex flex-wrap gap-4 mb-15 justify-center">
           <Link
-            href="/nutrition/diary"
+            href={`/nutrition/diary?id=${profile?.id}`}
             className="bg-[var(--primary)] text-white px-6 py-3 rounded-lg font-semibold shadow hover:bg-[var(--primary-dark)] transition flex items-center gap-2"
           >
             <MdFastfood /> Add Food
@@ -225,7 +226,7 @@ export default async function LoggedPage() {
             <MdFitnessCenter /> Add Workout
           </Link>
           <Link
-            href="/nutrition/diary"
+            href={`/nutrition/diary?id=${profile?.id}`}
             className="bg-white text-[var(--primary)] px-6 py-3 rounded-lg font-semibold shadow border border-[var(--primary)] hover:bg-[var(--primary-light)] transition flex items-center gap-2"
           >
             View Diary

@@ -1,10 +1,10 @@
 "use client";
 
-import Input from "./ui/input";
+import Input from "@/components/ui/input";
 import { useRouter } from "next/navigation";
 import { useActionState } from "react";
-import { redirect } from "next/navigation";
-import NextButton from "./ui/next-button";
+
+import NextButton from "@/components/ui/next-button";
 
 export default function RegisterForm({ action }) {
   const router = useRouter();
@@ -17,7 +17,7 @@ export default function RegisterForm({ action }) {
   });
 
   if (state.success) {
-    redirect(state.redirect);
+    router.push(state.redirect);
   }
 
   return (

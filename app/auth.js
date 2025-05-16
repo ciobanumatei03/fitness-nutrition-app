@@ -21,7 +21,12 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
           where: {
             email: credentials.email,
           },
-          select: { id: true, email: true, firstName: true, password: true },
+          select: {
+            id: true,
+            email: true,
+            firstName: true,
+            password: true,
+          },
         });
         if (
           !user ||
@@ -29,7 +34,11 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
         ) {
           throw new Error("Invalid credentials");
         }
-        return { id: user.id, email: user.email, firstName: user.firstName };
+        return {
+          id: user.id,
+          email: user.email,
+          firstName: user.firstName,
+        };
       },
     }),
   ],

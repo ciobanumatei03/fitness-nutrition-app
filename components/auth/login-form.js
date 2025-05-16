@@ -1,9 +1,9 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useActionState } from "react";
-import Input from "./ui/input";
-import { redirect } from "next/navigation";
-import NextButton from "./ui/next-button";
+import { useActionState, useEffect } from "react";
+import Input from "@/components/ui/input";
+import NextButton from "@/components/ui/next-button";
+
 export default function LoginForm({ action }) {
   const router = useRouter();
 
@@ -13,9 +13,12 @@ export default function LoginForm({ action }) {
     errors: {},
   });
 
-  if (state.success) {
-    redirect(state.redirect);
-  }
+  useEffect(() => {
+    if (state.success) {
+      router.push(state.redirect);
+      router.refresh();
+    }
+  }, [state, router]);
 
   return (
     <form action={formAction} className="space-y-6 min-w-100">

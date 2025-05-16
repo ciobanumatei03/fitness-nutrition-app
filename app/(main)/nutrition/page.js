@@ -1,14 +1,10 @@
 import prisma from "@/lib/prisma";
 import Image from "next/image";
 import Link from "next/link";
-import { auth } from "@/app/auth";
-import { redirect } from "next/navigation";
+import { checkProfileStatus } from "@/lib/auth-guard";
 
 export default async function NutritionPage() {
-  const session = await auth();
-  if (!session?.user) {
-    redirect("/");
-  }
+  await checkProfileStatus("/nutrition");
   const plans = await prisma.nutritionPlan.findMany({
     where: { type: { not: "custom" } },
     select: {

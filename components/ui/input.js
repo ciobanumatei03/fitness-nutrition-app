@@ -4,6 +4,7 @@ export default function Input({
   name,
   placeholder,
   error,
+  value,
 }) {
   return (
     <fieldset
@@ -24,6 +25,7 @@ export default function Input({
         type={type}
         name={name}
         placeholder={placeholder}
+        defaultValue={value}
         className={`w-full bg-transparent text-white text-lg focus:outline-none placeholder-gray-400 ${
           type === "number" ? "appearance-none" : ""
         }`}

@@ -1,11 +1,11 @@
 "use client";
 
-import Input from "../ui/input";
+import Input from "@/components/ui/input";
 import { useState } from "react";
 import HeightInput from "./height-input";
 import WeightInput from "./weight-input";
 import UnitSelectionModal from "./unit-selection-modal";
-import NextButton from "../ui/next-button";
+import NextButton from "@/components/ui/next-button";
 import { useActionState } from "react";
 import { submitPersonalInfo2 } from "@/lib/actions";
 import { useRouter } from "next/navigation";
@@ -31,6 +31,7 @@ export default function PersonalInfo2Form({ step }) {
   useEffect(() => {
     if (state.success) {
       router.push(state.redirect);
+      router.refresh();
     }
   }, [state.success, state.redirect, router]);
 
