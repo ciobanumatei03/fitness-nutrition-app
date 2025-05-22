@@ -1,6 +1,10 @@
 import "./globals.css";
 import MainHeader from "@/components/layout/main-header";
 import { auth } from "./auth";
+import { checkProfileStatus } from "@/lib/profile-guard";
+import prisma from "@/lib/prisma";
+import { headers } from "next/headers";
+import { ToastProvider, ToastViewport } from "@/components/ui/toast";
 
 export const metadata = {
   title: "Fitness & Nutrition App",
@@ -8,9 +12,10 @@ export const metadata = {
 };
 
 export default async function RootLayout({ children }) {
-  let profileStatus = null;
   const session = await auth();
-  if (session?.user?.id) {
+  let profileStatus = null;
+
+  if (session?.user) {
     const user = await prisma.user.findUnique({
       where: {
         id: session.user.id,
@@ -20,13 +25,22 @@ export default async function RootLayout({ children }) {
       },
     });
     profileStatus = user?.profileStatus || null;
+
+    // Verifică starea profilului pentru rutele protejate
+    const pathname = (await headers()).get("x-pathname") || "/";
+    if (pathname !== "/" && !pathname.startsWith("/account/sign-in")) {
+      await checkProfileStatus(pathname);
+    }
   }
 
   return (
     <html lang="en">
       <body className="antialiased min-h-screen">
-        <MainHeader session={session} profileStatus={profileStatus} />
-        {children}
+        <ToastProvider>
+          <MainHeader session={session} profileStatus={profileStatus} />
+          {children}
+          <ToastViewport />
+        </ToastProvider>
       </body>
     </html>
   );

@@ -35,7 +35,14 @@ export default async function LoggedPage() {
     },
   });
 
-  const total = { calories: 0, protein: 0, carbs: 0, fats: 0 };
+  const total = {
+    calories: 0,
+    protein: 0,
+    carbs: 0,
+    fats: 0,
+    fiber: 0,
+    sugar: 0,
+  };
 
   for (const mealLog of profile?.mealLogs || []) {
     for (const food of mealLog.foodLogs) {
@@ -43,6 +50,8 @@ export default async function LoggedPage() {
       total.protein += food.protein;
       total.carbs += food.carbs;
       total.fats += food.fats;
+      total.fiber += food.fiber;
+      total.sugar += food.sugar;
     }
   }
 
@@ -55,10 +64,14 @@ export default async function LoggedPage() {
     protein: Math.round(total.protein),
     carbs: Math.round(total.carbs),
     fats: Math.round(total.fats),
+    fiber: Math.round(total.fiber),
+    sugar: Math.round(total.sugar),
     goal: {
       protein: profile?.nutritionPlan?.dailyProtein,
       carbs: profile?.nutritionPlan?.dailyCarbs,
       fats: profile?.nutritionPlan?.dailyFats,
+      fiber: profile?.nutritionPlan?.dailyFiber,
+      sugar: profile?.nutritionPlan?.dailySugar,
     },
   };
   const weightHistory = [80, 79.5, 79, 78.8, 78.5];
@@ -178,6 +191,28 @@ export default async function LoggedPage() {
                       className="bg-yellow-400 h-2 rounded-full"
                       style={{
                         width: `${(macros.fats / macros.goal.fats) * 100}%`,
+                      }}
+                    ></div>
+                  </div>
+                </div>
+                <div className="mb-1 text-sm">
+                  Fiber: <b>{macros.fiber}g</b> / {macros.goal.fiber}g
+                  <div className="w-full bg-gray-200 rounded-full h-2 mt-1">
+                    <div
+                      className="bg-purple-500 h-2 rounded-full"
+                      style={{
+                        width: `${(macros.fiber / macros.goal.fiber) * 100}%`,
+                      }}
+                    ></div>
+                  </div>
+                </div>
+                <div className="mb-1 text-sm">
+                  Sugar: <b>{macros.sugar}g</b> / {macros.goal.sugar}g
+                  <div className="w-full bg-gray-200 rounded-full h-2 mt-1">
+                    <div
+                      className="bg-pink-500 h-2 rounded-full"
+                      style={{
+                        width: `${(macros.sugar / macros.goal.sugar) * 100}%`,
                       }}
                     ></div>
                   </div>

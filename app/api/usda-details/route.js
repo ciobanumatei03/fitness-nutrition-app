@@ -1,52 +1,47 @@
+import {
+  extractNutrient,
+  extractIngredients,
+  extractDescription,
+} from "@/lib/usda-utils";
+import { KEYS } from "@/lib/usda-utils";
+import { NextResponse } from "next/server";
+
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
   const id = searchParams.get("id");
-  const apiKey = process.env.USDA_API_KEY;
-
-  if (!id) return new Response("Missing ID", { status: 400 });
-
-  const res = await fetch(
-    `https://api.nal.usda.gov/fdc/v1/food/${id}?api_key=${apiKey}`
-  );
-
-  const data = await res.json();
-
-  const food = {
-    name: data.description,
-    brand: data.brandOwner || null,
-    calories: extractValue(data.foodNutrients, "Energy"),
-    protein: extractValue(data.foodNutrients, "Protein"),
-    carbs: extractValue(data.foodNutrients, "Carbohydrate, by difference"),
-    fats: extractValue(data.foodNutrients, "Total lipid (fat)"),
-    ingredients: extractIngredients(data),
-    fullDescription: extractDescription(data),
-    uniqueId: data.fdcId,
-  };
-
-  return Response.json(food);
-}
-
-function extractValue(nutrients = [], name) {
-  const match = nutrients.find((n) => n.nutrient?.name === name);
-  return match?.amount || 0;
-}
-
-function extractIngredients(data) {
-  if (data.inputFoods?.length > 0) {
-    return data.inputFoods
-      .map(
-        (ing) =>
-          `${ing.ingredientDescription || ing.foodDescription} (${ing.amount}g)`
-      )
-      .join(" | ");
+  const format = searchParams.get("format");
+  console.log("id", id);
+  if (!id) {
+    return NextResponse.json({ error: "ID is required" }, { status: 400 });
   }
 
-  return data.ingredients || "";
-}
+  const apiKey = process.env.USDA_API_KEY;
+  const url = `https://api.nal.usda.gov/fdc/v1/food/${id}?api_key=${apiKey}&format=${format}`;
 
-function extractDescription(data) {
-  const attr = data.foodAttributes?.find(
-    (a) => a.foodAttributeType?.name === "Additional Description"
-  );
-  return attr?.value || "";
+  let data;
+  try {
+    const res = await fetch(url);
+    data = await res.json();
+  } catch (err) {
+    return NextResponse.json({ error: "USDA fetch failed" }, { status: 502 });
+  }
+
+  const food = {
+    uniqueId: data.fdcId,
+    name: data.description,
+    brand: data.brandOwner || null,
+    ...KEYS.reduce((acc, k) => {
+      acc[k] = extractNutrient(data, k, "details");
+      return acc;
+    }, {}),
+    servingSize: data.servingSize ?? 100,
+    servingUnit:
+      data.servingSizeUnit === "GRM" || data.servingSizeUnit === "g"
+        ? "g"
+        : data.servingSizeUnit,
+    ingredients: extractIngredients(data),
+    fullDescription: extractDescription(data),
+  };
+
+  return NextResponse.json(food);
 }

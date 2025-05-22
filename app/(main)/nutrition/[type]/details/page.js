@@ -1,17 +1,12 @@
-import { auth } from "@/app/auth";
 import { PrismaClient } from "@prisma/client";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { activateNutritionPlan } from "@/lib/actions";
 
 const prisma = new PrismaClient();
 
 export default async function NutritionDetailsPage({ params }) {
-  const session = await auth();
-  if (!session) {
-    redirect("/account/sign-in");
-  }
   const { type } = await params;
   const plan = await prisma.nutritionPlan.findFirst({
     where: { type: type },
@@ -183,6 +178,48 @@ export default async function NutritionDetailsPage({ params }) {
             }
           />
         </section>
+        <section className="grid grid-cols-2 gap-4 mb-12">
+          <MacroCard
+            label="Fiber"
+            value={`${plan.dailyFiber}g`}
+            icon={
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-6 w-6 text-purple-500"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"
+                />
+              </svg>
+            }
+          />
+          <MacroCard
+            label="Sugar"
+            value={`${plan.dailySugar}g`}
+            icon={
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-6 w-6 text-pink-500"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+            }
+          />
+        </section>
 
         <section className="mb-16">
           <h2 className="text-3xl font-bold text-gray-800 mb-8 flex items-center gap-2">
@@ -318,6 +355,12 @@ export default async function NutritionDetailsPage({ params }) {
                                 <div className="bg-rose-100 text-rose-800 px-3 py-1 rounded-full text-sm font-medium">
                                   F: {meal.fats}g
                                 </div>
+                                <div className="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm font-medium">
+                                  Fi: {meal.fiber}g
+                                </div>
+                                <div className="bg-pink-100 text-pink-800 px-3 py-1 rounded-full text-sm font-medium">
+                                  S: {meal.sugar}g
+                                </div>
                               </div>
                             </div>
                             <div className="overflow-x-auto">
@@ -341,6 +384,12 @@ export default async function NutritionDetailsPage({ params }) {
                                     </th>
                                     <th className="py-3 pr-4 text-right">
                                       Fats
+                                    </th>
+                                    <th className="py-3 pr-4 text-right">
+                                      Fiber
+                                    </th>
+                                    <th className="py-3 pr-4 text-right">
+                                      Sugar
                                     </th>
                                   </tr>
                                 </thead>
@@ -367,6 +416,12 @@ export default async function NutritionDetailsPage({ params }) {
                                       </td>
                                       <td className="py-3 pr-4 text-right">
                                         {food.fats}
+                                      </td>
+                                      <td className="py-3 pr-4 text-right">
+                                        {food.fiber}
+                                      </td>
+                                      <td className="py-3 pr-4 text-right">
+                                        {food.sugar}
                                       </td>
                                     </tr>
                                   ))}

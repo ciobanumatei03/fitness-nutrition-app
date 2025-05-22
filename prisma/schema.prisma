@@ -100,6 +100,8 @@ model NutritionPlan {
   dailyProtein Float
   dailyCarbs Float
   dailyFats Float
+  dailyFiber Float
+  dailySugar Float
   meals Meal[] @relation("NutritionPlanToMeals")
   createdAt DateTime @default(now())
   profiles Profile[]
@@ -113,6 +115,8 @@ model Meal {
   protein Float
   carbs Float
   fats Float
+  fiber Float
+  sugar Float
   createdAt DateTime @default(now())
   mealFoods MealFood[]
 }
@@ -126,6 +130,10 @@ model FoodItem {
   protein Float
   carbs Float
   fats Float
+  fiber Float
+  sugar Float
+  measurementUnit String @default("g")
+  servingSize Float @default(100)
   sourceId String?
   foodLogs FoodLog[]
   mealFoods MealFood[]
@@ -158,6 +166,8 @@ model FoodLog {
   protein Float
   carbs Float
   fats Float
+  fiber Float
+  sugar Float
 }
 
 model MealFood {
@@ -175,4 +185,6 @@ model MealFood {
   protein Float
   carbs Float
   fats Float
+  fiber Float
+  sugar Float
 }

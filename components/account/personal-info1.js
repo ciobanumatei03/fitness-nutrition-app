@@ -72,6 +72,7 @@ export default function PersonalInfo1Form({ step }) {
           label="mm/dd/yyyy"
           name="dob"
           type="date"
+          value={state.dob}
           error={state.errors?.dob}
         />
       </div>

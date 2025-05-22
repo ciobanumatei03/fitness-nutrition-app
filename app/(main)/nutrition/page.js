@@ -1,10 +1,8 @@
 import prisma from "@/lib/prisma";
 import Image from "next/image";
 import Link from "next/link";
-import { checkProfileStatus } from "@/lib/auth-guard";
 
 export default async function NutritionPage() {
-  await checkProfileStatus("/nutrition");
   const plans = await prisma.nutritionPlan.findMany({
     where: { type: { not: "custom" } },
     select: {
@@ -16,6 +14,8 @@ export default async function NutritionPage() {
       dailyProtein: true,
       dailyCarbs: true,
       dailyFats: true,
+      dailyFiber: true,
+      dailySugar: true,
     },
   });
 
@@ -92,6 +92,18 @@ export default async function NutritionPage() {
                     <p className="text-sm text-gray-500">Fats</p>
                     <p className="font-semibold text-gray-800">
                       {plan.dailyFats}g
+                    </p>
+                  </div>
+                  <div className="bg-gray-50 p-3 rounded-xl">
+                    <p className="text-sm text-gray-500">Fiber</p>
+                    <p className="font-semibold text-gray-800">
+                      {plan.dailyFiber}g
+                    </p>
+                  </div>
+                  <div className="bg-gray-50 p-3 rounded-xl">
+                    <p className="text-sm text-gray-500">Sugar</p>
+                    <p className="font-semibold text-gray-800">
+                      {plan.dailySugar}g
                     </p>
                   </div>
                 </div>

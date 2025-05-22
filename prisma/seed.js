@@ -3,7 +3,15 @@ const { plans } = require("./seed-planuri-final.js");
 
 const prisma = new PrismaClient();
 
-async function getOrCreateFoodItem({ name, calories, protein, carbs, fats }) {
+async function getOrCreateFoodItem({
+  name,
+  calories,
+  protein,
+  carbs,
+  fats,
+  fiber,
+  sugar,
+}) {
   let item = await prisma.foodItem.findFirst({
     where: { name: { equals: name, mode: "insensitive" } },
   });
@@ -11,7 +19,7 @@ async function getOrCreateFoodItem({ name, calories, protein, carbs, fats }) {
   if (item) return item;
 
   return await prisma.foodItem.create({
-    data: { name, calories, protein, carbs, fats },
+    data: { name, calories, protein, carbs, fats, fiber, sugar },
   });
 }
 
@@ -34,6 +42,8 @@ async function seedPlans() {
         dailyProtein: plan.dailyProtein,
         dailyCarbs: plan.dailyCarbs,
         dailyFats: plan.dailyFats,
+        dailyFiber: plan.dailyFiber,
+        dailySugar: plan.dailySugar,
         meals: {
           create: await Promise.all(
             plan.meals.map(async (meal) => {
@@ -48,6 +58,8 @@ async function seedPlans() {
                     protein: food.protein,
                     carbs: food.carbs,
                     fats: food.fats,
+                    fiber: food.fiber,
+                    sugar: food.sugar,
                     foodItem: { connect: { id: foodItem.id } },
                   };
                 })
@@ -59,6 +71,8 @@ async function seedPlans() {
                 protein: meal.protein,
                 carbs: meal.carbs,
                 fats: meal.fats,
+                fiber: meal.fiber,
+                sugar: meal.sugar,
                 mealFoods: { create: createdMealFoods },
               };
             })

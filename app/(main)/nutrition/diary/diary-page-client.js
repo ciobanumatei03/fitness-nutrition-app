@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   MdChevronLeft,
   MdChevronRight,
@@ -11,6 +12,7 @@ import {
 } from "react-icons/md";
 
 import DiaryModal from "./diary-modal";
+import { changeDiaryDate } from "@/lib/actions";
 
 const mealTimes = ["Breakfast", "Lunch", "Dinner", "Snacks"];
 
@@ -20,17 +22,36 @@ export default function NutritionDiaryPageClient({
   initialFoods,
   dailyGoal,
 }) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [selectedMealTime, setSelectedMealTime] = useState(null);
   const [date, setDate] = useState(initialDate);
   const [foods, setFoods] = useState(initialFoods);
   const [dailyTotals, setDailyTotals] = useState(totals);
   const [showModal, setShowModal] = useState(false);
+  const [isChangingDate, setIsChangingDate] = useState(false);
 
-  const changeDate = (amount) => {
-    const newDate = new Date(date);
-    newDate.setDate(newDate.getDate() + amount);
-    setDate(newDate);
-  };
+  async function handleDateChange(amount) {
+    try {
+      setIsChangingDate(true);
+      const newDate = new Date(date);
+      newDate.setDate(newDate.getDate() + amount);
+
+      if (newDate > new Date()) return;
+
+      const result = await changeDiaryDate(newDate.toISOString());
+
+      if (result.success) {
+        const params = new URLSearchParams(searchParams);
+        params.set("date", result.date);
+        router.push(`/nutrition/diary?${params.toString()}`);
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setIsChangingDate(false);
+    }
+  }
 
   const formatDate = (d) => {
     return d.toLocaleDateString("en-GB", {
@@ -51,7 +72,7 @@ export default function NutritionDiaryPageClient({
       <div className="flex flex-col items-center mb-10">
         <div className="flex items-center gap-6 mb-2">
           <button
-            onClick={() => changeDate(-1)}
+            onClick={() => handleDateChange(-1)}
             className="p-2 rounded-full hover:bg-gray-100 transition-colors"
           >
             <MdChevronLeft className="w-6 h-6 text-gray-600" />
@@ -61,7 +82,7 @@ export default function NutritionDiaryPageClient({
             <span>{formatDate(date)}</span>
           </h1>
           <button
-            onClick={() => changeDate(1)}
+            onClick={() => handleDateChange(1)}
             className="p-2 rounded-full hover:bg-gray-100 transition-colors"
           >
             <MdChevronRight className="w-6 h-6 text-gray-600" />
@@ -128,6 +149,42 @@ export default function NutritionDiaryPageClient({
                   width: `${Math.min(
                     100,
                     (dailyTotals.fat / dailyGoal.fat) * 100
+                  )}%`,
+                }}
+              ></div>
+            </div>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-4 mt-4">
+          <div className="bg-purple-50 rounded-xl p-4 text-center">
+            <p className="text-sm text-purple-600 font-medium">Fiber</p>
+            <p className="text-2xl font-bold text-purple-700">
+              {dailyTotals.fiber}g
+            </p>
+            <div className="w-full bg-purple-200 h-1.5 rounded-full mt-2">
+              <div
+                className="bg-purple-500 h-1.5 rounded-full"
+                style={{
+                  width: `${Math.min(
+                    100,
+                    (dailyTotals.fiber / dailyGoal.fiber) * 100
+                  )}%`,
+                }}
+              ></div>
+            </div>
+          </div>
+          <div className="bg-pink-50 rounded-xl p-4 text-center">
+            <p className="text-sm text-pink-600 font-medium">Sugar</p>
+            <p className="text-2xl font-bold text-pink-700">
+              {dailyTotals.sugar}g
+            </p>
+            <div className="w-full bg-pink-200 h-1.5 rounded-full mt-2">
+              <div
+                className="bg-pink-500 h-1.5 rounded-full"
+                style={{
+                  width: `${Math.min(
+                    100,
+                    (dailyTotals.sugar / dailyGoal.sugar) * 100
                   )}%`,
                 }}
               ></div>

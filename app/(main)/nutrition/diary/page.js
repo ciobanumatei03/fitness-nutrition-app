@@ -2,7 +2,7 @@ import NutritionDiaryPageClient from "./diary-page-client";
 import prisma from "@/lib/prisma";
 
 export default async function NutritionDiaryPage({ searchParams }) {
-  const { id } = await searchParams;
+  const { id, date } = await searchParams;
   const profile = await prisma.profile.findUnique({
     where: { id: id },
     select: {
@@ -11,6 +11,8 @@ export default async function NutritionDiaryPage({ searchParams }) {
           dailyProtein: true,
           dailyCarbs: true,
           dailyFats: true,
+          dailyFiber: true,
+          dailySugar: true,
         },
       },
     },
@@ -20,10 +22,12 @@ export default async function NutritionDiaryPage({ searchParams }) {
     protein: profile.nutritionPlan.dailyProtein,
     carbs: profile.nutritionPlan.dailyCarbs,
     fat: profile.nutritionPlan.dailyFats,
+    fiber: profile.nutritionPlan.dailyFiber,
+    sugar: profile.nutritionPlan.dailySugar,
   };
 
-  const today = new Date();
-  const daySample = today.getDate() % 2 == 0;
+  const selectedDate = date ? new Date(date) : new Date();
+  const daySample = selectedDate.getDate() % 2 === 0;
 
   const sampleFoods = daySample
     ? {
@@ -34,6 +38,8 @@ export default async function NutritionDiaryPage({ searchParams }) {
             protein: 8,
             carbs: 56,
             fat: 6,
+            fiber: 8,
+            sugar: 12,
           },
           {
             name: "Greek yogurt",
@@ -41,6 +47,8 @@ export default async function NutritionDiaryPage({ searchParams }) {
             protein: 15,
             carbs: 8,
             fat: 5,
+            fiber: 0,
+            sugar: 6,
           },
         ],
         Lunch: [
@@ -50,6 +58,8 @@ export default async function NutritionDiaryPage({ searchParams }) {
             protein: 35,
             carbs: 20,
             fat: 15,
+            fiber: 5,
+            sugar: 3,
           },
         ],
         Dinner: [
@@ -59,11 +69,29 @@ export default async function NutritionDiaryPage({ searchParams }) {
             protein: 40,
             carbs: 25,
             fat: 22,
+            fiber: 6,
+            sugar: 4,
           },
         ],
         Snacks: [
-          { name: "Apple", calories: 95, protein: 0, carbs: 25, fat: 0 },
-          { name: "Mixed nuts", calories: 170, protein: 5, carbs: 7, fat: 15 },
+          {
+            name: "Apple",
+            calories: 95,
+            protein: 0,
+            carbs: 25,
+            fat: 0,
+            fiber: 4,
+            sugar: 19,
+          },
+          {
+            name: "Mixed nuts",
+            calories: 170,
+            protein: 5,
+            carbs: 7,
+            fat: 15,
+            fiber: 3,
+            sugar: 2,
+          },
         ],
       }
     : {
@@ -73,7 +101,14 @@ export default async function NutritionDiaryPage({ searchParams }) {
         Snacks: [],
       };
 
-  const total = { calories: 0, protein: 0, carbs: 0, fat: 0 };
+  const total = {
+    calories: 0,
+    protein: 0,
+    carbs: 0,
+    fat: 0,
+    fiber: 0,
+    sugar: 0,
+  };
 
   Object.values(sampleFoods).forEach((meal) =>
     meal.forEach((food) => {
@@ -81,13 +116,15 @@ export default async function NutritionDiaryPage({ searchParams }) {
       total.protein += food.protein;
       total.carbs += food.carbs;
       total.fat += food.fat;
+      total.fiber += food.fiber;
+      total.sugar += food.sugar;
     })
   );
 
   return (
     <NutritionDiaryPageClient
       totals={total}
-      initialDate={today}
+      initialDate={selectedDate}
       initialFoods={sampleFoods}
       dailyGoal={dailyGoal}
     />

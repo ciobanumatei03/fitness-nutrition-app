@@ -39,6 +39,18 @@ body {
   overflow-y: auto;
 }
 
+/* Pentru Chrome, Safari, Edge (browsere WebKit) */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+}
+
+/* Pentru Firefox */
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
 .feature-icon {
   @apply bg-gradient-to-br from-[var(--primary)] to-[var(--secondary)] w-15 h-15 rounded-full flex items-center justify-center mb-5;
 }

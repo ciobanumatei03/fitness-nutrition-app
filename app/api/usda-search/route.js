@@ -1,46 +1,53 @@
+import { extractNutrient } from "@/lib/usda-utils";
+import { KEYS } from "@/lib/usda-utils";
+import { NextResponse } from "next/server";
+
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
-  const query = searchParams.get("q");
-
-  if (!query) {
-    return Response.json({ error: "Query is required" }, { status: 400 });
+  const q = searchParams.get("q");
+  const dataType = searchParams.get("dataType");
+  if (!q) {
+    return NextResponse.json({ error: "Query is required" }, { status: 400 });
   }
 
   const apiKey = process.env.USDA_API_KEY;
+  const endpoint = new URL("https://api.nal.usda.gov/fdc/v1/foods/search");
+  endpoint.searchParams.set("query", q);
+  endpoint.searchParams.set("pageSize", "15");
+  endpoint.searchParams.set("dataType", dataType);
+  endpoint.searchParams.set("api_key", apiKey);
+  console.log(endpoint.toString());
+  let data;
+  try {
+    const res = await fetch(endpoint);
+    data = await res.json();
+  } catch (err) {
+    return NextResponse.json({ error: "USDA fetch failed" }, { status: 502 });
+  }
 
-  const res = await fetch(
-    `https://api.nal.usda.gov/fdc/v1/foods/search?query=${encodeURIComponent(
-      query
-    )}&dataType=Foundation,Survey%20(FNDDS)&pageSize=10&api_key=${apiKey}`
-  );
+  const results = data.foods.map((item) => {
+    const sizeFactor = (item.servingSize ?? 100) / 100;
 
-  const data = await res.json();
-
-  // În `api/usda-search/route.js`
-  const results =
-    data.foods?.map((item) => ({
-      id: item.fdcId,
+    const base = {
+      uniqueId: item.fdcId,
       name: item.description,
-      brand: item.brandName || null,
-      calories:
-        item.foodNutrients?.find((n) => n.nutrientName === "Energy")?.value ||
-        0,
-      protein:
-        item.foodNutrients?.find((n) => n.nutrientName === "Protein")?.value ||
-        0,
-      carbs:
-        item.foodNutrients?.find(
-          (n) => n.nutrientName === "Carbohydrate, by difference"
-        )?.value || 0,
-      fats:
-        item.foodNutrients?.find((n) => n.nutrientName === "Total lipid (fat)")
-          ?.value || 0,
-      servingSize: item.servingSize || 100,
-      servingUnit: item.servingSizeUnit || "g",
-      dataType: item.dataType || null,
-      category: item.foodCategory || null,
+      brand: item.brandOwner || null,
+      servingSize: item.servingSize ?? 100,
+      servingUnit:
+        item.servingSizeUnit === "GRM" || item.servingSizeUnit === "g"
+          ? "g"
+          : item.servingSizeUnit,
       ingredients: item.ingredients || null,
-    })) || [];
+      dataType: item.dataType,
+    };
 
-  return Response.json(results);
+    KEYS.forEach((k) => {
+      const per100 = extractNutrient(item, k, "search");
+      base[k] = Math.round(per100 * sizeFactor * 100) / 100;
+    });
+
+    return base;
+  });
+
+  return NextResponse.json(results);
 }

@@ -1,8 +1,8 @@
 import steps from "@/lib/steps";
-import guardStep from "@/lib/onboarding-guard";
+
 export default async function AccountStep({ params }) {
   const { step } = await params;
-  await guardStep(step);
+
   const StepComponent = steps[step];
   const stepHeadings = {
     goals: "Now let's select Your Fitness Goals",
