@@ -1,10 +1,13 @@
 import NutritionDiaryPageClient from "./diary-page-client";
 import prisma from "@/lib/prisma";
+import { auth } from "@/app/auth";
+import { redirect } from "next/navigation";
 
 export default async function NutritionDiaryPage({ searchParams }) {
-  const { id, date } = await searchParams;
+  const session = await auth();
+  const { date } = await searchParams;
   const profile = await prisma.profile.findUnique({
-    where: { id: id },
+    where: { userId: session.user.id },
     select: {
       nutritionPlan: {
         select: {
@@ -17,6 +20,10 @@ export default async function NutritionDiaryPage({ searchParams }) {
       },
     },
   });
+
+  if (!profile?.nutritionPlan) {
+    redirect("/nutrition");
+  }
 
   const dailyGoal = {
     protein: profile.nutritionPlan.dailyProtein,

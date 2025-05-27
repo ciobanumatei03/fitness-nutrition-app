@@ -23,11 +23,15 @@ export default function AllergiesForm({ step }) {
   }, [state.success, state.redirect, router]);
 
   function toggleAllergy(allergy) {
-    setSelectedAllergies((prev) =>
-      prev.includes(allergy)
-        ? prev.filter((a) => a !== allergy)
-        : [...prev, allergy]
-    );
+    setSelectedAllergies((prev) => {
+      const none = allergy === "None";
+      if (none) return [allergy];
+      else if (prev.includes(allergy)) {
+        return prev.filter((a) => a !== allergy && a !== "None");
+      } else {
+        return [...prev.filter((a) => a !== "None"), allergy];
+      }
+    });
   }
   return (
     <form action={formAction}>

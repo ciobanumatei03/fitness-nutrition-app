@@ -26,11 +26,15 @@ export default function MedicalConditionsForm({ step }) {
   }, [state.success, state.redirect, router]);
 
   function toggleCondition(condition) {
-    setSelectedConditions((prev) =>
-      prev.includes(condition)
-        ? prev.filter((c) => c !== condition)
-        : [...prev, condition]
-    );
+    setSelectedConditions((prev) => {
+      const none = condition === "None";
+      if (none) return [condition];
+      else if (prev.includes(condition)) {
+        return prev.filter((c) => c !== condition && c !== "None");
+      } else {
+        return [...prev.filter((c) => c !== "None"), condition];
+      }
+    });
   }
 
   return (

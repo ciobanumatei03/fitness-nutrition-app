@@ -1,15 +1,18 @@
 import { auth } from "@/app/auth";
 import Link from "next/link";
 import {
-  MdFastfood,
-  MdFitnessCenter,
-  MdShowChart,
-  MdEmojiEvents,
-  MdCalendarToday,
-} from "react-icons/md";
+  UtensilsCrossed,
+  Dumbbell,
+  TrendingUp,
+  Trophy,
+  Calendar,
+} from "lucide-react";
 import prisma from "@/lib/prisma";
 import { checkProfileStatus } from "@/lib/auth-guard";
 import MotivationFocusCards from "@/components/shared/motivation-focus-cards";
+import HydrationCard from "@/components/home/hydration-card";
+import MealConsistencyCard from "@/components/home/meal-consistency-card";
+import { getTodayHydration, getMealConsistencyData } from "@/lib/actions";
 
 export default async function LoggedPage() {
   await checkProfileStatus("/");
@@ -74,8 +77,9 @@ export default async function LoggedPage() {
       sugar: profile?.nutritionPlan?.dailySugar,
     },
   };
-  const weightHistory = [80, 79.5, 79, 78.8, 78.5];
-  const streak = 0;
+
+  const hydrationData = await getTodayHydration();
+  const consistencyData = await getMealConsistencyData();
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[var(--background)] to-[var(--primary)] pt-30">
@@ -85,8 +89,7 @@ export default async function LoggedPage() {
             Welcome back, {session?.user?.firstName}!
           </h2>
           <p className="text-[var(--secondary-dark)] text-lg flex items-center gap-2">
-            <MdCalendarToday className="inline" />{" "}
-            {new Date().toLocaleDateString()}
+            <Calendar className="inline" /> {new Date().toLocaleDateString()}
           </p>
         </div>
         <div className="flex flex-col items-center mt-6 md:mt-0">
@@ -103,7 +106,7 @@ export default async function LoggedPage() {
         {profile?.nutritionPlan && (
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-15 mt-15">
             <div className="card">
-              <MdFastfood className="absolute right-4 top-4 text-[var(--primary-light)] text-4xl opacity-60" />
+              <UtensilsCrossed className="absolute right-4 top-4 text-[var(--primary-light)] text-4xl opacity-60" />
               <h3 className="text-lg font-bold text-[var(--primary)] mb-2">
                 Calories
               </h3>
@@ -155,7 +158,7 @@ export default async function LoggedPage() {
               </div>
             </div>
             <div className="card">
-              <MdShowChart className="absolute right-4 top-4 text-[var(--secondary)] text-4xl opacity-60" />
+              <TrendingUp className="absolute right-4 top-4 text-[var(--secondary)] text-4xl opacity-60" />
               <h3 className="text-lg font-bold text-[var(--secondary)] mb-2">
                 Macros
               </h3>
@@ -219,29 +222,8 @@ export default async function LoggedPage() {
                 </div>
               </div>
             </div>
-            <div className="card">
-              <MdFitnessCenter className="absolute right-4 top-4 text-[var(--primary)] text-4xl opacity-60" />
-              <h3 className="text-lg font-bold text-[var(--primary)] mb-2">
-                Progress
-              </h3>
-              <div className="w-full text-center">
-                <div className="mb-1 text-sm">
-                  Current weight:{" "}
-                  <b>{weightHistory[weightHistory.length - 1]} kg</b>
-                </div>
-                <div className="mb-1 text-xs text-gray-400">
-                  Last 5 days: {weightHistory.join(" → ")} kg
-                </div>
-              </div>
-            </div>
-            <div className="card">
-              <MdEmojiEvents className="absolute right-4 top-4 text-yellow-500 text-4xl opacity-60" />
-              <h3 className="text-lg font-bold text-yellow-500 mb-2">Streak</h3>
-              <div className="text-4xl font-extrabold text-yellow-500 mb-1">
-                {streak}
-              </div>
-              <div className="text-sm text-gray-600">days in a row</div>
-            </div>
+            <HydrationCard hydrationData={hydrationData} />
+            <MealConsistencyCard consistencyData={consistencyData} />
           </div>
         )}
 
@@ -249,22 +231,23 @@ export default async function LoggedPage() {
 
         <div className="flex flex-wrap gap-4 mb-15 justify-center">
           <Link
-            href={`/nutrition/diary?id=${profile?.id}`}
+            href={profile?.nutritionPlan ? `/nutrition/diary` : `/nutrition`}
             className="bg-[var(--primary)] text-white px-6 py-3 rounded-lg font-semibold shadow hover:bg-[var(--primary-dark)] transition flex items-center gap-2"
           >
-            <MdFastfood /> Add Food
+            <UtensilsCrossed />{" "}
+            {profile?.nutritionPlan ? "Add Food" : "Choose Plan"}
           </Link>
           <Link
             href="/workouts/add"
             className="bg-[var(--secondary)] text-white px-6 py-3 rounded-lg font-semibold shadow hover:bg-[var(--secondary-dark)] transition flex items-center gap-2"
           >
-            <MdFitnessCenter /> Add Workout
+            <Dumbbell /> Add Workout
           </Link>
           <Link
-            href={`/nutrition/diary?id=${profile?.id}`}
+            href={profile?.nutritionPlan ? `/nutrition/diary` : `/nutrition`}
             className="bg-white text-[var(--primary)] px-6 py-3 rounded-lg font-semibold shadow border border-[var(--primary)] hover:bg-[var(--primary-light)] transition flex items-center gap-2"
           >
-            View Diary
+            {profile?.nutritionPlan ? "View Diary" : "Select Plan"}
           </Link>
         </div>
 

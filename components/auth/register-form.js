@@ -16,10 +16,6 @@ export default function RegisterForm({ action }) {
     errors: {},
   });
 
-  if (state.success) {
-    router.push(state.redirect);
-  }
-
   return (
     <form action={formAction}>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">

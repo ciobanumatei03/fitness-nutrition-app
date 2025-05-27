@@ -1,6 +1,6 @@
 "use client";
 
-import { IoChevronBack } from "react-icons/io5";
+import { ChevronLeft } from "lucide-react";
 import { onBoardingSteps } from "@/lib/onboarding";
 import { useRouter } from "next/navigation";
 
@@ -16,7 +16,7 @@ export default function BackButton({ step }) {
       onClick={handleBack}
       className="bg-gray-500 cursor-pointer hover:shadow-gray-400 hover:shadow-sm rounded-sm"
     >
-      <IoChevronBack size={24} />
+      <ChevronLeft size={24} />
     </button>
   );
 }

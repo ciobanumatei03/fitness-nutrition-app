@@ -4,7 +4,7 @@ import { useActionState, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { addCustomFood } from "@/lib/actions";
 import NutritionInput from "./components/NutritionInput";
-import { FaCamera, FaUpload } from "react-icons/fa";
+import { Camera, Upload } from "lucide-react";
 import { Toast, ToastTitle, ToastDescription } from "@/components/ui/toast";
 
 const MEASUREMENT_UNITS = [
@@ -46,7 +46,7 @@ export default function CreateCustomFood() {
   return (
     <>
       {showToast && (
-        <Toast duration={4000} onOpenChange={setShowToast}>
+        <Toast duration={5000} onOpenChange={setShowToast}>
           <ToastTitle>Success</ToastTitle>
           <ToastDescription>{state.successMessage}</ToastDescription>
         </Toast>
@@ -227,13 +227,13 @@ export default function CreateCustomFood() {
 
             <aside className="relative flex flex-col items-center justify-center rounded-3xl p-8 bg-gradient-to-br from-purple-200/60 via-cyan-100/60 to-blue-100/60 border border-white/40 shadow-xl min-h-[500px]">
               <div className="w-40 h-40 rounded-2xl bg-white/60 border-2 border-dashed border-[var(--primary)] flex items-center justify-center mb-6 shadow-inner">
-                <FaCamera className="text-[var(--primary)] text-5xl opacity-70" />
+                <Camera className="text-[var(--primary)] text-5xl opacity-70" />
               </div>
               <button
                 type="button"
                 className="flex items-center gap-3 px-6 py-3 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-dark)] text-white font-semibold text-lg shadow-lg transition-all duration-200 mb-4"
               >
-                <FaUpload className="text-xl" />
+                <Upload className="text-xl" />
                 Upload or Capture Label
               </button>
               <p className="text-gray-700 text-center text-base max-w-xs">

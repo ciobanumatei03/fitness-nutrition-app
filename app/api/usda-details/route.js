@@ -10,7 +10,7 @@ export async function GET(request) {
   const { searchParams } = new URL(request.url);
   const id = searchParams.get("id");
   const format = searchParams.get("format");
-  console.log("id", id);
+
   if (!id) {
     return NextResponse.json({ error: "ID is required" }, { status: 400 });
   }
@@ -36,9 +36,12 @@ export async function GET(request) {
     }, {}),
     servingSize: data.servingSize ?? 100,
     servingUnit:
-      data.servingSizeUnit === "GRM" || data.servingSizeUnit === "g"
+      (data.servingSizeUnit === "GRM" || data.servingSizeUnit === "g"
         ? "g"
-        : data.servingSizeUnit,
+        : data.servingSizeUnit) ||
+      (data.servingSizeUnit === "MLT" || data.servingSizeUnit === "ml"
+        ? "ml"
+        : data.servingSizeUnit),
     ingredients: extractIngredients(data),
     fullDescription: extractDescription(data),
   };

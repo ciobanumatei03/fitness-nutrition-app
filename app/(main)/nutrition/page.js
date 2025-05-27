@@ -1,8 +1,12 @@
 import prisma from "@/lib/prisma";
 import Image from "next/image";
 import Link from "next/link";
+import { auth } from "@/app/auth";
+import { redirect } from "next/navigation";
 
 export default async function NutritionPage() {
+  const session = await auth();
+
   const plans = await prisma.nutritionPlan.findMany({
     where: { type: { not: "custom" } },
     select: {
@@ -18,6 +22,16 @@ export default async function NutritionPage() {
       dailySugar: true,
     },
   });
+  const profile = await prisma.profile.findUnique({
+    where: { userId: session.user.id },
+    include: {
+      nutritionPlan: true,
+    },
+  });
+
+  if (profile?.nutritionPlan) {
+    redirect("/nutrition/diary");
+  }
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-white to-gray-100 pt-[120px]">

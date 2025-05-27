@@ -58,11 +58,13 @@ model Profile {
   goals String[] @default([])
   preferences Json @default("{}")
   medicalConditions String[] @default([])
+  dailyWaterGoal Float @default(2000) // in ml
   createdAt DateTime @default(now())
   workoutPlan WorkoutPlan?
   nutritionPlan NutritionPlan? @relation(fields: [nutritionPlanId], references: [id])
   nutritionPlanId String?
   mealLogs MealLog[]
+  hydrationLogs HydrationLog[]
 }
 
 model WorkoutPlan {
@@ -187,4 +189,17 @@ model MealFood {
   fats Float
   fiber Float
   sugar Float
+}
+
+model HydrationLog {
+  id String @id @default(cuid())
+  profileId String
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  
+  date DateTime
+  amount Float // in ml
+  time DateTime @default(now())
+  createdAt DateTime @default(now())
+  
+  @@unique([profileId, date, time])
 }

@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import SearchResults from "./SearchResults";
 import Link from "next/link";
+
 export default function SearchView({
   query,
   setQuery,

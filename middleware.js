@@ -1,60 +1,38 @@
 import { NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 
-const protectedRoutes = [
-  "/workouts",
-  "/nutrition",
-  "/settings",
-  "/account/create/",
-];
-
-const publicOnlyRoutes = ["/account/sign-in"];
-
-const publicRoutes = ["/", "/account/create"];
+const PROTECTED_PREFIXES = ["/workouts", "/nutrition", "/settings"];
+const PUBLIC_ROUTES = ["/", "/account/create", "/account/create/welcome"];
+const PUBLIC_ONLY_ROUTES = ["/account/sign-in"];
 
 export async function middleware(request) {
-  const pathname = request.nextUrl.pathname;
+  const { pathname } = new URL(request.url);
 
-  if (publicRoutes.includes(pathname)) {
+  if (PUBLIC_ROUTES.includes(pathname)) {
     return NextResponse.next();
   }
 
-  const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-pathname", pathname);
+  const isProtected =
+    PROTECTED_PREFIXES.some((r) => pathname.startsWith(r)) ||
+    (pathname.startsWith("/account/create/") &&
+      pathname !== "/account/create/welcome");
 
-  const isProtectedRoute = protectedRoutes.some((route) =>
-    pathname.startsWith(route)
-  );
-  const isPublicOnlyRoute = publicOnlyRoutes.some((route) =>
-    pathname.startsWith(route)
-  );
-
-  if (!isProtectedRoute && !isPublicOnlyRoute) {
-    return NextResponse.next({
-      request: {
-        headers: requestHeaders,
-      },
-    });
-  }
+  const isPublicOnly = PUBLIC_ONLY_ROUTES.some((r) => pathname.startsWith(r));
 
   const token = await getToken({
     req: request,
     secret: process.env.AUTH_SECRET,
   });
 
-  if (!token && isProtectedRoute) {
+  if (!token && isProtected) {
     return NextResponse.redirect(new URL("/account/sign-in", request.url));
   }
 
-  if (token && isPublicOnlyRoute) {
+  if (token && isPublicOnly) {
     return NextResponse.redirect(new URL("/", request.url));
   }
 
-  return NextResponse.next({
-    request: {
-      headers: requestHeaders,
-    },
-  });
+  return NextResponse.next();
 }
 
 export const config = {

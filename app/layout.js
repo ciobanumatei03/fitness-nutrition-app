@@ -26,7 +26,6 @@ export default async function RootLayout({ children }) {
     });
     profileStatus = user?.profileStatus || null;
 
-    // Verifică starea profilului pentru rutele protejate
     const pathname = (await headers()).get("x-pathname") || "/";
     if (pathname !== "/" && !pathname.startsWith("/account/sign-in")) {
       await checkProfileStatus(pathname);

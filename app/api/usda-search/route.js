@@ -16,7 +16,7 @@ export async function GET(request) {
   endpoint.searchParams.set("pageSize", "15");
   endpoint.searchParams.set("dataType", dataType);
   endpoint.searchParams.set("api_key", apiKey);
-  console.log(endpoint.toString());
+
   let data;
   try {
     const res = await fetch(endpoint);
@@ -34,9 +34,12 @@ export async function GET(request) {
       brand: item.brandOwner || null,
       servingSize: item.servingSize ?? 100,
       servingUnit:
-        item.servingSizeUnit === "GRM" || item.servingSizeUnit === "g"
+        (item.servingSizeUnit === "GRM" || item.servingSizeUnit === "g"
           ? "g"
-          : item.servingSizeUnit,
+          : item.servingSizeUnit) ||
+        (item.servingSizeUnit === "MLT" || item.servingSizeUnit === "ml"
+          ? "ml"
+          : item.servingSizeUnit),
       ingredients: item.ingredients || null,
       dataType: item.dataType,
     };
