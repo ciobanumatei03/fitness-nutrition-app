@@ -63,6 +63,7 @@ model Profile {
   workoutPlan WorkoutPlan?
   nutritionPlan NutritionPlan? @relation(fields: [nutritionPlanId], references: [id])
   nutritionPlanId String?
+  customNutritionPlan CustomNutritionPlan?
   mealLogs MealLog[]
   hydrationLogs HydrationLog[]
 }
@@ -109,9 +110,28 @@ model NutritionPlan {
   profiles Profile[]
 }
 
+model CustomNutritionPlan {
+  id            String    @id @default(cuid())
+  name          String
+  type          String @default("custom")
+  imageUrl      String?
+  dailyCalories Int
+  dailyProtein  Float
+  dailyCarbs    Float
+  dailyFats     Float
+  dailyFiber    Float
+  dailySugar    Float
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  profileId     String    @unique
+  profile       Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  meals         Meal[]    @relation("CustomNutritionPlanToMeals")
+}
+
 model Meal {
   id String @id @default(cuid()) 
   nutritionPlans NutritionPlan[] @relation("NutritionPlanToMeals")
+  customNutritionPlans CustomNutritionPlan[] @relation("CustomNutritionPlanToMeals")
   name String
   calories Int
   protein Float
@@ -197,9 +217,11 @@ model HydrationLog {
   profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
   
   date DateTime
-  amount Float // in ml
+  amount Float 
   time DateTime @default(now())
   createdAt DateTime @default(now())
   
   @@unique([profileId, date, time])
 }
+
+

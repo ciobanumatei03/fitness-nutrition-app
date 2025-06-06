@@ -3,48 +3,67 @@ import Link from "next/link";
 
 export default function NotLoggedInHomePage() {
   return (
-    <main className="h-screen w-screen">
-      <section className="pt-25 pb-12 mt-7 bg-gradient-to-br from-gray-100 to-gray-200">
-        <div className="max-w-[1200px] mx-auto py-4 p-6">
-          <div className="flex flex-row items-center gap-10">
-            <div className="flex-1">
-              <h1 className="text-5xl font-bold bg-gradient-to-r from-blue-500 to-purple-500 mb-6 bg-clip-text text-transparent">
-                Transform Your Body, Transform Your Life
+    <main className="min-h-screen w-screen overflow-x-hidden bg-gradient-to-br from-gray-50 to-gray-100">
+      <section className="pt-20 md:pt-25 pb-8 md:pb-12 mt-4 md:mt-7">
+        <div className="max-w-[1200px] mx-auto py-4 px-4 md:p-6">
+          <div className="flex flex-col md:flex-row items-center gap-6 md:gap-10">
+            <div className="flex-1 text-center md:text-left">
+              <div className="inline-block">
+                <span className="bg-blue-100 text-blue-800 text-sm font-medium me-2 px-2.5 py-0.5 rounded-full mb-4 inline-block">
+                  Welcome to FitLife
+                </span>
+              </div>
+              <h1 className="text-3xl md:text-5xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 mb-4 md:mb-6 bg-clip-text text-transparent leading-tight">
+                Transform Your Body,
+                <br className="hidden md:block" /> Transform Your Life
               </h1>
-              <p className="text-gray-600 opacity-70 text-xl mb-7">
+              <p className="text-gray-600 text-base md:text-xl mb-6 md:mb-7 max-w-xl">
                 Personalized workout plans, nutrition guidance, and progress
                 tracking all in one place. Your fitness journey starts here.
               </p>
-              <button className="border-0 rounded-md bg-[var(--secondary)] text-white py-[15px] px-[30px] text-xl hover:bg-[var(--secondary-dark)] transition-all duration-200 cursor-pointer shadow-[var(--secondary)] hover:-translate-y-1 hover:shadow-lg">
-                Start Now
+
+              <button className="bg-gradient-to-r from-[var(--primary)] to-[var(--secondary)] text-white py-3 md:py-4 px-6 md:px-8 text-lg rounded-xl font-semibold hover:opacity-90 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-1">
+                Start Your Journey
               </button>
             </div>
-            <div className="relative flex-1 w-80 h-80">
-              {" "}
+            <div className="relative flex-1 w-64 h-64 sm:w-72 sm:h-72 md:w-[500px] md:h-[500px] rounded-2xl overflow-hidden shadow-2xl transform hover:scale-105 transition-transform duration-300">
               <Image
-                className="object-contain"
+                className="object-cover"
                 src="/images/fitness.webp"
                 alt="hero"
                 fill
                 quality={100}
+                priority
               />
             </div>
           </div>
         </div>
       </section>
-      <section className="py-20">
-        <div className="max-w-[1200px] my-0 mx-auto px-5">
-          <h2 className="text-4xl font-bold mb-15 text-[var(--dark)] text-center">
-            Features Built For Your Goals
-          </h2>
-          <div className="grid grid-cols-3 gap-10">
-            <div className="feature-card">
-              <div className="feature-icon">
+
+      <section className="py-12 md:py-20 bg-white">
+        <div className="max-w-[1200px] my-0 mx-auto px-4 md:px-5">
+          <div className="text-center mb-12">
+            <span className="bg-purple-100 text-purple-800 text-sm font-medium px-2.5 py-0.5 rounded-full mb-4 inline-block">
+              Features
+            </span>
+            <h2 className="text-2xl md:text-4xl font-bold mb-4 text-gray-900">
+              Features Built For Your Goals
+            </h2>
+            <p className="text-gray-600 max-w-2xl mx-auto text-base md:text-lg">
+              Everything you need to achieve your fitness goals, all in one
+              place.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 md:gap-8">
+            <div className="feature-card bg-white p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 group hover:-translate-y-1">
+              <div className="feature-icon mb-4 bg-blue-100 p-3 rounded-xl w-14 h-14 flex items-center justify-center group-hover:bg-blue-600 transition-colors duration-300">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
+                  className="w-8 h-8 text-blue-600 group-hover:text-white"
                 >
                   <path
                     strokeLinecap="round"
@@ -54,19 +73,23 @@ export default function NotLoggedInHomePage() {
                   />
                 </svg>
               </div>
-              <h3 className="feature-title">Personalized Workout Plans</h3>
-              <p className="feature-description">
+              <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-blue-600 transition-colors duration-300">
+                Personalized Workout Plans
+              </h3>
+              <p className="text-gray-600">
                 Get custom workout routines based on your goals, fitness level,
                 and available equipment.
               </p>
             </div>
-            <div className="feature-card">
-              <div className="feature-icon">
+
+            <div className="feature-card bg-white p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 group hover:-translate-y-1">
+              <div className="feature-icon mb-4 bg-purple-100 p-3 rounded-xl w-14 h-14 flex items-center justify-center group-hover:bg-purple-600 transition-colors duration-300">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
+                  className="w-8 h-8 text-purple-600 group-hover:text-white"
                 >
                   <path
                     strokeLinecap="round"
@@ -76,19 +99,23 @@ export default function NotLoggedInHomePage() {
                   />
                 </svg>
               </div>
-              <h3 className="feature-title">Nutrition Tracking</h3>
-              <p className="feature-description">
+              <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-purple-600 transition-colors duration-300">
+                Nutrition Tracking
+              </h3>
+              <p className="text-gray-600">
                 Log meals, track macros, and get personalized nutrition
                 recommendations to fuel your progress.
               </p>
             </div>
-            <div className="feature-card">
-              <div className="feature-icon">
+
+            <div className="feature-card bg-white p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 group hover:-translate-y-1">
+              <div className="feature-icon mb-4 bg-green-100 p-3 rounded-xl w-14 h-14 flex items-center justify-center group-hover:bg-green-600 transition-colors duration-300">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
+                  className="w-8 h-8 text-green-600 group-hover:text-white"
                 >
                   <path
                     strokeLinecap="round"
@@ -98,19 +125,23 @@ export default function NotLoggedInHomePage() {
                   />
                 </svg>
               </div>
-              <h3 className="feature-title">Progress Tracking</h3>
-              <p className="feature-description">
+              <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-green-600 transition-colors duration-300">
+                Progress Tracking
+              </h3>
+              <p className="text-gray-600">
                 Monitor your achievements with detailed analytics and
-                visualizations of your fitness journey
+                visualizations of your fitness journey.
               </p>
             </div>
-            <div className="feature-card">
-              <div className="feature-icon">
+
+            <div className="feature-card bg-white p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 group hover:-translate-y-1">
+              <div className="feature-icon mb-4 bg-orange-100 p-3 rounded-xl w-14 h-14 flex items-center justify-center group-hover:bg-orange-600 transition-colors duration-300">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
+                  className="w-8 h-8 text-orange-600 group-hover:text-white"
                 >
                   <path
                     strokeLinecap="round"
@@ -120,19 +151,23 @@ export default function NotLoggedInHomePage() {
                   />
                 </svg>
               </div>
-              <h3 className="feature-title">Workout Timer</h3>
-              <p className="feature-description">
+              <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-orange-600 transition-colors duration-300">
+                Workout Timer
+              </h3>
+              <p className="text-gray-600">
                 Built-in timer for interval training, rest periods, and tracking
-                workout duration
+                workout duration.
               </p>
             </div>
-            <div className="feature-card">
-              <div className="feature-icon">
+
+            <div className="feature-card bg-white p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 group hover:-translate-y-1">
+              <div className="feature-icon mb-4 bg-red-100 p-3 rounded-xl w-14 h-14 flex items-center justify-center group-hover:bg-red-600 transition-colors duration-300">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
+                  className="w-8 h-8 text-red-600 group-hover:text-white"
                 >
                   <path
                     strokeLinecap="round"
@@ -142,19 +177,23 @@ export default function NotLoggedInHomePage() {
                   />
                 </svg>
               </div>
-              <h3 className="feature-title">Reminders &amp; Notifications</h3>
-              <p className="feature-description">
+              <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-red-600 transition-colors duration-300">
+                Reminders & Notifications
+              </h3>
+              <p className="text-gray-600">
                 Stay on track with customizable workout reminders and
-                motivational notifications
+                motivational notifications.
               </p>
             </div>
-            <div className="feature-card">
-              <div className="feature-icon">
+
+            <div className="feature-card bg-white p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 group hover:-translate-y-1">
+              <div className="feature-icon mb-4 bg-indigo-100 p-3 rounded-xl w-14 h-14 flex items-center justify-center group-hover:bg-indigo-600 transition-colors duration-300">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
+                  className="w-8 h-8 text-indigo-600 group-hover:text-white"
                 >
                   <path
                     strokeLinecap="round"
@@ -164,24 +203,29 @@ export default function NotLoggedInHomePage() {
                   />
                 </svg>
               </div>
-              <h3 className="feature-title">Community Support</h3>
-              <p className="feature-description">
+              <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-indigo-600 transition-colors duration-300">
+                Community Support
+              </h3>
+              <p className="text-gray-600">
                 Connect with like-minded fitness enthusiasts, share your journey
-                with our supportive community
+                with our supportive community.
               </p>
             </div>
           </div>
         </div>
       </section>
-      <section className="cta-section">
-        <div>
-          <h2>Ready to Transform Your Fitness Journey?</h2>
-          <p>
+
+      <section className="py-16 md:py-24 bg-custom-gradient brightness-110 text-white">
+        <div className="max-w-[1200px] mx-auto px-4 md:px-6 text-center">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4 md:mb-6">
+            Ready to Transform Your Fitness Journey?
+          </h2>
+          <p className="text-lg md:text-xl mb-8 md:mb-10 text-blue-100 max-w-2xl mx-auto">
             Join thousands of users who have achieved their fitness goals with
             FitLife. Your personalized plan is just a click away.
           </p>
           <Link
-            className="bg-white py-[15px] px-[30px] rounded-md text-[var(--primary)] font-semibold w-fit mx-auto text-center block transform transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+            className="inline-block bg-white text-blue-600 py-4 px-8 rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl transform transition-all duration-300 hover:-translate-y-1 hover:bg-gray-50"
             href="/account/create/welcome"
           >
             Start Your Journey Now

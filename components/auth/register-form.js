@@ -17,8 +17,8 @@ export default function RegisterForm({ action }) {
   });
 
   return (
-    <form action={formAction}>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+    <form action={formAction} className="w-full">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 mt-4 md:mt-6">
         <Input
           label="First Name"
           type="text"
@@ -37,7 +37,7 @@ export default function RegisterForm({ action }) {
         />
       </div>
 
-      <div className="mt-4">
+      <div className="mt-3 md:mt-4">
         <Input
           label="Email Address"
           type="email"
@@ -47,7 +47,7 @@ export default function RegisterForm({ action }) {
           error={state.errors?.email}
         />
       </div>
-      <div className="mt-4">
+      <div className="mt-3 md:mt-4">
         <Input
           label="Password"
           type="password"
@@ -58,13 +58,15 @@ export default function RegisterForm({ action }) {
         />
       </div>
       {state.errors?.general && (
-        <p className="text-red-400 text-lg mt-2">{state.errors.general}</p>
+        <p className="text-red-400 text-sm md:text-lg mt-2">
+          {state.errors.general}
+        </p>
       )}
 
-      <div className="flex gap-4 mt-6">
+      <div className="flex gap-3 md:gap-4 mt-4 md:mt-6">
         <button
           onClick={() => router.back()}
-          className="flex-1 border border-[var(--primary)] text-amber-50 py-3 rounded-lg text-lg font-semibold shadow-lg hover:bg-[var(--primary)] hover:text-white transition-all duration-300 cursor-pointer"
+          className="flex-1 border border-[var(--primary)] text-amber-50 py-2.5 md:py-3 rounded-lg text-base md:text-lg font-semibold shadow-lg hover:bg-[var(--primary)] hover:text-white transition-all duration-300 cursor-pointer"
         >
           Back
         </button>

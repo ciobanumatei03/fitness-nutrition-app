@@ -9,27 +9,39 @@ export default function FoodDetailsView({
   setSelectedFoods,
 }) {
   const [quantity, setQuantity] = useState("");
-  const [unit, setUnit] = useState(selected.servingUnit);
+  const [unit, setUnit] = useState(
+    selected.servingUnit || selected.unit || "g"
+  );
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    const multiplier = parseFloat(quantity) / selected.servingSize;
+    if (!quantity || parseFloat(quantity) <= 0) {
+      alert("Please enter a valid quantity");
+      return;
+    }
+
+    const multiplier = parseFloat(quantity) / (selected.servingSize || 100);
     const foodData = {
-      foodId: selected.uniqueId,
-      name: selected.name,
-      brand: selected.brand || "",
+      foodId: String(selected.uniqueId),
+      name: selected.description || selected.name,
+      brand: selected.brandOwner || selected.brand || "",
       servingSize: parseFloat(quantity),
       servingUnit: unit,
-      calories: Math.round(selected.calories * multiplier),
-      protein: Math.round(selected.protein * multiplier * 10) / 10,
-      carbs: Math.round(selected.carbs * multiplier * 10) / 10,
-      fats: Math.round(selected.fats * multiplier * 10) / 10,
-      fiber: Math.round(selected.fiber * multiplier * 10) / 10,
-      sugar: Math.round(selected.sugar * multiplier * 10) / 10,
+      calories: Math.round(selected.calories * multiplier * 100) / 100,
+      protein: Math.round(selected.protein * multiplier * 100) / 100,
+      carbs: Math.round(selected.carbs * multiplier * 100) / 100,
+      fats: Math.round(selected.fats * multiplier * 100) / 100,
+      fiber: Math.round((selected.fiber || 0) * multiplier * 100) / 100,
+      sugar: Math.round((selected.sugar || 0) * multiplier * 100) / 100,
+      isCustom: selected.isCustom || false,
     };
 
-    setSelectedFoods((prev) => [...prev, foodData]);
+    setSelectedFoods((prev) => {
+      console.log([...prev, foodData]);
+      return [...prev, foodData];
+    });
+
     onBack();
   };
 
@@ -44,8 +56,8 @@ export default function FoodDetailsView({
 
       <div className="p-4 bg-white rounded-lg border border-gray-100 mb-4">
         <p className="text-xs text-gray-500 mb-2">
-          Per {selected.servingSize}
-          {selected.servingUnit}
+          Per {selected.servingSize || 100}
+          {selected.servingUnit || selected.unit || "g"}
         </p>
         <div className="grid grid-cols-3 text-sm gap-4">
           <div>
@@ -90,17 +102,6 @@ export default function FoodDetailsView({
           unit={unit}
           setUnit={setUnit}
         />
-
-        <input type="hidden" name="mealType" value={mealType} />
-        <input type="hidden" name="uniqueId" value={selected.uniqueId} />
-        <input type="hidden" name="name" value={selected.name} />
-        <input type="hidden" name="brand" value={selected.brand || ""} />
-        <input type="hidden" name="calories" value={selected.calories} />
-        <input type="hidden" name="protein" value={selected.protein} />
-        <input type="hidden" name="carbs" value={selected.carbs} />
-        <input type="hidden" name="fats" value={selected.fats} />
-        <input type="hidden" name="fiber" value={selected.fiber} />
-        <input type="hidden" name="sugar" value={selected.sugar} />
 
         <div className="flex justify-end gap-2">
           <button

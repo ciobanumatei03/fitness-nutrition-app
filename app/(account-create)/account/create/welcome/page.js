@@ -22,7 +22,7 @@ export default function WelcomePage() {
       </motion.div>
 
       <motion.h1
-        className="text-5xl font-extrabold mt-6 bg-clip-text text-transparent bg-gradient-to-r from-[#6a11cb] to-[#2575fc] animate-glow"
+        className="text-5xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-[hsl(269,85%,53%)] to-[hsl(218,97%,57%)] animate-glow"
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 1, delay: 0.5 }}

@@ -3,12 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { auth } from "@/app/auth";
 import { redirect } from "next/navigation";
+import { generatePersonalizedPlan } from "./actions";
+import GeneratePlanForm from "./components/GeneratePlanForm";
 
 export default async function NutritionPage() {
   const session = await auth();
 
   const plans = await prisma.nutritionPlan.findMany({
-    where: { type: { not: "custom" } },
+    where: { type: { in: ["balanced", "bulking", "cutting"] } },
     select: {
       id: true,
       name: true,
@@ -22,16 +24,13 @@ export default async function NutritionPage() {
       dailySugar: true,
     },
   });
+
   const profile = await prisma.profile.findUnique({
     where: { userId: session.user.id },
     include: {
-      nutritionPlan: true,
+      customNutritionPlan: true,
     },
   });
-
-  if (profile?.nutritionPlan) {
-    redirect("/nutrition/diary");
-  }
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-white to-gray-100 pt-[120px]">
@@ -42,12 +41,24 @@ export default async function NutritionPage() {
               Transform Your Nutrition Journey
             </h1>
             <p className="text-xl mb-8 text-gray-100">
-              Choose from our expertly crafted nutrition plans or get a
-              personalized plan tailored to your goals.
+              Choose from our expertly crafted nutrition plans or view your
+              personalized plan.
             </p>
-            <button className="bg-white text-[var(--primary)] px-8 py-4 rounded-xl font-bold text-lg hover:bg-gray-100 transition-all transform hover:scale-105 shadow-lg">
-              Create Your Custom Plan →
-            </button>
+            {profile?.customNutritionPlan ? (
+              <Link
+                href="/nutrition/custom/details"
+                className="inline-block bg-white text-[var(--primary)] px-8 py-4 rounded-xl font-bold text-lg hover:bg-gray-100 transition-all transform hover:scale-105 shadow-lg"
+              >
+                View Your Generated Plan →
+              </Link>
+            ) : (
+              <GeneratePlanForm
+                action={generatePersonalizedPlan}
+                className="inline-block bg-white text-[var(--primary)] px-8 py-4 rounded-xl font-bold text-lg hover:bg-gray-100 transition-all transform hover:scale-105 shadow-lg"
+              >
+                Generate Your Custom Plan →
+              </GeneratePlanForm>
+            )}
           </div>
         </div>
         <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-gray-50 to-transparent"></div>
@@ -143,15 +154,30 @@ export default async function NutritionPage() {
           </div>
           <div className="relative z-10 max-w-3xl mx-auto text-center">
             <h2 className="text-4xl font-bold mb-4">
-              Ready for a Personalized Nutrition Plan?
+              {profile?.customNutritionPlan
+                ? "View Your Personalized Nutrition Plan"
+                : "Ready for a Personalized Nutrition Plan?"}
             </h2>
             <p className="text-xl mb-8 text-gray-100">
-              Let our AI create a custom nutrition plan that perfectly matches
-              your goals, preferences, and lifestyle.
+              {profile?.customNutritionPlan
+                ? "Access your custom nutrition plan tailored to your goals and preferences."
+                : "Let our AI create a custom nutrition plan that perfectly matches your goals, preferences, and lifestyle."}
             </p>
-            <button className="bg-white text-[var(--primary)] px-8 py-4 rounded-xl font-bold text-lg hover:bg-gray-100 transition-all transform hover:scale-105 shadow-lg">
-              Generate Your Plan →
-            </button>
+            {profile?.customNutritionPlan ? (
+              <Link
+                href="/nutrition/custom/details"
+                className="inline-block bg-white text-[var(--primary)] px-8 py-4 rounded-xl font-bold text-lg hover:bg-gray-100 transition-all transform hover:scale-105 shadow-lg"
+              >
+                View Your Generated Plan →
+              </Link>
+            ) : (
+              <GeneratePlanForm
+                action={generatePersonalizedPlan}
+                className="inline-block bg-white text-[var(--primary)] px-8 py-4 rounded-xl font-bold text-lg hover:bg-gray-100 transition-all transform hover:scale-105 shadow-lg"
+              >
+                Generate Your Plan →
+              </GeneratePlanForm>
+            )}
           </div>
         </section>
       </section>

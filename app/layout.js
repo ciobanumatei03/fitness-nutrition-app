@@ -7,6 +7,7 @@ import { headers } from "next/headers";
 import { ToastProvider, ToastViewport } from "@/components/ui/toast";
 
 export const metadata = {
+  manifest: "/manifest.json",
   title: "Fitness & Nutrition App",
   description: "Your personal fitness and nutrition companion",
 };

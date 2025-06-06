@@ -32,6 +32,7 @@ export async function GET(request) {
       fats: food.fats,
       fiber: food.fiber,
       sugar: food.sugar,
+      isCustom: true,
     }));
 
     return NextResponse.json(normalizedFoods);

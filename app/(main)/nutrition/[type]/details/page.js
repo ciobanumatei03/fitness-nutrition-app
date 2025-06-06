@@ -20,36 +20,64 @@ const prisma = new PrismaClient();
 
 export default async function NutritionDetailsPage({ params }) {
   const { type } = await params;
-  const plan = await prisma.nutritionPlan.findFirst({
-    where: { type: type },
-    include: {
-      meals: {
-        orderBy: { name: "asc" },
-        include: {
-          mealFoods: {
-            include: {
-              foodItem: true,
+
+  let plan;
+
+  if (type === "custom") {
+    plan = await prisma.customNutritionPlan.findFirst({
+      where: { type: type },
+      include: {
+        meals: {
+          include: {
+            mealFoods: {
+              orderBy: { calories: "desc" },
+              include: {
+                foodItem: true,
+              },
             },
           },
         },
       },
-    },
-  });
+    });
+  } else {
+    plan = await prisma.nutritionPlan.findFirst({
+      where: { type: type },
+      include: {
+        meals: {
+          include: {
+            mealFoods: {
+              include: {
+                foodItem: true,
+              },
+            },
+          },
+        },
+      },
+    });
+  }
 
   if (!plan) return notFound();
 
   const groupedMeals = {
-    breakfast: plan.meals.filter((meal) =>
-      meal.name.toLowerCase().includes("breakfast")
+    breakfast: plan.meals.filter(
+      (meal) =>
+        meal.name.toLowerCase().includes("breakfast") ||
+        meal.name.toLowerCase().includes("mic dejun")
     ),
-    lunch: plan.meals.filter((meal) =>
-      meal.name.toLowerCase().includes("lunch")
+    lunch: plan.meals.filter(
+      (meal) =>
+        meal.name.toLowerCase().includes("lunch") ||
+        meal.name.toLowerCase().includes("prânz")
     ),
-    dinner: plan.meals.filter((meal) =>
-      meal.name.toLowerCase().includes("dinner")
+    dinner: plan.meals.filter(
+      (meal) =>
+        meal.name.toLowerCase().includes("dinner") ||
+        meal.name.toLowerCase().includes("cină")
     ),
-    snacks: plan.meals.filter((meal) =>
-      meal.name.toLowerCase().includes("snack")
+    snacks: plan.meals.filter(
+      (meal) =>
+        meal.name.toLowerCase().includes("snack") ||
+        meal.name.toLowerCase().includes("gustări")
     ),
   };
 

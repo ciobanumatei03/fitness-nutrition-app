@@ -30,7 +30,7 @@ async function seedPlans() {
     });
 
     if (existingPlan) {
-      console.log(`Plan already exists: ${plan.name}` - skip);
+      console.log(`Plan already exists: ${plan.name} - skipping`);
       continue;
     }
     const createdPlan = await prisma.nutritionPlan.create({

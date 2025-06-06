@@ -28,12 +28,12 @@ export default function CreateCustomFood() {
     brand: "",
     measurementUnit: measurementUnit,
     servingSize: servingSize,
-    calories: 0,
-    protein: 0,
-    carbs: 0,
-    fats: 0,
-    fiber: 0,
-    sugar: 0,
+    calories: "",
+    protein: "",
+    carbs: "",
+    fats: "",
+    fiber: "",
+    sugar: "",
     errors: {},
   });
 
@@ -45,8 +45,12 @@ export default function CreateCustomFood() {
 
   return (
     <>
-      {showToast && (
-        <Toast duration={5000} onOpenChange={setShowToast}>
+      {showToast && state.successMessage && (
+        <Toast
+          key={state.successMessage}
+          duration={5000}
+          onOpenChange={(open) => setShowToast(open)}
+        >
           <ToastTitle>Success</ToastTitle>
           <ToastDescription>{state.successMessage}</ToastDescription>
         </Toast>

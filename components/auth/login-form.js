@@ -21,8 +21,8 @@ export default function LoginForm({ action }) {
   }, [state, router]);
 
   return (
-    <form action={formAction} className="space-y-6 min-w-100">
-      <div className="space-y-4">
+    <form action={formAction} className="space-y-4 md:space-y-6 w-full">
+      <div className="space-y-3 md:space-y-4">
         <Input
           label="Email Address"
           type="email"
@@ -40,15 +40,15 @@ export default function LoginForm({ action }) {
       </div>
 
       {state.errors?.general && (
-        <p className="text-red-500 text-lg text-center">
+        <p className="text-red-500 text-sm md:text-lg text-center">
           {state.errors.general}
         </p>
       )}
 
-      <div className="flex gap-4">
+      <div className="flex gap-3 md:gap-4">
         <button
           onClick={() => router.back()}
-          className="flex-1 border border-[var(--primary)] text-white py-3 rounded-lg text-lg font-semibold shadow-lg hover:bg-[var(--primary)] hover:text-white transition-all duration-300 cursor-pointer disabled:opacity-50"
+          className="flex-1 border border-[var(--primary)] text-white py-2.5 md:py-3 rounded-lg text-base md:text-lg font-semibold shadow-lg hover:bg-[var(--primary)] hover:text-white transition-all duration-300 cursor-pointer disabled:opacity-50"
         >
           Back
         </button>
