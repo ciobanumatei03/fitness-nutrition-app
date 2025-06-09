@@ -336,7 +336,7 @@ export default async function NutritionDetailsPage({ params }) {
             </svg>
             Back to Plans
           </Link>
-          <form action={activateNutritionPlan.bind(null, plan.id)}>
+          <form action={activateNutritionPlan(plan.id, type)}>
             <button
               type="submit"
               className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl font-bold transition mt-6"

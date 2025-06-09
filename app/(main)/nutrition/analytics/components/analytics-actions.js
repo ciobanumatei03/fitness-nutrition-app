@@ -55,7 +55,6 @@ export default function AnalyticsActions() {
     params.set("period", "custom");
     params.set(type, value);
 
-    // Validate that start date is not more than 30 days from end date
     const startDate = new Date(
       type === "startDate" ? value : currentStartDate || value
     );
@@ -86,32 +85,7 @@ export default function AnalyticsActions() {
     );
   };
 
-  const generateAIReport = async () => {
-    setIsGeneratingReport(true);
-    try {
-      const response = await fetch("/api/nutrition/ai-report", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          // Note: You'll need to pass the actual data here
-          // This is a simplified version - you might want to fetch the data or pass it differently
-        }),
-      });
-
-      if (response.ok) {
-        const report = await response.json();
-        localStorage.setItem("aiNutritionReport", JSON.stringify(report));
-        router.push("/nutrition/analytics/ai-insights");
-      }
-    } catch (error) {
-      console.error("Error generating AI report:", error);
-    } finally {
-      setIsGeneratingReport(false);
-    }
-  };
-
   const handleExport = () => {
-    // Implement export functionality
     console.log("Export functionality to be implemented");
   };
 
@@ -177,7 +151,6 @@ export default function AnalyticsActions() {
 
       <div className="flex gap-3">
         <button
-          onClick={generateAIReport}
           disabled={isGeneratingReport}
           className="flex items-center gap-2 bg-white text-black px-4 py-2 rounded-md"
         >

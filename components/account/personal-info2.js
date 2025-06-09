@@ -25,6 +25,11 @@ export default function PersonalInfo2Form({ step }) {
     submitPersonalInfo2.bind(null, step),
     {
       errors: {},
+      height: "",
+      heightFeet: "",
+      heightInches: "",
+      goalWeight: "",
+      weight: "",
     }
   );
 
@@ -54,12 +59,15 @@ export default function PersonalInfo2Form({ step }) {
         units={units}
         onUnitChange={(type) => openModal(type)}
         error={state.errors?.height}
+        cmValue={state.height}
+        feetValue={state.heightFeet}
+        inchesValue={state.heightInches}
       />
       <WeightInput
         units={units}
         onUnitChange={(type) => openModal(type)}
         error={state.errors?.weight}
-        value={state.data?.weight}
+        value={state.weight}
       />
 
       <div>
@@ -72,6 +80,7 @@ export default function PersonalInfo2Form({ step }) {
           placeholder="Goal weight"
           label={`Goal weight (${units.weight})`}
           error={state.errors?.["goal-weight"]}
+          value={state["goal-weight"]}
         />
         <p className="text-sm text-gray-300 mt-1">
           This doesn&apos;t affect your daily calorie goal and you can always

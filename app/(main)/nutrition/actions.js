@@ -105,30 +105,29 @@ export async function generatePersonalizedPlan() {
   }
 
   console.log(
-    "🤖 Generating personalized nutrition plan for user:",
+    "Generating personalized nutrition plan for user:",
     session.user.id
   );
 
   try {
-    // Generează planul personalizat
     const nutritionPlan = await generateFullNutritionPlan(
       profile,
       openaiApiKey
     );
 
-    console.log("✅ AI plan generated successfully");
+    console.log("AI plan generated successfully");
 
     const savedPlan = await savePlanToDatabase(nutritionPlan, profile.id);
 
-    console.log("💾 Plan saved to database:", savedPlan.id);
+    console.log("Plan saved to database:", savedPlan.id);
 
-    redirect("/nutrition/diary");
+    redirect("/nutrition/custom/details");
   } catch (error) {
     if (error.message === "NEXT_REDIRECT") {
       throw error;
     }
 
-    console.error("❌ Error generating nutrition plan:", error);
+    console.error("Error generating nutrition plan:", error);
     throw new Error(`Failed to generate plan: ${error.message}`);
   }
 }

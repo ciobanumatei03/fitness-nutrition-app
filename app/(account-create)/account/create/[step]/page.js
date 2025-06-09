@@ -1,7 +1,33 @@
+import { onBoardingSteps } from "@/lib/onboarding";
 import steps from "@/lib/steps";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { auth } from "@/app/auth";
+import prisma from "@/lib/prisma";
 
 export default async function AccountStep({ params }) {
   const { step } = await params;
+  const session = await auth();
+
+  const profileStep =
+    (await cookies())
+      .get("profileStatus")
+      ?.value.replace("_", "-")
+      .toLowerCase() ||
+    (
+      await prisma.user.findUnique({
+        where: {
+          id: session.user.id,
+        },
+        select: {
+          profileStatus: true,
+        },
+      })
+    ).profileStatus;
+
+  if (profileStep === "completed") {
+    redirect("/");
+  }
 
   const StepComponent = steps[step];
   const stepHeadings = {
@@ -13,6 +39,10 @@ export default async function AccountStep({ params }) {
     allergies: "Do you have any allergies or intolerances?",
     "medical-conditions": "Health History",
   };
+
+  if (onBoardingSteps.indexOf(step) > onBoardingSteps.indexOf(profileStep)) {
+    redirect(`/account/create/${profileStep}`);
+  }
 
   return (
     <div className="max-w-full mx-auto text-white">

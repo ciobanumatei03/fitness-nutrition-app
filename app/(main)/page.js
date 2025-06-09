@@ -1,8 +1,9 @@
 import { auth } from "../auth";
 import prisma from "@/lib/prisma";
-import { checkProfileStatus } from "@/lib/auth-guard";
 import LoggedPage from "@/components/home/logged-in-home-page";
 import NotLoggedInHomePage from "@/components/home/not-logged-in-home-page";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 export default async function HomePage() {
   const session = await auth();
@@ -11,7 +12,21 @@ export default async function HomePage() {
     return <NotLoggedInHomePage />;
   }
 
-  await checkProfileStatus("/");
+  const profileStatus =
+    (await cookies()).get("profileStatus")?.value ||
+    (
+      await prisma.user.findUnique({
+        where: { id: session?.user?.id },
+        select: { profileStatus: true },
+      })
+    ).profileStatus;
+
+  if (session?.user && profileStatus !== "COMPLETED") {
+    redirect(
+      `/account/create/${profileStatus.replace("_", "-").toLowerCase()}`
+    );
+  }
+
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 

@@ -34,6 +34,7 @@ import {
 import { ChartContainer, ChartTooltip } from "@/components/ui/chart";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
+import { calculateAge } from "@/utils/generate-plan-modular";
 import PeriodSummaryChart from "../components/period-summary-chart";
 
 export default function NutritionAnalyticsClient({
@@ -52,13 +53,20 @@ export default function NutritionAnalyticsClient({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          analyticsData: data,
-          goals: goals,
-          profile: {
-            name: profile.user?.firstName,
+          userProfile: {
+            name: profile.user.firstName,
+            sex: profile.sex,
+            age: calculateAge(profile.dob),
+            country: profile.countryOfResidence,
+            height: profile.height,
+            weight: profile.weight,
+            goalWeight: profile.goalWeight,
+            activityLevel: profile.activityLevel,
             goals: profile.goals,
             activityLevel: profile.activityLevel,
           },
+          analyticsData: data,
+          goals: goals,
         }),
       });
 
@@ -99,12 +107,16 @@ export default function NutritionAnalyticsClient({
           },
           {
             name: "Fiber",
-            value: Math.round(data.averages.fiber),
+            value: Math.round(
+              ((data.averages.fiber * 2) / data.averages.calories) * 100
+            ),
             color: "#8b5cf6",
           },
           {
             name: "Sugar",
-            value: Math.round(data.averages.sugar),
+            value: Math.round(
+              ((data.averages.sugar * 4) / data.averages.calories) * 100
+            ),
             color: "#f97316",
           },
         ]
@@ -227,9 +239,9 @@ export default function NutritionAnalyticsClient({
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card>
               <CardHeader>
-                <CardTitle>Average Macronutrient Distribution</CardTitle>
+                <CardTitle>Macronutrient Distribution</CardTitle>
                 <CardDescription>
-                  Breakdown based on period averages
+                  Percentage of total calories from each macronutrient
                 </CardDescription>
               </CardHeader>
               <CardContent className="w-full">
@@ -296,7 +308,7 @@ export default function NutritionAnalyticsClient({
                         </span>
                       </div>
                       <p className="text-xs text-muted-foreground mt-1">
-                        {macro.name}
+                        {macro.name} (% of calories)
                       </p>
                     </div>
                   ))}
@@ -306,9 +318,9 @@ export default function NutritionAnalyticsClient({
 
             <Card className="p-5">
               <CardHeader>
-                <CardTitle>Period Summary</CardTitle>
+                <CardTitle>Goal Achievement Summary</CardTitle>
                 <CardDescription>
-                  Key statistics for the selected period
+                  How well you&apos;re meeting your daily nutrition targets
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -319,7 +331,7 @@ export default function NutritionAnalyticsClient({
                     </p>
                     <p className="text-sm text-muted-foreground">Avg Protein</p>
                     <p className="text-xs text-red-600">
-                      {data.goalAchievement.protein}% of goal
+                      {data.goalAchievement.protein}% of daily goal
                     </p>
                   </div>
                   <div className="text-center p-4 bg-yellow-50 rounded-lg">
@@ -328,7 +340,7 @@ export default function NutritionAnalyticsClient({
                     </p>
                     <p className="text-sm text-muted-foreground">Avg Carbs</p>
                     <p className="text-xs text-yellow-600">
-                      {data.goalAchievement.carbs}% of goal
+                      {data.goalAchievement.carbs}% of daily goal
                     </p>
                   </div>
                   <div className="text-center p-4 bg-green-50 rounded-lg">
@@ -337,7 +349,7 @@ export default function NutritionAnalyticsClient({
                     </p>
                     <p className="text-sm text-muted-foreground">Avg Fats</p>
                     <p className="text-xs text-green-600">
-                      {data.goalAchievement.fats}% of goal
+                      {data.goalAchievement.fats}% of daily goal
                     </p>
                   </div>
                   <div className="text-center p-4 bg-purple-50 rounded-lg">
@@ -346,7 +358,7 @@ export default function NutritionAnalyticsClient({
                     </p>
                     <p className="text-sm text-muted-foreground">Avg Fiber</p>
                     <p className="text-xs text-purple-600">
-                      {data.goalAchievement.fiber}% of goal
+                      {data.goalAchievement.fiber}% of daily goal
                     </p>
                   </div>
                   <div className="text-center p-4 bg-orange-50 rounded-lg">
@@ -355,7 +367,7 @@ export default function NutritionAnalyticsClient({
                     </p>
                     <p className="text-sm text-muted-foreground">Avg Sugar</p>
                     <p className="text-xs text-orange-600">
-                      {data.goalAchievement.sugar}% of goal
+                      {data.goalAchievement.sugar}% of daily goal
                     </p>
                   </div>
                 </div>
@@ -410,131 +422,27 @@ export default function NutritionAnalyticsClient({
 
       {activeTab === "trends" && data.averages.calories > 0 && (
         <div className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Daily Nutrition Trends</CardTitle>
-              <CardDescription>
-                Track your nutrition patterns over the selected period
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ChartContainer
-                config={{
-                  calories: { label: "Calories", color: "#3b82f6" },
-                  protein: { label: "Protein", color: "#ef4444" },
-                  carbs: { label: "Carbs", color: "#eab308" },
-                  fats: { label: "Fats", color: "#22c55e" },
-                  sugar: { label: "Sugar", color: "#f97316" },
-                }}
-                className="h-[400px]"
-              >
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={data.dailyTrends}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis
-                      dataKey="date"
-                      tickLine={false}
-                      axisLine={false}
-                      className="text-xs"
-                    />
-                    <YAxis
-                      tickLine={false}
-                      axisLine={false}
-                      className="text-xs"
-                    />
-                    <ChartTooltip
-                      content={({ active, payload, label }) => {
-                        if (active && payload && payload.length) {
-                          return (
-                            <div className="rounded-lg border bg-background p-2 shadow-sm">
-                              <div className="grid gap-2">
-                                <div className="flex flex-col">
-                                  <span className="text-[0.70rem] uppercase text-muted-foreground">
-                                    {label}
-                                  </span>
-                                  {payload.map((entry, index) => (
-                                    <span
-                                      key={index}
-                                      className="font-bold text-muted-foreground"
-                                    >
-                                      {entry.name}: {Math.round(entry.value)}
-                                      {entry.name === "Calories"
-                                        ? " kcal"
-                                        : "g"}
-                                    </span>
-                                  ))}
-                                </div>
-                              </div>
-                            </div>
-                          );
-                        }
-                        return null;
-                      }}
-                    />
-                    <Legend />
-                    <Line
-                      type="monotone"
-                      dataKey="calories"
-                      stroke="#3b82f6"
-                      strokeWidth={2}
-                      dot={{ fill: "#3b82f6", strokeWidth: 2, r: 3 }}
-                      name="Calories"
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="protein"
-                      stroke="#ef4444"
-                      strokeWidth={2}
-                      dot={{ fill: "#ef4444", strokeWidth: 2, r: 3 }}
-                      name="Protein"
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="carbs"
-                      stroke="#eab308"
-                      strokeWidth={2}
-                      dot={{ fill: "#eab308", strokeWidth: 2, r: 3 }}
-                      name="Carbs"
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="fats"
-                      stroke="#22c55e"
-                      strokeWidth={2}
-                      dot={{ fill: "#22c55e", strokeWidth: 2, r: 3 }}
-                      name="Fats"
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="sugar"
-                      stroke="#f97316"
-                      strokeWidth={2}
-                      dot={{ fill: "#f97316", strokeWidth: 2, r: 3 }}
-                      name="Sugar"
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </ChartContainer>
-            </CardContent>
-          </Card>
-
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card>
               <CardHeader>
-                <CardTitle>Meal Consistency Trend</CardTitle>
+                <CardTitle>Daily Nutrition Trends</CardTitle>
                 <CardDescription>
-                  Number of meals logged per day
+                  Track your nutrition patterns over the selected period
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <ChartContainer
                   config={{
-                    meals: { label: "Meals", color: "#8b5cf6" },
+                    calories: { label: "Calories", color: "#3b82f6" },
+                    protein: { label: "Protein", color: "#ef4444" },
+                    carbs: { label: "Carbs", color: "#eab308" },
+                    fats: { label: "Fats", color: "#22c55e" },
+                    sugar: { label: "Sugar", color: "#f97316" },
                   }}
-                  className="h-[300px]"
+                  className="h-[400px]"
                 >
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={data.dailyTrends}>
+                    <LineChart data={data.dailyTrends}>
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis
                         dataKey="date"
@@ -546,7 +454,6 @@ export default function NutritionAnalyticsClient({
                         tickLine={false}
                         axisLine={false}
                         className="text-xs"
-                        domain={[0, 5]}
                       />
                       <ChartTooltip
                         content={({ active, payload, label }) => {
@@ -558,9 +465,17 @@ export default function NutritionAnalyticsClient({
                                     <span className="text-[0.70rem] uppercase text-muted-foreground">
                                       {label}
                                     </span>
-                                    <span className="font-bold text-muted-foreground">
-                                      {payload[0].value} meals logged
-                                    </span>
+                                    {payload.map((entry, index) => (
+                                      <span
+                                        key={index}
+                                        className="font-bold text-muted-foreground"
+                                      >
+                                        {entry.name}: {Math.round(entry.value)}
+                                        {entry.name === "Calories"
+                                          ? " kcal"
+                                          : "g"}
+                                      </span>
+                                    ))}
                                   </div>
                                 </div>
                               </div>
@@ -569,19 +484,133 @@ export default function NutritionAnalyticsClient({
                           return null;
                         }}
                       />
-                      <Bar
-                        dataKey="meals"
-                        fill="#8b5cf6"
-                        radius={[4, 4, 0, 0]}
+                      <Legend />
+                      <Line
+                        type="monotone"
+                        dataKey="calories"
+                        stroke="#3b82f6"
+                        strokeWidth={2}
+                        dot={{ fill: "#3b82f6", strokeWidth: 2, r: 3 }}
+                        name="Calories"
                       />
-                    </BarChart>
+                      <Line
+                        type="monotone"
+                        dataKey="protein"
+                        stroke="#ef4444"
+                        strokeWidth={2}
+                        dot={{ fill: "#ef4444", strokeWidth: 2, r: 3 }}
+                        name="Protein"
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="carbs"
+                        stroke="#eab308"
+                        strokeWidth={2}
+                        dot={{ fill: "#eab308", strokeWidth: 2, r: 3 }}
+                        name="Carbs"
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="fats"
+                        stroke="#22c55e"
+                        strokeWidth={2}
+                        dot={{ fill: "#22c55e", strokeWidth: 2, r: 3 }}
+                        name="Fats"
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="sugar"
+                        stroke="#f97316"
+                        strokeWidth={2}
+                        dot={{ fill: "#f97316", strokeWidth: 2, r: 3 }}
+                        name="Sugar"
+                      />
+                    </LineChart>
                   </ResponsiveContainer>
                 </ChartContainer>
-                <div className="mt-4 text-center">
-                  <p className="text-sm text-muted-foreground">
-                    Target: 3-4 meals per day for consistency
-                  </p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>Nutrient Consistency</CardTitle>
+                <CardDescription>
+                  How stable your nutrient intake is across days
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 gap-4">
+                  {Object.entries(data.consistencyRatings).map(
+                    ([nutrient, rating]) => {
+                      const color =
+                        rating === "Very consistent"
+                          ? "text-green-600 bg-green-100"
+                          : rating === "Moderately consistent"
+                          ? "text-yellow-600 bg-yellow-100"
+                          : "text-red-600 bg-red-100";
+
+                      return (
+                        <div
+                          key={nutrient}
+                          className={`rounded-lg p-4 text-center ${color}`}
+                        >
+                          <p className="text-sm font-medium capitalize text-gray-800">
+                            {nutrient}
+                          </p>
+                          <p className="text-lg font-bold">{rating}</p>
+                        </div>
+                      );
+                    }
+                  )}
                 </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Hydration Trends</CardTitle>
+                <CardDescription>
+                  Track your water intake (ml) over the selected period
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ChartContainer
+                  config={{
+                    hydration: { label: "Hydration", color: "#0ea5e9" },
+                  }}
+                  className="h-[300px]"
+                >
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={data.dailyTrends}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="date" className="text-xs" />
+                      <YAxis className="text-xs" />
+                      <ChartTooltip
+                        content={({ active, payload, label }) => {
+                          if (active && payload && payload.length) {
+                            return (
+                              <div className="rounded-lg border bg-background p-2 shadow-sm">
+                                <div className="text-xs font-medium">
+                                  {label}: {payload[0].value} ml
+                                </div>
+                              </div>
+                            );
+                          }
+                          return null;
+                        }}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="hydration"
+                        stroke="#0ea5e9"
+                        strokeWidth={2}
+                        dot={{ fill: "#0ea5e9", r: 3 }}
+                        name="Hydration"
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </ChartContainer>
               </CardContent>
             </Card>
           </div>
@@ -712,14 +741,8 @@ export default function NutritionAnalyticsClient({
                 {aiReport && (
                   <div className="mt-6 p-4 bg-blue-50 rounded-lg">
                     <h3 className="font-semibold mb-2">AI Analysis</h3>
-                    <div className="prose text-sm max-w-none">
-                      {aiReport.analysis && (
-                        <div
-                          dangerouslySetInnerHTML={{
-                            __html: aiReport.analysis,
-                          }}
-                        />
-                      )}
+                    <div className="prose text-sm max-w-none whitespace-pre-wrap">
+                      {aiReport.report && <div>{aiReport.report}</div>}
                     </div>
                   </div>
                 )}

@@ -12,14 +12,12 @@ import {
   Target,
 } from "lucide-react";
 import prisma from "@/lib/prisma";
-import { checkProfileStatus } from "@/lib/auth-guard";
 import MotivationFocusCards from "@/components/shared/motivation-focus-cards";
 import HydrationCard from "@/components/home/hydration-card";
 import MealConsistencyCard from "@/components/home/meal-consistency-card";
 import { getTodayHydration, getMealConsistencyData } from "@/lib/actions";
 
 export default async function LoggedPage() {
-  await checkProfileStatus("/");
   const session = await auth();
   const today = new Date();
   today.setHours(0, 0, 0, 0);

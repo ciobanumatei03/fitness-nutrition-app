@@ -1,10 +1,7 @@
 import "./globals.css";
-import MainHeader from "@/components/layout/main-header";
-import { auth } from "./auth";
-import { checkProfileStatus } from "@/lib/profile-guard";
-import prisma from "@/lib/prisma";
-import { headers } from "next/headers";
+
 import { ToastProvider, ToastViewport } from "@/components/ui/toast";
+import HeaderWrapper from "@/components/layout/header-wrapper";
 
 export const metadata = {
   manifest: "/manifest.json",
@@ -13,31 +10,11 @@ export const metadata = {
 };
 
 export default async function RootLayout({ children }) {
-  const session = await auth();
-  let profileStatus = null;
-
-  if (session?.user) {
-    const user = await prisma.user.findUnique({
-      where: {
-        id: session.user.id,
-      },
-      select: {
-        profileStatus: true,
-      },
-    });
-    profileStatus = user?.profileStatus || null;
-
-    const pathname = (await headers()).get("x-pathname") || "/";
-    if (pathname !== "/" && !pathname.startsWith("/account/sign-in")) {
-      await checkProfileStatus(pathname);
-    }
-  }
-
   return (
     <html lang="en">
       <body className="antialiased min-h-screen">
         <ToastProvider>
-          <MainHeader session={session} profileStatus={profileStatus} />
+          <HeaderWrapper />
           {children}
           <ToastViewport />
         </ToastProvider>

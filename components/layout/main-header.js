@@ -2,7 +2,6 @@ import Link from "next/link";
 import Logo from "./logo";
 import { signOut } from "@/app/auth";
 import NavLink from "./nav-link";
-import prisma from "@/lib/prisma";
 import SignOutButton from "@/components/ui/sign-out-button";
 export default async function MainHeader({ session, profileStatus }) {
   const isLoggedIn = !!session?.user;

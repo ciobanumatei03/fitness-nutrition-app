@@ -1,4 +1,4 @@
-function calculateAge(dob) {
+export function calculateAge(dob) {
   const today = new Date();
   const birthDate = new Date(dob);
   let age = today.getFullYear() - birthDate.getFullYear();
@@ -41,10 +41,12 @@ export async function generateFullNutritionPlan(userProfile, openaiApiKey) {
   - Calculeaza BMR folosind formula Mifflin-St Jeor
   - Calculeaza TDEE în funcție de nivelul de activitate și scopul (ex: slăbire, menținere, masă)
   - Fiecare masă trebuie sa contina 2 optiuni realiste si diverse.
-  - Daca adaugi un aliment compus, urmatoarele mancaruri trebuie sa fie componentele sale, iar totalul caloric pentru acea masa sa fie calculat corect.
+ !!!IMPORTANT - Daca adaugi un aliment compus, de exemplu(omleta cu branza si sunca sau ) urmatoarele mancaruri trebuie sa fie componentele sale practic ingredientele din care este facut adica daca adaugi o pizza sub pizza sa se afle din ce e facuta si cantitatile, iar totalul caloric pentru acea masa sa fie calculat corect.
   - Tipurile de mese trebuie sa fie exact: "Breakfast", "Lunch", "Dinner", "Snack".
   - Numele fiecarei optiuni trebuie sa includa tipul mesei(ex: "Dinner Option 1")
   - Numele alimentelor sa fie in limba romana.
+  - NU RECOMANDA nimic care sa fie legat de alergii sau care ar agrava conditiile medicale ale utilizatorului.
+  - Respecta cu strictete instructiunile si formatul de raspuns.
   ## Format răspuns:
   {
       "name": "Personalized Nutrition Plan",
@@ -53,6 +55,8 @@ export async function generateFullNutritionPlan(userProfile, openaiApiKey) {
       "dailyProtein": number,
       "dailyCarbs": number,
       "dailyFats": number,
+      "dailyFiber": number,
+      "dailySugar": number, // daily sugar ar trebui sa fie mai degraba o limita pe care ideal sa nu o atinga
       "meals": [
         {
           "type": "Breakfast" | "Lunch" | "Dinner" | "Snack",
@@ -84,6 +88,11 @@ export async function generateFullNutritionPlan(userProfile, openaiApiKey) {
       ]
   }`;
 
+  console.log(
+    "\n---------PROMPT---------\n",
+    prompt,
+    "\n---------PROMPT---------\n"
+  );
   const response = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -95,15 +104,16 @@ export async function generateFullNutritionPlan(userProfile, openaiApiKey) {
       messages: [
         {
           role: "system",
-          content: "Generează un plan alimentar complet zilnic în JSON strict.",
+          content:
+            "Ești un nutriționist AI. Generează un plan alimentar complet zilnic în format JSON strict și valid, fără explicații, fără comentarii.",
         },
         {
           role: "user",
           content: prompt,
         },
       ],
-      temperature: 0.3,
-      max_tokens: 6000,
+      temperature: 0.5,
+      max_tokens: 7000,
       response_format: { type: "json_object" },
     }),
   });

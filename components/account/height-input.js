@@ -1,6 +1,13 @@
 import Input from "@/components/ui/input";
 
-export default function HeightInput({ units, onUnitChange, error }) {
+export default function HeightInput({
+  units,
+  onUnitChange,
+  error,
+  cmValue,
+  feetValue,
+  inchesValue,
+}) {
   return (
     <div>
       <label className="font-bold text-lg mb-2 block">How tall are you?</label>
@@ -13,6 +20,7 @@ export default function HeightInput({ units, onUnitChange, error }) {
             label="Height"
             placeholder={`Height (${units.height})`}
             error={error}
+            value={cmValue}
           />
         ) : (
           <>
@@ -21,12 +29,14 @@ export default function HeightInput({ units, onUnitChange, error }) {
               type="number"
               label="Feet"
               placeholder="Height (feet)"
+              value={feetValue}
             />
             <Input
               name="heightInches"
               type="number"
               label="Inches"
               placeholder="Height (inches)"
+              value={inchesValue}
             />
           </>
         )}

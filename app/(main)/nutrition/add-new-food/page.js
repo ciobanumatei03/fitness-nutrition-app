@@ -6,6 +6,7 @@ import { addCustomFood } from "@/lib/actions";
 import NutritionInput from "./components/NutritionInput";
 import { Camera, Upload } from "lucide-react";
 import { Toast, ToastTitle, ToastDescription } from "@/components/ui/toast";
+import { useRef } from "react";
 
 const MEASUREMENT_UNITS = [
   { value: "g", label: "grams (g)" },
@@ -36,6 +37,7 @@ export default function CreateCustomFood() {
     sugar: "",
     errors: {},
   });
+  const fileInputRef = useRef();
 
   useEffect(() => {
     if (state.successMessage) {
@@ -233,9 +235,17 @@ export default function CreateCustomFood() {
               <div className="w-40 h-40 rounded-2xl bg-white/60 border-2 border-dashed border-[var(--primary)] flex items-center justify-center mb-6 shadow-inner">
                 <Camera className="text-[var(--primary)] text-5xl opacity-70" />
               </div>
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                ref={fileInputRef}
+                className="hidden"
+              />
               <button
                 type="button"
                 className="flex items-center gap-3 px-6 py-3 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-dark)] text-white font-semibold text-lg shadow-lg transition-all duration-200 mb-4"
+                onClick={() => fileInputRef.current?.click()}
               >
                 <Upload className="text-xl" />
                 Upload or Capture Label

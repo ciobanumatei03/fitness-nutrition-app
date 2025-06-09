@@ -2,7 +2,7 @@
 
 import Input from "@/components/ui/input";
 import { useRouter } from "next/navigation";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 
 import NextButton from "@/components/ui/next-button";
 
@@ -15,6 +15,12 @@ export default function RegisterForm({ action }) {
     password: "",
     errors: {},
   });
+
+  useEffect(() => {
+    if (state.success) {
+      router.push(state.redirect);
+    }
+  }, [state, router]);
 
   return (
     <form action={formAction} className="w-full">

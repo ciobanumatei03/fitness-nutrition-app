@@ -38,7 +38,6 @@ export default function FoodDetailsView({
     };
 
     setSelectedFoods((prev) => {
-      console.log([...prev, foodData]);
       return [...prev, foodData];
     });
 

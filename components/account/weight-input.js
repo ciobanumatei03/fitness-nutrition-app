@@ -1,6 +1,6 @@
 import Input from "@/components/ui/input";
 
-export default function WeightInput({ units, onUnitChange, error }) {
+export default function WeightInput({ units, onUnitChange, error, value }) {
   return (
     <div>
       <label className="font-bold text-lg mb-2 block">
@@ -13,6 +13,7 @@ export default function WeightInput({ units, onUnitChange, error }) {
         label="Weight"
         placeholder={`Current weight (${units.weight})`}
         error={error}
+        value={value}
       />
       <button
         className="text-sm text-blue-400 cursor-pointer hover:text-blue-500 mt-2"

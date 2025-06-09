@@ -18,8 +18,6 @@ export default function DiaryModal({ mealType, onClose }) {
   const [selectedFoods, setSelectedFoods] = useState([]);
   const [isPending, startTransition] = useTransition();
 
-  console.log(date, typeof date);
-
   const handleSaveMeal = async (formData) => {
     if (selectedFoods.length > 0) {
       startTransition(async () => {
@@ -41,7 +39,6 @@ export default function DiaryModal({ mealType, onClose }) {
   const removeFood = (index) => {
     setSelectedFoods(selectedFoods.filter((_, i) => i !== index));
   };
-  console.log(selectedFoods);
 
   useEffect(() => {
     if (!query) {
@@ -96,9 +93,9 @@ export default function DiaryModal({ mealType, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-2 sm:p-4 pt-[128px]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-2 sm:p-4 pt-[148px]">
       <div className="absolute inset-0" onClick={onClose} />
-      <div className="bg-white w-full max-w-sm sm:max-w-md lg:max-w-lg xl:max-w-xl rounded-xl sm:rounded-2xl shadow-xl p-3 sm:p-4 md:p-6 relative border border-gray-200 animate-fadeIn max-h-[calc(100vh-32px)] sm:max-h-[calc(100vh-64px)] md:max-h-[calc(100vh-140px)] overflow-y-auto transform transition-all duration-200 ease-in-out">
+      <div className="bg-white w-full max-w-sm sm:max-w-md lg:max-w-lg xl:max-w-xl rounded-xl sm:rounded-2xl shadow-xl p-3 sm:p-4 md:p-6 relative border border-gray-200 animate-fadeIn max-h-[calc(100vh-148px)] sm:max-h-[calc(100vh-64px)] md:max-h-[calc(100vh-140px)] mt-15 overflow-y-auto transform transition-all duration-200 ease-in-out">
         <div className="sticky top-0 bg-white z-10 pb-2 mb-2 border-b border-gray-100">
           <div className="flex items-center justify-between">
             {view === "details" ? (

@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
 import NutritionAnalyticsClient from "./analytics-client";
 
-// Define valid tabs
 const validTabs = ["overview", "trends", "foods", "ai-insights"];
 
 export default async function NutritionAnalyticsPage({ params, searchParams }) {
@@ -17,15 +16,13 @@ export default async function NutritionAnalyticsPage({ params, searchParams }) {
   const session = await auth();
 
   if (!session?.user) {
-    redirect("/auth/login");
+    redirect("/account/sign-in");
   }
 
-  // Parse time period from URL parameters
   const period = urlSearchParams.period || "7d";
   const customStartDate = urlSearchParams.startDate;
   const customEndDate = urlSearchParams.endDate;
 
-  // Calculate date range based on period
   const getDateRange = () => {
     const endDate = new Date();
     endDate.setHours(23, 59, 59, 999);
@@ -36,12 +33,10 @@ export default async function NutritionAnalyticsPage({ params, searchParams }) {
       startDate = new Date(customStartDate);
       const calculatedEndDate = new Date(customEndDate);
 
-      // Validate custom range is not more than 30 days
       const diffTime = Math.abs(calculatedEndDate - startDate);
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
       if (diffDays > 30) {
-        // Fallback to 7 days if custom range is invalid
         startDate = new Date();
         startDate.setDate(startDate.getDate() - 7);
       } else {
@@ -49,7 +44,6 @@ export default async function NutritionAnalyticsPage({ params, searchParams }) {
         endDate.setHours(23, 59, 59, 999);
       }
     } else {
-      // Parse predefined periods
       const days = parseInt(period.replace("d", ""));
       startDate = new Date();
       startDate.setDate(startDate.getDate() - days);
@@ -100,7 +94,6 @@ export default async function NutritionAnalyticsPage({ params, searchParams }) {
     const foodFrequency = {};
     const mealTypeFrequency = {};
 
-    // Process meal logs
     profile.mealLogs.forEach((mealLog) => {
       const dateKey = mealLog.date.toISOString().split("T")[0];
 
@@ -120,7 +113,6 @@ export default async function NutritionAnalyticsPage({ params, searchParams }) {
 
       dailyData[dateKey].mealsLogged.add(mealLog.mealType);
 
-      // Track meal type frequency
       mealTypeFrequency[mealLog.mealType] =
         (mealTypeFrequency[mealLog.mealType] || 0) + 1;
 
@@ -141,12 +133,10 @@ export default async function NutritionAnalyticsPage({ params, searchParams }) {
       });
     });
 
-    // Convert meal sets to counts
     Object.values(dailyData).forEach((day) => {
       day.mealsLogged = day.mealsLogged.size;
     });
 
-    // Process hydration data
     const hydrationData = {};
     profile.hydrationLogs.forEach((log) => {
       const dateKey = log.date.toISOString().split("T")[0];
@@ -200,7 +190,47 @@ export default async function NutritionAnalyticsPage({ params, searchParams }) {
             hydration: 0,
           };
 
-    // Top foods analysis
+    const calculateConsistency = (valueArray, avg) => {
+      const variance =
+        valueArray.reduce((sum, value) => sum + Math.pow(value - avg, 2), 0) /
+        valueArray.length;
+      const stdDev = Math.sqrt(variance);
+      const relative = (stdDev / avg) * 100;
+      if (relative <= 10) return "Very Consistent";
+      if (relative <= 20) return "Moderately consistent";
+      return "Inconsistent";
+    };
+
+    const consistencyRatings =
+      averages.calories > 0
+        ? {
+            calories: calculateConsistency(
+              activeDays.map((d) => d.calories),
+              averages.calories
+            ),
+            protein: calculateConsistency(
+              activeDays.map((d) => d.protein),
+              averages.protein
+            ),
+            carbs: calculateConsistency(
+              activeDays.map((d) => d.carbs),
+              averages.carbs
+            ),
+            fats: calculateConsistency(
+              activeDays.map((d) => d.fats),
+              averages.fats
+            ),
+            fiber: calculateConsistency(
+              activeDays.map((d) => d.fiber),
+              averages.fiber
+            ),
+            sugar: calculateConsistency(
+              activeDays.map((d) => d.sugar),
+              averages.sugar
+            ),
+          }
+        : null;
+
     const topFoods = Object.entries(foodFrequency)
       .sort(([, a], [, b]) => b - a)
       .slice(0, 10)
@@ -213,7 +243,6 @@ export default async function NutritionAnalyticsPage({ params, searchParams }) {
             : "0",
       }));
 
-    // Calculate daily trends for the chart
     const dailyTrends = days
       .sort((a, b) => new Date(a.date) - new Date(b.date))
       .map((day) => ({
@@ -229,7 +258,6 @@ export default async function NutritionAnalyticsPage({ params, searchParams }) {
         hydration: hydrationData[day.date] || 0,
       }));
 
-    // Goal achievement analysis (average vs goals)
     const goalAchievement =
       averages.calories > 0
         ? {
@@ -262,7 +290,6 @@ export default async function NutritionAnalyticsPage({ params, searchParams }) {
             fiber: "0",
           };
 
-    // Meal patterns analysis
     const mealPatterns = Object.entries(mealTypeFrequency)
       .map(([mealType, count]) => ({
         mealType,
@@ -301,6 +328,7 @@ export default async function NutritionAnalyticsPage({ params, searchParams }) {
         totalDays: totalPeriodDays,
         period: period,
       },
+      consistencyRatings,
     };
   }
 

@@ -26,6 +26,7 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
             email: true,
             firstName: true,
             password: true,
+            profileStatus: true,
           },
         });
         if (
@@ -38,6 +39,7 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
           id: user.id,
           email: user.email,
           firstName: user.firstName,
+          profileStatus: user.profileStatus,
         };
       },
     }),
@@ -47,12 +49,14 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
       if (user) {
         token.id = user.id;
         token.firstName = user.firstName;
+        token.profileStatus = user.profileStatus;
       }
       return token;
     },
     async session({ session, token }) {
       session.user.id = token.id;
       session.user.firstName = token.firstName;
+      session.user.profileStatus = token.profileStatus;
       return session;
     },
   },
