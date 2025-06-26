@@ -37,7 +37,7 @@ export default function AnalyticsActions() {
       params.delete("endDate");
     } else {
       params.set("period", "custom");
-      // Set default custom range to last 7 days
+
       const endDate = new Date();
       const startDate = new Date(endDate);
       startDate.setDate(startDate.getDate() - 7);

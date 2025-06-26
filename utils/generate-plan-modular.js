@@ -38,15 +38,15 @@ export async function generateFullNutritionPlan(userProfile, openaiApiKey) {
   
   ## Instrucțiuni:
   - Genereaza 4 tipuri de mese: Breakfast, Lunch, Dinner, Snack
-  - Calculeaza BMR folosind formula Mifflin-St Jeor
-  - Calculeaza TDEE în funcție de nivelul de activitate și scopul (ex: slăbire, menținere, masă)
+  - Calculeaza TDEE în funcție de nivelul de activitate și scopul (ex: slăbire, menținere, masă) cât mai precis posibil
+  - Calculeaza BMR folosind formula Mifflin-St Jeor cât mai precis posibil folosind toate datele disponibile din profilul utilizatorului
   - Fiecare masă trebuie sa contina 2 optiuni realiste si diverse.
- !!!IMPORTANT - Daca adaugi un aliment compus, de exemplu(omleta cu branza si sunca sau ) urmatoarele mancaruri trebuie sa fie componentele sale practic ingredientele din care este facut adica daca adaugi o pizza sub pizza sa se afle din ce e facuta si cantitatile, iar totalul caloric pentru acea masa sa fie calculat corect.
+ !!!IMPORTANT - Daca adaugi un aliment compus, de exemplu(omleta cu branza si sunca  ) urmatoarele mancaruri trebuie sa fie componentele sale practic ingredientele din care este facut adica daca adaugi o pizza sub pizza sa se afle din ce e facuta si cantitatile, iar totalul caloric pentru acea masa sa fie calculat corect.
   - Tipurile de mese trebuie sa fie exact: "Breakfast", "Lunch", "Dinner", "Snack".
   - Numele fiecarei optiuni trebuie sa includa tipul mesei(ex: "Dinner Option 1")
   - Numele alimentelor sa fie in limba romana.
   - NU RECOMANDA nimic care sa fie legat de alergii sau care ar agrava conditiile medicale ale utilizatorului.
-  - Respecta cu strictete instructiunile si formatul de raspuns.
+  - Respecta cu strictete instructiunile, formatul de raspuns si tine cont de toate datele disponibile din profilul utilizatorului.
   ## Format răspuns:
   {
       "name": "Personalized Nutrition Plan",
@@ -105,7 +105,7 @@ export async function generateFullNutritionPlan(userProfile, openaiApiKey) {
         {
           role: "system",
           content:
-            "Ești un nutriționist AI. Generează un plan alimentar complet zilnic în format JSON strict și valid, fără explicații, fără comentarii.",
+            "Ești un nutriționist AI. Generează un plan alimentar personalizat complet zilnic în format JSON strict și valid, fără explicații, fără comentarii.",
         },
         {
           role: "user",

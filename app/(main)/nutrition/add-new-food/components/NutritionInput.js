@@ -9,6 +9,7 @@ export default function NutritionInput({
   unit,
   type = "number",
   required = true,
+  onChange,
 }) {
   return (
     <div>
@@ -23,8 +24,9 @@ export default function NutritionInput({
           id={name}
           type={type}
           name={name}
-          defaultValue={value === 0 ? "" : value}
+          value={value}
           required={required}
+          onChange={onChange}
           step="0.1"
           min={type === "number" ? "0" : undefined}
           className="w-full border-2 border-gray-200 px-4 py-3 rounded-xl focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-light)] outline-none text-sm transition-all duration-200"

@@ -64,8 +64,10 @@ model Profile {
   nutritionPlan NutritionPlan? @relation(fields: [nutritionPlanId], references: [id])
   nutritionPlanId String?
   customNutritionPlan CustomNutritionPlan?
+  customNutritionPlanId String?
   mealLogs MealLog[]
   hydrationLogs HydrationLog[]
+  workoutLogs WorkoutLog[]
 }
 
 model WorkoutPlan {
@@ -73,24 +75,89 @@ model WorkoutPlan {
   profileId String @unique
   profile Profile? @relation(fields: [profileId], references: [id], onDelete: Cascade)
   name String
+  description String?
+  difficulty String // beginner, intermediate, advanced
+  duration Int // in minutes
+  frequency String // daily, 3x/week, etc.
   workouts Workout[] @relation("WorkoutToPlan")
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Workout {
   id String @id @default(cuid())
   name String
-  type String
+  type String // strength, cardio, flexibility, etc.
+  description String?
+  duration Int // in minutes
+  difficulty String
+  equipment String[] @default([]) // ["dumbbells", "barbell", "bodyweight"]
+  muscleGroups String[] @default([]) // ["chest", "back", "legs", etc.]
   workoutPlans WorkoutPlan[] @relation("WorkoutToPlan")
-  exercices Exercise[] @relation("WorkoutToExercises")
+  exercises WorkoutExercise[] @relation("WorkoutToExercises")
+  workoutLogs WorkoutLog[]
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Exercise {
   id String @id @default(cuid())
   name String
+  description String?
   muscleGroup String
-  workouts Workout[] @relation("WorkoutToExercises")
+  secondaryMuscleGroups String[] @default([])
+  equipment String[] @default([])
+  difficulty String // beginner, intermediate, advanced
+  instructions String[]
+  videoUrl String?
+  imageUrl String?
+  category String // compound, isolation, cardio, etc.
+  workouts WorkoutExercise[] @relation("ExerciseToWorkouts")
+  workoutLogExercises WorkoutLogExercise[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model WorkoutExercise {
+  id String @id @default(cuid())
+  workoutId String
+  workout Workout @relation("WorkoutToExercises", fields: [workoutId], references: [id], onDelete: Cascade)
+  exerciseId String
+  exercise Exercise @relation("ExerciseToWorkouts", fields: [exerciseId], references: [id], onDelete: Cascade)
+  sets Int
+  reps Int?
+  duration Int? // in seconds for time-based exercises
+  restTime Int // in seconds
+  order Int
+  notes String?
+  createdAt DateTime @default(now())
+}
+
+model WorkoutLog {
+  id String @id @default(cuid())
+  profileId String
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  workoutId String?
+  workout Workout? @relation(fields: [workoutId], references: [id])
+  date DateTime
+  duration Int // in minutes
+  notes String?
+  exercises WorkoutLogExercise[]
+  createdAt DateTime @default(now())
+}
+
+model WorkoutLogExercise {
+  id String @id @default(cuid())
+  workoutLogId String
+  workoutLog WorkoutLog @relation(fields: [workoutLogId], references: [id], onDelete: Cascade)
+  exerciseId String
+  exercise Exercise @relation(fields: [exerciseId], references: [id])
+  sets Int
+  reps Int?
+  weight Float? // in kg
+  duration Int? // in seconds
+  restTime Int // in seconds
+  notes String?
   createdAt DateTime @default(now())
 }
 

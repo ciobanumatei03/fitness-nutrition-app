@@ -26,6 +26,7 @@ export default async function LoggedPage() {
     where: { userId: session.user.id },
     include: {
       nutritionPlan: true,
+      customNutritionPlan: true,
       mealLogs: {
         where: {
           date: {
@@ -39,6 +40,8 @@ export default async function LoggedPage() {
       },
     },
   });
+
+  const activePlan = profile?.customNutritionPlan || profile?.nutritionPlan;
 
   const total = {
     calories: 0,
@@ -63,7 +66,7 @@ export default async function LoggedPage() {
   const calories = {
     consumed: Math.round(total.calories),
     burned: 0,
-    goal: profile?.nutritionPlan?.dailyCalories,
+    goal: activePlan?.dailyCalories,
   };
   const macros = {
     protein: Math.round(total.protein),
@@ -72,11 +75,11 @@ export default async function LoggedPage() {
     fiber: Math.round(total.fiber),
     sugar: Math.round(total.sugar),
     goal: {
-      protein: profile?.nutritionPlan?.dailyProtein,
-      carbs: profile?.nutritionPlan?.dailyCarbs,
-      fats: profile?.nutritionPlan?.dailyFats,
-      fiber: profile?.nutritionPlan?.dailyFiber,
-      sugar: profile?.nutritionPlan?.dailySugar,
+      protein: activePlan?.dailyProtein,
+      carbs: activePlan?.dailyCarbs,
+      fats: activePlan?.dailyFats,
+      fiber: activePlan?.dailyFiber,
+      sugar: activePlan?.dailySugar,
     },
   };
 
@@ -136,7 +139,7 @@ export default async function LoggedPage() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 py-8">
-        {profile?.nutritionPlan ? (
+        {activePlan ? (
           <>
             <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
               <article className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100 hover:shadow-xl transition-shadow">

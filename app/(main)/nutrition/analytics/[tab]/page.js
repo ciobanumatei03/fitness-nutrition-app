@@ -59,6 +59,12 @@ export default async function NutritionAnalyticsPage({ params, searchParams }) {
     where: { userId: session.user.id },
     include: {
       nutritionPlan: true,
+      customNutritionPlan: true,
+      user: {
+        select: {
+          firstName: true,
+        },
+      },
       mealLogs: {
         where: {
           date: {
@@ -82,8 +88,9 @@ export default async function NutritionAnalyticsPage({ params, searchParams }) {
       },
     },
   });
+  const activePlan = profile?.nutritionPlan || profile?.customNutritionPlan;
 
-  if (!profile?.nutritionPlan) {
+  if (!activePlan) {
     redirect("/nutrition");
   }
 
@@ -262,23 +269,17 @@ export default async function NutritionAnalyticsPage({ params, searchParams }) {
       averages.calories > 0
         ? {
             calories: (
-              (averages.calories / profile.nutritionPlan.dailyCalories) *
+              (averages.calories / activePlan.dailyCalories) *
               100
             ).toFixed(1),
             protein: (
-              (averages.protein / profile.nutritionPlan.dailyProtein) *
+              (averages.protein / activePlan.dailyProtein) *
               100
             ).toFixed(1),
-            carbs: (
-              (averages.carbs / profile.nutritionPlan.dailyCarbs) *
-              100
-            ).toFixed(1),
-            fats: (
-              (averages.fats / profile.nutritionPlan.dailyFats) *
-              100
-            ).toFixed(1),
+            carbs: ((averages.carbs / activePlan.dailyCarbs) * 100).toFixed(1),
+            fats: ((averages.fats / activePlan.dailyFats) * 100).toFixed(1),
             fiber: (
-              (averages.fiber / (profile.nutritionPlan.dailyFiber || 25)) *
+              (averages.fiber / (activePlan.dailyFiber || 25)) *
               100
             ).toFixed(1),
           }
@@ -335,7 +336,7 @@ export default async function NutritionAnalyticsPage({ params, searchParams }) {
   return (
     <NutritionAnalyticsClient
       data={analyticsData}
-      goals={profile.nutritionPlan}
+      goals={activePlan}
       profile={profile}
       activeTab={tab}
     />

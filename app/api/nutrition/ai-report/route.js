@@ -14,7 +14,7 @@ export async function POST(request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { analyticsData, goals, profile } = await request.json();
+    const { analyticsData, goals, userProfile } = await request.json();
 
     const nutritionSummary = {
       averageIntake: {
@@ -42,9 +42,9 @@ export async function POST(request) {
       },
       topFoods: analyticsData.topFoods.slice(0, 5),
       userProfile: {
-        name: profile.name || "User",
-        goals: profile.goals || [],
-        activityLevel: profile.activityLevel || "moderate",
+        name: userProfile.name || "User",
+        goals: userProfile.goals || [],
+        activityLevel: userProfile.activityLevel,
       },
     };
 

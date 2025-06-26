@@ -7,7 +7,8 @@ import NutritionInput from "./components/NutritionInput";
 import { Camera, Upload } from "lucide-react";
 import { Toast, ToastTitle, ToastDescription } from "@/components/ui/toast";
 import { useRef } from "react";
-
+import getCroppedImg from "./utils/cropped-image";
+import Cropper from "react-easy-crop";
 const MEASUREMENT_UNITS = [
   { value: "g", label: "grams (g)" },
   { value: "ml", label: "milliliters (ml)" },
@@ -24,29 +25,115 @@ export default function CreateCustomFood() {
   const [measurementUnit, setMeasurementUnit] = useState("g");
   const [servingSize, setServingSize] = useState(100);
   const [showToast, setShowToast] = useState(false);
+  const [calories, setCalories] = useState("");
+  const [protein, setProtein] = useState("");
+  const [carbs, setCarbs] = useState("");
+  const [fats, setFats] = useState("");
+  const [fiber, setFiber] = useState("");
+  const [sugar, setSugar] = useState("");
+  const [imageForCropping, setImageForCropping] = useState(null);
+  const [showCropModal, setShowCropModal] = useState(false);
+
   const [state, formAction] = useActionState(addCustomFood, {
     name: "",
     brand: "",
-    measurementUnit: measurementUnit,
-    servingSize: servingSize,
-    calories: "",
-    protein: "",
-    carbs: "",
-    fats: "",
-    fiber: "",
-    sugar: "",
+    measurementUnit: "g",
+    servingSize: 100,
+    calories: calories,
+    protein: protein,
+    carbs: carbs,
+    fats: fats,
+    fiber: fiber,
+    sugar: sugar,
     errors: {},
   });
   const fileInputRef = useRef();
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [processingError, setProcessingError] = useState(null);
 
   useEffect(() => {
     if (state.successMessage) {
       setShowToast(true);
+      setCalories("");
+      setProtein("");
+      setCarbs("");
+      setFats("");
+      setFiber("");
+      setSugar("");
+      setServingSize(100);
+      setMeasurementUnit("g");
     }
   }, [state.successMessage]);
 
+  const handleImageUpload = async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setImageForCropping(reader.result);
+      setShowCropModal(true);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleCroppedImage = async (croppedBlob) => {
+    setShowCropModal(false);
+    setIsProcessing(true);
+    setProcessingError(null);
+    try {
+      const formData = new FormData();
+      formData.append("image", croppedBlob);
+
+      const response = await fetch("/api/nutrition/scan-label", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to process image");
+      }
+
+      if (data.nutritionValues) {
+        const {
+          calories,
+          protein,
+          carbs,
+          fats,
+          fiber,
+          sugar,
+          servingSize,
+          measurementUnit,
+        } = data.nutritionValues;
+
+        setCalories(parseFloat(calories) || "");
+        setProtein(parseFloat(protein) || "");
+        setCarbs(parseFloat(carbs) || "");
+        setFats(parseFloat(fats) || "");
+        setFiber(parseFloat(fiber) || "");
+        setSugar(parseFloat(sugar) || "");
+        setServingSize(servingSize || 100);
+        setMeasurementUnit(measurementUnit || "g");
+      }
+    } catch (error) {
+      console.error("Error processing image:", error);
+      setProcessingError(error.message);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
   return (
     <>
+      {showCropModal && (
+        <CropModal
+          imageSrc={imageForCropping}
+          onComplete={handleCroppedImage}
+          onCancel={() => setShowCropModal(false)}
+        />
+      )}
       {showToast && state.successMessage && (
         <Toast
           key={state.successMessage}
@@ -89,7 +176,6 @@ export default function CreateCustomFood() {
                   <NutritionInput
                     label="Food Name"
                     name="name"
-                    value={state.name}
                     error={state.errors?.name}
                     placeholder="e.g. Homemade Chicken Salad"
                     type="text"
@@ -99,7 +185,6 @@ export default function CreateCustomFood() {
                   <NutritionInput
                     label="Brand"
                     name="brand"
-                    value={state.brand}
                     error={state.errors?.brand}
                     placeholder="e.g. My Kitchen"
                     type="text"
@@ -138,7 +223,8 @@ export default function CreateCustomFood() {
                     <NutritionInput
                       label="Serving Size"
                       name="servingSize"
-                      value={state.servingSize}
+                      value={servingSize}
+                      onChange={(e) => setServingSize(e.target.value)}
                       error={state.errors?.servingSize}
                       placeholder="e.g. 100"
                       unit={measurementUnit}
@@ -149,7 +235,8 @@ export default function CreateCustomFood() {
                   <NutritionInput
                     label="Calories"
                     name="calories"
-                    value={state.calories}
+                    value={calories}
+                    onChange={(e) => setCalories(e.target.value)}
                     error={state.errors?.calories}
                     placeholder="e.g. 250"
                     unit="kcal"
@@ -159,7 +246,8 @@ export default function CreateCustomFood() {
                   <NutritionInput
                     label="Protein"
                     name="protein"
-                    value={state.protein}
+                    value={protein}
+                    onChange={(e) => setProtein(e.target.value)}
                     error={state.errors?.protein}
                     placeholder="e.g. 20"
                     unit="g"
@@ -169,7 +257,8 @@ export default function CreateCustomFood() {
                   <NutritionInput
                     label="Carbs"
                     name="carbs"
-                    value={state.carbs}
+                    value={carbs}
+                    onChange={(e) => setCarbs(e.target.value)}
                     error={state.errors?.carbs}
                     placeholder="e.g. 30"
                     unit="g"
@@ -179,7 +268,8 @@ export default function CreateCustomFood() {
                   <NutritionInput
                     label="Fat"
                     name="fats"
-                    value={state.fats}
+                    value={fats}
+                    onChange={(e) => setFats(e.target.value)}
                     error={state.errors?.fats}
                     placeholder="e.g. 10"
                     unit="g"
@@ -189,7 +279,8 @@ export default function CreateCustomFood() {
                   <NutritionInput
                     label="Fiber"
                     name="fiber"
-                    value={state.fiber}
+                    value={fiber}
+                    onChange={(e) => setFiber(e.target.value)}
                     error={state.errors?.fiber}
                     placeholder="e.g. 5"
                     unit="g"
@@ -199,7 +290,8 @@ export default function CreateCustomFood() {
                   <NutritionInput
                     label="Sugar"
                     name="sugar"
-                    value={state.sugar}
+                    value={sugar}
+                    onChange={(e) => setSugar(e.target.value)}
                     error={state.errors?.sugar}
                     placeholder="e.g. 2"
                     unit="g"
@@ -241,11 +333,17 @@ export default function CreateCustomFood() {
                 capture="environment"
                 ref={fileInputRef}
                 className="hidden"
+                onChange={handleImageUpload}
               />
               <button
                 type="button"
                 className="flex items-center gap-3 px-6 py-3 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-dark)] text-white font-semibold text-lg shadow-lg transition-all duration-200 mb-4"
-                onClick={() => fileInputRef.current?.click()}
+                onClick={() => {
+                  if (fileInputRef.current) {
+                    fileInputRef.current.value = null;
+                    fileInputRef.current.click();
+                  }
+                }}
               >
                 <Upload className="text-xl" />
                 Upload or Capture Label
@@ -257,10 +355,81 @@ export default function CreateCustomFood() {
               </p>
               <div className="absolute -top-4 -right-4 w-16 h-16 bg-gradient-to-br from-[var(--primary)] to-[var(--primary-dark)] rounded-full blur-2xl opacity-30 z-0" />
               <div className="absolute -bottom-4 -left-4 w-20 h-20 bg-gradient-to-br from-purple-400 to-cyan-400 rounded-full blur-2xl opacity-20 z-0" />
+              {processingError && (
+                <p className="text-red-500 text-sm mt-2">{processingError}</p>
+              )}
+              {isProcessing && (
+                <div className="flex items-center gap-2 mt-2">
+                  <span className="h-4 w-4 border-2 border-[var(--primary)] border-t-transparent rounded-full animate-spin"></span>
+                  <span className="text-sm text-gray-600">
+                    Processing image...
+                  </span>
+                </div>
+              )}
             </aside>
           </div>
         </main>
       </div>
     </>
+  );
+}
+function CropModal({ imageSrc, onComplete, onCancel }) {
+  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
+
+  const handleCropComplete = (croppedArea, croppedPixels) => {
+    setCroppedAreaPixels(croppedPixels);
+  };
+
+  const handleDone = async () => {
+    const croppedBlob = await getCroppedImg(imageSrc, croppedAreaPixels);
+    onComplete(croppedBlob);
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/80 z-50 flex flex-col">
+      <div className="flex-shrink-0 p-4 bg-black/50 text-white text-center">
+        <h3 className="text-lg font-semibold mb-1">Crop Food Label</h3>
+        <p className="text-sm text-gray-300">
+          Drag to move • Pinch to zoom • Drag corners to resize crop area
+        </p>
+      </div>
+
+      <div className="flex-1 relative min-h-0 p-4">
+        <Cropper
+          image={imageSrc}
+          crop={crop}
+          zoom={zoom}
+          aspect={undefined}
+          minZoom={1}
+          maxZoom={3}
+          onCropChange={setCrop}
+          onZoomChange={setZoom}
+          onCropComplete={handleCropComplete}
+          showGrid={true}
+          zoomWithScroll={true}
+          cropShape="rect"
+          objectFit="contain"
+        />
+      </div>
+
+      {/* Action buttons */}
+      <div className="flex-shrink-0 p-4 flex gap-4 justify-center">
+        <button
+          onClick={onCancel}
+          className="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-xl text-sm font-medium transition-colors"
+        >
+          Cancel
+        </button>
+        <button
+          onClick={handleDone}
+          disabled={!croppedAreaPixels}
+          className="bg-[var(--primary)] hover:bg-[var(--primary-dark)] text-white px-6 py-3 rounded-xl text-sm font-medium transition-colors disabled:opacity-50"
+        >
+          Crop & Continue
+        </button>
+      </div>
+    </div>
   );
 }

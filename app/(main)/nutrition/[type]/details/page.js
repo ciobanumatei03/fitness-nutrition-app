@@ -1,8 +1,9 @@
-import { PrismaClient } from "@prisma/client";
+import prisma from "@/lib/prisma";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { activateNutritionPlan } from "@/lib/actions";
+import { auth } from "@/app/auth";
 import {
   Flame,
   Beef,
@@ -16,16 +17,19 @@ import {
   Cookie,
 } from "lucide-react";
 
-const prisma = new PrismaClient();
-
 export default async function NutritionDetailsPage({ params }) {
   const { type } = await params;
+  const session = await auth();
+  const profile = await prisma.profile.findUnique({
+    where: { userId: session.user.id },
+    select: { id: true },
+  });
 
   let plan;
 
   if (type === "custom") {
-    plan = await prisma.customNutritionPlan.findFirst({
-      where: { type: type },
+    plan = await prisma.customNutritionPlan.findUnique({
+      where: { profileId: profile.id },
       include: {
         meals: {
           include: {
@@ -336,7 +340,7 @@ export default async function NutritionDetailsPage({ params }) {
             </svg>
             Back to Plans
           </Link>
-          <form action={activateNutritionPlan(plan.id, type)}>
+          <form action={activateNutritionPlan.bind(null, plan.id, type)}>
             <button
               type="submit"
               className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl font-bold transition mt-6"

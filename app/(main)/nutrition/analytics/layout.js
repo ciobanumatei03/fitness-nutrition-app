@@ -11,7 +11,7 @@ export default async function NutritionAnalyticsLayout({ children }) {
             <h1 className="text-3xl font-bold tracking-tight">
               Nutrition Analytics
             </h1>
-            <p className="text-gray-600 text-muted-foreground">
+            <p className="text-muted-foreground">
               Comprehensive insights into your nutrition journey
             </p>
           </div>

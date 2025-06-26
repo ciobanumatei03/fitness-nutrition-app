@@ -93,101 +93,123 @@ export default function DiaryModal({ mealType, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-2 sm:p-4 pt-[148px]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 sm:p-6 md:p-8">
       <div className="absolute inset-0" onClick={onClose} />
-      <div className="bg-white w-full max-w-sm sm:max-w-md lg:max-w-lg xl:max-w-xl rounded-xl sm:rounded-2xl shadow-xl p-3 sm:p-4 md:p-6 relative border border-gray-200 animate-fadeIn max-h-[calc(100vh-148px)] sm:max-h-[calc(100vh-64px)] md:max-h-[calc(100vh-140px)] mt-15 overflow-y-auto transform transition-all duration-200 ease-in-out">
-        <div className="sticky top-0 bg-white z-10 pb-2 mb-2 border-b border-gray-100">
+      <div
+        className="
+          relative w-full h-[calc(100vh-148px)] sm:h-auto
+          max-w-sm sm:max-w-md lg:max-w-lg xl:max-w-xl 
+          bg-white rounded-2xl shadow-2xl 
+          flex flex-col
+          border border-gray-200/50
+          animate-fadeIn 
+          overflow-hidden
+          mt-[128px] sm:mt-0
+          transition-all duration-300 ease-in-out
+        "
+      >
+        {/* Header */}
+        <div className="sticky top-0 bg-white z-10 px-4 sm:px-6 py-4 border-b border-gray-100">
           <div className="flex items-center justify-between">
             {view === "details" ? (
               <button
                 type="button"
                 onClick={() => setView("search")}
-                className="text-gray-600 hover:text-gray-800 text-sm sm:text-base"
+                className="text-gray-600 hover:text-gray-800 text-sm font-medium flex items-center gap-1 transition-colors"
               >
-                ← Back to search
+                <span>←</span>
+                <span>Back to search</span>
               </button>
             ) : (
-              <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-800 flex items-center">
+              <h2 className="text-xl font-semibold text-gray-800 flex items-center">
                 Add to <span className="capitalize ml-1">{mealType}</span>
               </h2>
             )}
             <button
               type="button"
               onClick={onClose}
-              className="p-1 text-gray-400 hover:text-gray-600 text-lg sm:text-xl"
+              className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
             >
               ✕
             </button>
           </div>
         </div>
 
-        {view === "search" ? (
-          <div className="flex flex-col h-full">
-            <SearchView
-              query={query}
-              setQuery={setQuery}
-              results={results}
-              isLoading={isLoading}
-              dataType={dataType}
-              setDataType={setDataType}
-              onFoodSelect={handleFoodSelect}
-              loadingId={loadingId}
-            />
+        {/* Content */}
+        <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4">
+          {view === "search" ? (
+            <div className="flex flex-col h-full">
+              <SearchView
+                query={query}
+                setQuery={setQuery}
+                results={results}
+                isLoading={isLoading}
+                dataType={dataType}
+                setDataType={setDataType}
+                onFoodSelect={handleFoodSelect}
+                loadingId={loadingId}
+              />
 
-            {selectedFoods.length > 0 && (
-              <div className="mt-3 sm:mt-4 border-t border-gray-100 pt-3 sm:pt-4">
-                <h3 className="font-medium text-gray-900 mb-2 text-sm sm:text-base">
-                  Selected Foods
-                </h3>
-                <div className="space-y-2">
-                  {selectedFoods.map((food, index) => (
-                    <div
-                      key={index}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between p-2 sm:p-3 bg-gray-50 rounded-lg gap-2 sm:gap-0"
-                    >
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium text-sm sm:text-base truncate">
-                          {food.name}
-                        </p>
-                        <p className="text-xs sm:text-sm text-gray-500">
-                          {food.servingSize} {food.servingUnit} •{" "}
-                          {food.calories} kcal
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => removeFood(index)}
-                        className="text-red-500 hover:text-red-700 text-xs sm:text-sm font-medium self-start sm:self-center px-2 py-1 rounded"
+              {selectedFoods.length > 0 && (
+                <div className="mt-6 border-t border-gray-100 pt-6">
+                  <h3 className="font-semibold text-gray-900 mb-3">
+                    Selected Foods ({selectedFoods.length})
+                  </h3>
+                  <div className="space-y-3">
+                    {selectedFoods.map((food, index) => (
+                      <div
+                        key={index}
+                        className="flex items-center justify-between p-3 bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors"
                       >
-                        Remove
-                      </button>
-                    </div>
-                  ))}
+                        <div className="flex-1 min-w-0 mr-4">
+                          <p className="font-medium text-gray-900 truncate">
+                            {food.name}
+                          </p>
+                          <p className="text-sm text-gray-500">
+                            {food.servingSize} {food.servingUnit} •{" "}
+                            {food.calories} kcal
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeFood(index)}
+                          className="text-red-500 hover:text-red-700 hover:bg-red-50 text-sm font-medium px-3 py-1.5 rounded-lg transition-colors"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                  <form action={handleSaveMeal} className="mt-6">
+                    <button
+                      type="submit"
+                      disabled={isPending}
+                      className="
+                        w-full px-4 py-3 
+                        bg-[var(--primary)] hover:bg-[var(--primary-dark)] 
+                        text-white font-medium rounded-xl 
+                        transition-colors
+                        disabled:opacity-50 disabled:cursor-not-allowed
+                        shadow-sm hover:shadow-md
+                      "
+                    >
+                      {isPending ? "Saving..." : "Save Meal"}
+                    </button>
+                  </form>
                 </div>
-                <form action={handleSaveMeal}>
-                  <button
-                    type="submit"
-                    disabled={isPending}
-                    className="w-full mt-3 sm:mt-4 px-3 sm:px-4 py-2 sm:py-3 bg-[var(--primary)] text-white rounded-lg text-sm sm:text-base font-medium hover:bg-[var(--primary-dark)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {isPending
-                      ? "Saving..."
-                      : `Save Meal (${selectedFoods.length} foods)`}
-                  </button>
-                </form>
-              </div>
-            )}
-          </div>
-        ) : (
-          selected && (
-            <FoodDetailsView
-              setSelectedFoods={setSelectedFoods}
-              selected={selected}
-              mealType={mealType}
-              onBack={() => setView("search")}
-            />
-          )
-        )}
+              )}
+            </div>
+          ) : (
+            selected && (
+              <FoodDetailsView
+                setSelectedFoods={setSelectedFoods}
+                selected={selected}
+                mealType={mealType}
+                onBack={() => setView("search")}
+              />
+            )
+          )}
+        </div>
       </div>
     </div>
   );
