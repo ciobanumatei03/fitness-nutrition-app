@@ -37,6 +37,7 @@ export async function middleware(request) {
   const token = await getToken({
     req: request,
     secret: process.env.AUTH_SECRET,
+    cookieName: "__Secure-authjs.session-token",
   });
   console.log("request cookies", request.cookies.getAll());
   console.log("token", token);
