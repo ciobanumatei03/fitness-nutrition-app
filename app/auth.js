@@ -6,18 +6,6 @@ import bcrypt from "bcrypt";
 export const { auth, handlers, signIn, signOut } = NextAuth({
   session: {
     strategy: "jwt",
-    maxAge: 30 * 24 * 60 * 60, // 30 days
-  },
-  cookies: {
-    sessionToken: {
-      name: `next-auth.session-token`,
-      options: {
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
-        secure: process.env.NODE_ENV === "production",
-      },
-    },
   },
   providers: [
     CredentialsProvider({
@@ -66,16 +54,10 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
       return token;
     },
     async session({ session, token }) {
-      if (token) {
-        session.user.id = token.id;
-        session.user.firstName = token.firstName;
-        session.user.profileStatus = token.profileStatus;
-      }
+      session.user.id = token.id;
+      session.user.firstName = token.firstName;
+      session.user.profileStatus = token.profileStatus;
       return session;
     },
   },
-  pages: {
-    signIn: "/account/sign-in",
-  },
-  secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET,
 });
