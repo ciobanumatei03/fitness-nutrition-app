@@ -38,6 +38,7 @@ export async function middleware(request) {
     req: request,
     secret: process.env.AUTH_SECRET,
   });
+  console.log("request cookies", request.cookies.getAll());
   console.log("token", token);
 
   if (!token && (isProtected || isOnboarding)) {
