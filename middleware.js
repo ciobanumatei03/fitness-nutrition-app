@@ -38,6 +38,7 @@ export async function middleware(request) {
     req: request,
     secret: process.env.AUTH_SECRET,
   });
+  console.log("token", token);
 
   if (!token && (isProtected || isOnboarding)) {
     return NextResponse.redirect(new URL("/account/sign-in", request.url));
