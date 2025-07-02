@@ -8,7 +8,7 @@ import GeneratePlanForm from "./components/GeneratePlanForm";
 
 export default async function NutritionPage() {
   const session = await auth();
-  console.log("session", session);
+
   const plans = await prisma.nutritionPlan.findMany({
     where: { type: { in: ["balanced", "bulking", "cutting"] } },
     select: {

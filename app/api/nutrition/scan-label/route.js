@@ -36,7 +36,7 @@ function normalizeNutritionValues(raw) {
 export async function POST(request) {
   try {
     const formData = await request.formData();
-    console.log("form data: ", formData);
+
     const imageFile = formData.get("image");
 
     if (!imageFile) {
@@ -74,8 +74,6 @@ export async function POST(request) {
     const structuredText = lines
       .map((l, i) => `line ${i + 1}: ${l.text}`)
       .join("\n");
-
-    console.log("structured text: ", structuredText);
 
     const prompt = `
    You are given OCR-extracted text from a food label. Your task is to extract nutrition information and return a valid JSON object with the following fields:
@@ -130,10 +128,7 @@ ${structuredText}
       .replace(/[\s\S]*?({[\s\S]*})[\s\S]*?/, "$1")
       .trim();
 
-    console.log("ai response: ", responseText);
-
     let nutritionValues;
-    console.log("nutrition values: ", nutritionValues);
 
     try {
       nutritionValues = normalizeNutritionValues(JSON.parse(responseText));
@@ -145,7 +140,6 @@ ${structuredText}
       );
     }
 
-    console.log("nutrition values: ", nutritionValues);
     return NextResponse.json({ nutritionValues });
   } catch (error) {
     console.error("Vision API error:", error);

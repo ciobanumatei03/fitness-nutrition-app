@@ -88,11 +88,6 @@ export async function generateFullNutritionPlan(userProfile, openaiApiKey) {
       ]
   }`;
 
-  console.log(
-    "\n---------PROMPT---------\n",
-    prompt,
-    "\n---------PROMPT---------\n"
-  );
   const response = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: {

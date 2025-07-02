@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Sparkles, Loader2 } from "lucide-react";
+import { Sparkles, Loader2, Zap, Settings } from "lucide-react";
 
 export default function GenerateWorkoutForm({ profile }) {
   const [isGenerating, setIsGenerating] = useState(false);
@@ -56,7 +56,7 @@ export default function GenerateWorkoutForm({ profile }) {
     setFormData((prev) => ({
       ...prev,
       availableEquipment: prev.availableEquipment.includes(equipment)
-        ? prev.availableEquipment.filter((e) => e !== equipment)
+        ? prev.availableEquipment.filter((eq) => eq !== equipment)
         : [...prev.availableEquipment, equipment],
     }));
   };
@@ -65,7 +65,7 @@ export default function GenerateWorkoutForm({ profile }) {
     setFormData((prev) => ({
       ...prev,
       muscleGroups: prev.muscleGroups.includes(muscleGroup)
-        ? prev.muscleGroups.filter((m) => m !== muscleGroup)
+        ? prev.muscleGroups.filter((mg) => mg !== muscleGroup)
         : [...prev.muscleGroups, muscleGroup],
     }));
   };
@@ -80,34 +80,24 @@ export default function GenerateWorkoutForm({ profile }) {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          ...formData,
-          preferences: profile.preferences,
-        }),
+        body: JSON.stringify(formData),
       });
 
       if (response.ok) {
-        const result = await response.json();
-        if (result.success) {
-          router.refresh();
-          router.push("/workouts");
-        }
-      } else {
-        throw new Error("Failed to generate workout");
+        router.refresh();
       }
     } catch (error) {
       console.error("Error generating workout:", error);
-      alert("Failed to generate workout. Please try again.");
     } finally {
       setIsGenerating(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-6">
       {/* Fitness Level */}
       <div>
-        <label className="block text-sm font-medium text-white mb-2">
+        <label className="block text-sm font-medium text-gray-700 mb-2">
           Fitness Level
         </label>
         <select
@@ -115,7 +105,7 @@ export default function GenerateWorkoutForm({ profile }) {
           onChange={(e) =>
             setFormData((prev) => ({ ...prev, fitnessLevel: e.target.value }))
           }
-          className="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 hover:bg-white"
         >
           {fitnessLevels.map((level) => (
             <option key={level.value} value={level.value}>
@@ -127,35 +117,44 @@ export default function GenerateWorkoutForm({ profile }) {
 
       {/* Workout Duration */}
       <div>
-        <label className="block text-sm font-medium text-white mb-2">
-          Workout Duration (minutes)
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Workout Duration
         </label>
-        <input
-          type="range"
-          min="15"
-          max="120"
-          step="15"
-          value={formData.workoutDuration}
-          onChange={(e) =>
-            setFormData((prev) => ({
-              ...prev,
-              workoutDuration: parseInt(e.target.value),
-            }))
-          }
-          className="w-full"
-        />
-        <div className="flex justify-between text-xs text-gray-400 mt-1">
-          <span>15 min</span>
-          <span className="text-white font-medium">
-            {formData.workoutDuration} min
-          </span>
-          <span>120 min</span>
+        <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+          <input
+            type="range"
+            min="15"
+            max="120"
+            step="15"
+            value={formData.workoutDuration}
+            onChange={(e) =>
+              setFormData((prev) => ({
+                ...prev,
+                workoutDuration: parseInt(e.target.value),
+              }))
+            }
+            className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
+            style={{
+              background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${
+                ((formData.workoutDuration - 15) / (120 - 15)) * 100
+              }%, #e5e7eb ${
+                ((formData.workoutDuration - 15) / (120 - 15)) * 100
+              }%, #e5e7eb 100%)`,
+            }}
+          />
+          <div className="flex justify-between text-xs text-gray-500 mt-2">
+            <span>15 min</span>
+            <span className="text-blue-600 font-semibold bg-blue-100 px-2 py-1 rounded-full">
+              {formData.workoutDuration} minutes
+            </span>
+            <span>120 min</span>
+          </div>
         </div>
       </div>
 
       {/* Frequency */}
       <div>
-        <label className="block text-sm font-medium text-white mb-2">
+        <label className="block text-sm font-medium text-gray-700 mb-2">
           Workout Frequency
         </label>
         <select
@@ -163,7 +162,7 @@ export default function GenerateWorkoutForm({ profile }) {
           onChange={(e) =>
             setFormData((prev) => ({ ...prev, frequency: e.target.value }))
           }
-          className="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 hover:bg-white"
         >
           {frequencyOptions.map((freq) => (
             <option key={freq.value} value={freq.value}>
@@ -175,22 +174,26 @@ export default function GenerateWorkoutForm({ profile }) {
 
       {/* Available Equipment */}
       <div>
-        <label className="block text-sm font-medium text-white mb-2">
+        <label className="block text-sm font-medium text-gray-700 mb-3">
           Available Equipment
         </label>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-3">
           {equipmentOptions.map((equipment) => (
             <label
               key={equipment.value}
-              className="flex items-center space-x-2 cursor-pointer"
+              className={`flex items-center space-x-3 cursor-pointer p-3 rounded-lg border-2 transition-all duration-200 ${
+                formData.availableEquipment.includes(equipment.value)
+                  ? "border-blue-500 bg-blue-50 text-blue-700"
+                  : "border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50"
+              }`}
             >
               <input
                 type="checkbox"
                 checked={formData.availableEquipment.includes(equipment.value)}
                 onChange={() => handleEquipmentChange(equipment.value)}
-                className="rounded border-white/20 bg-white/10 text-blue-500 focus:ring-blue-500"
+                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500 transition-colors"
               />
-              <span className="text-sm text-gray-300">{equipment.label}</span>
+              <span className="text-sm font-medium">{equipment.label}</span>
             </label>
           ))}
         </div>
@@ -198,22 +201,26 @@ export default function GenerateWorkoutForm({ profile }) {
 
       {/* Muscle Groups */}
       <div>
-        <label className="block text-sm font-medium text-white mb-2">
+        <label className="block text-sm font-medium text-gray-700 mb-3">
           Target Muscle Groups
         </label>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-3">
           {muscleGroupOptions.map((muscleGroup) => (
             <label
               key={muscleGroup.value}
-              className="flex items-center space-x-2 cursor-pointer"
+              className={`flex items-center space-x-3 cursor-pointer p-3 rounded-lg border-2 transition-all duration-200 ${
+                formData.muscleGroups.includes(muscleGroup.value)
+                  ? "border-emerald-500 bg-emerald-50 text-emerald-700"
+                  : "border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50"
+              }`}
             >
               <input
                 type="checkbox"
                 checked={formData.muscleGroups.includes(muscleGroup.value)}
                 onChange={() => handleMuscleGroupChange(muscleGroup.value)}
-                className="rounded border-white/20 bg-white/10 text-blue-500 focus:ring-blue-500"
+                className="rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 transition-colors"
               />
-              <span className="text-sm text-gray-300">{muscleGroup.label}</span>
+              <span className="text-sm font-medium">{muscleGroup.label}</span>
             </label>
           ))}
         </div>
@@ -223,25 +230,38 @@ export default function GenerateWorkoutForm({ profile }) {
       <button
         type="submit"
         disabled={isGenerating}
-        className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-medium py-3 px-4 rounded-lg transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-200 flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl transform hover:scale-105 disabled:transform-none"
       >
         {isGenerating ? (
           <>
             <Loader2 className="w-5 h-5 animate-spin" />
-            Generating...
+            <span>Generating Your Plan...</span>
           </>
         ) : (
           <>
-            <Sparkles className="w-5 h-5" />
-            Generate AI Workout Plan
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-5 h-5" />
+              <Zap className="w-4 h-4" />
+            </div>
+            <span>Generate AI Workout Plan</span>
           </>
         )}
       </button>
 
-      <p className="text-xs text-gray-400 text-center">
-        Our AI will create a personalized workout plan based on your preferences
-        and fitness level
-      </p>
+      <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-4 border border-blue-200">
+        <div className="flex items-start gap-3">
+          <Settings className="w-5 h-5 text-blue-600 mt-0.5" />
+          <div>
+            <p className="text-sm font-medium text-blue-900 mb-1">
+              AI-Powered Personalization
+            </p>
+            <p className="text-xs text-blue-700">
+              Our advanced AI will create a personalized workout plan based on
+              your fitness level, available equipment, and goals.
+            </p>
+          </div>
+        </div>
+      </div>
     </form>
   );
 }

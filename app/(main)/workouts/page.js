@@ -7,10 +7,6 @@ import GenerateWorkoutForm from "./components/GenerateWorkoutForm";
 export default async function WorkoutsPage() {
   const session = await auth();
 
-  if (!session?.user?.id) {
-    redirect("/account/sign-in");
-  }
-
   const profile = await prisma.profile.findUnique({
     where: { userId: session.user.id },
     include: {
@@ -63,11 +59,13 @@ export default async function WorkoutsPage() {
       : 0;
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
-      <div className="container mx-auto px-4 py-34">
+    <main className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-100 to-indigo-100 pt-[128px]">
+      <div className="container mx-auto px-4 py-8">
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-white mb-2">Workouts</h1>
-          <p className="text-gray-300">
+          <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent mb-2">
+            Workouts
+          </h1>
+          <p className="text-gray-600">
             Track your fitness journey and get AI-powered workout plans
           </p>
         </div>
@@ -86,34 +84,34 @@ export default async function WorkoutsPage() {
           {/* Sidebar */}
           <div className="space-y-6">
             {/* Generate Workout */}
-            <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20">
-              <h2 className="text-xl font-semibold text-white mb-4">
+            <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100 hover:shadow-xl transition-shadow">
+              <h2 className="text-xl font-semibold text-gray-900 mb-4">
                 Generate Workout
               </h2>
               <GenerateWorkoutForm profile={profile} />
             </div>
 
             {/* Quick Stats */}
-            <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20">
-              <h2 className="text-xl font-semibold text-white mb-4">
+            <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100 hover:shadow-xl transition-shadow">
+              <h2 className="text-xl font-semibold text-gray-900 mb-4">
                 Your Stats
               </h2>
               <div className="space-y-4">
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-300">Total Workouts</span>
-                  <span className="text-white font-semibold">
+                  <span className="text-gray-600">Total Workouts</span>
+                  <span className="text-gray-900 font-semibold">
                     {totalWorkouts}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-300">This Week</span>
-                  <span className="text-white font-semibold">
+                  <span className="text-gray-600">This Week</span>
+                  <span className="text-gray-900 font-semibold">
                     {thisWeekWorkouts}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-300">Avg Duration</span>
-                  <span className="text-white font-semibold">
+                  <span className="text-gray-600">Avg Duration</span>
+                  <span className="text-gray-900 font-semibold">
                     {averageDuration} min
                   </span>
                 </div>
@@ -122,25 +120,25 @@ export default async function WorkoutsPage() {
 
             {/* Recent Workouts */}
             {profile.workoutLogs.length > 0 && (
-              <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20">
-                <h2 className="text-xl font-semibold text-white mb-4">
+              <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100 hover:shadow-xl transition-shadow">
+                <h2 className="text-xl font-semibold text-gray-900 mb-4">
                   Recent Workouts
                 </h2>
                 <div className="space-y-3">
                   {profile.workoutLogs.slice(0, 3).map((log) => (
                     <div
                       key={log.id}
-                      className="flex justify-between items-center p-3 bg-white/5 rounded-lg"
+                      className="flex justify-between items-center p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
                     >
                       <div>
-                        <p className="text-white font-medium">
+                        <p className="text-gray-900 font-medium">
                           {log.workout?.name || "Custom Workout"}
                         </p>
-                        <p className="text-gray-400 text-sm">
+                        <p className="text-gray-500 text-sm">
                           {new Date(log.date).toLocaleDateString()}
                         </p>
                       </div>
-                      <span className="text-white font-semibold">
+                      <span className="text-gray-900 font-semibold">
                         {log.duration} min
                       </span>
                     </div>

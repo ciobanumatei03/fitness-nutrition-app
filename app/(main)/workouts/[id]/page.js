@@ -27,11 +27,13 @@ export default async function WorkoutPage({ params }) {
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+    <main className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-100 to-indigo-100 pt-[128px]">
       <div className="container mx-auto px-4 py-8">
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-white mb-2">{workout.name}</h1>
-          <p className="text-gray-300">{workout.description}</p>
+          <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent mb-2">
+            {workout.name}
+          </h1>
+          <p className="text-gray-600">{workout.description}</p>
         </div>
 
         <WorkoutSession workout={workout} />

@@ -21,7 +21,6 @@ export const config = {
 
 export async function middleware(request) {
   const { pathname } = new URL(request.url);
-  const cookieStore = request.cookies;
 
   if (PUBLIC_ROUTES.includes(pathname)) {
     return NextResponse.next();
@@ -37,16 +36,15 @@ export async function middleware(request) {
   const token = await getToken({
     req: request,
     secret: process.env.AUTH_SECRET,
-    cookieName: "__Secure-authjs.session-token",
+    cookieName: "authjs.session-token",
   });
-  console.log("request cookies", request.cookies.getAll());
-  console.log("token", token);
 
   if (!token && (isProtected || isOnboarding)) {
     return NextResponse.redirect(new URL("/account/sign-in", request.url));
   }
 
   if (token && isPublicOnly) {
+    console.log("redirectare middleware la home");
     return NextResponse.redirect(new URL("/", request.url));
   }
 
@@ -55,6 +53,7 @@ export async function middleware(request) {
 
     if (profileStatus !== "COMPLETED") {
       const onboardingStep = profileStatus.toLowerCase().replace("_", "-");
+
       return NextResponse.redirect(
         new URL(`/account/create/${onboardingStep}`, request.url)
       );

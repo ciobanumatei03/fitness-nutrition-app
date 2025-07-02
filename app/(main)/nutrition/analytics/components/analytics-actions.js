@@ -85,10 +85,6 @@ export default function AnalyticsActions() {
     );
   };
 
-  const handleExport = () => {
-    console.log("Export functionality to be implemented");
-  };
-
   return (
     <div className="flex items-center gap-4 mb-6">
       <div className="relative">

@@ -1,7 +1,7 @@
 import { onBoardingSteps } from "@/lib/onboarding";
 import steps from "@/lib/steps";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { auth } from "@/app/auth";
 import prisma from "@/lib/prisma";
 
@@ -30,6 +30,9 @@ export default async function AccountStep({ params }) {
   }
 
   const StepComponent = steps[step];
+  if (!StepComponent) {
+    return notFound();
+  }
   const stepHeadings = {
     goals: "Now let's select Your Fitness Goals",
     "activity-level": "How active are you in daily life?",

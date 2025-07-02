@@ -8,11 +8,8 @@ import UnitSelectionModal from "./unit-selection-modal";
 import NextButton from "@/components/ui/next-button";
 import { useActionState } from "react";
 import { submitPersonalInfo2 } from "@/lib/actions";
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
 
 export default function PersonalInfo2Form({ step }) {
-  const router = useRouter();
   const [units, setUnits] = useState({
     height: "cm",
     weight: "kg",
@@ -20,7 +17,6 @@ export default function PersonalInfo2Form({ step }) {
 
   const [showModal, setShowModal] = useState(false);
   const [modalType, setModalType] = useState("");
-
   const [state, formAction] = useActionState(
     submitPersonalInfo2.bind(null, step),
     {
@@ -32,13 +28,6 @@ export default function PersonalInfo2Form({ step }) {
       weight: "",
     }
   );
-
-  useEffect(() => {
-    if (state.success) {
-      router.push(state.redirect);
-      router.refresh();
-    }
-  }, [state.success, state.redirect, router]);
 
   function handleUnitChange(type, newUnit) {
     setUnits((prev) => ({
