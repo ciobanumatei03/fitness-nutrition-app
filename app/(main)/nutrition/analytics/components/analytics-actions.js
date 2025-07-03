@@ -1,13 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Brain,
-  Download,
-  RefreshCw,
-  Calendar,
-  ChevronDown,
-} from "lucide-react";
+import { Brain, RefreshCw, Calendar, ChevronDown } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 export default function AnalyticsActions() {
@@ -156,13 +150,6 @@ export default function AnalyticsActions() {
             <Brain className="h-4 w-4" />
           )}
           {isGeneratingReport ? "Generating..." : "AI Report"}
-        </button>
-        <button
-          onClick={handleExport}
-          className="flex items-center gap-2 bg-white text-black px-4 py-2 rounded-md"
-        >
-          <Download className="h-4 w-4" />
-          Export
         </button>
       </div>
     </div>

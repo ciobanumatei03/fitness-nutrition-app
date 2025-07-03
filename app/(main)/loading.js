@@ -19,7 +19,7 @@ export default function Loading() {
       if (progressValue >= 100) {
         clearInterval(interval);
       }
-    }, 16); // ~60fps for smooth animation
+    }, 16);
 
     return () => clearInterval(interval);
   }, []);
@@ -70,7 +70,7 @@ export default function Loading() {
               ? `Loading your personalized experience... ${Math.round(
                   progress
                 )}%`
-              : "Almost ready! 🎉"}
+              : "Almost ready!"}
           </p>
         </div>
 

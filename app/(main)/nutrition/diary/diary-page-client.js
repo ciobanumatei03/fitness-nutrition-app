@@ -54,10 +54,20 @@ export default function NutritionDiaryPageClient({
   };
 
   async function handleDateChange(amount) {
-    const newDate = new Date(date);
+    const newDate = new Date(
+      date.getFullYear(),
+      date.getMonth(),
+      date.getDate()
+    );
     newDate.setDate(newDate.getDate() + amount);
 
-    if (newDate > new Date()) return;
+    const today = new Date(
+      new Date().getFullYear(),
+      new Date().getMonth(),
+      new Date().getDate()
+    );
+
+    if (newDate > today) return;
 
     startTransition(async () => {
       const result = await changeDiaryDate(formatDate(newDate));
