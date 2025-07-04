@@ -4,32 +4,48 @@ export async function GET(request) {
   const { searchParams } = new URL(request.url);
   const barcode = searchParams.get("barcode");
 
+  console.log("🔍 API: Received barcode scan request:", barcode);
+
   if (!barcode) {
+    console.error("❌ API: No barcode provided");
     return NextResponse.json({ error: "Barcode is required" }, { status: 400 });
   }
 
   try {
-    // Fetch from Open Food Facts API
-    const response = await fetch(
-      `https://world.openfoodfacts.org/api/v2/product/${barcode}.json`
-    );
+    const openFoodFactsUrl = `https://world.openfoodfacts.org/api/v2/product/${barcode}.json`;
+    console.log("📡 API: Calling Open Food Facts:", openFoodFactsUrl);
+
+    const response = await fetch(openFoodFactsUrl);
+    console.log("📡 API: Open Food Facts response status:", response.status);
 
     if (!response.ok) {
-      throw new Error("Failed to fetch from Open Food Facts");
+      console.error(
+        "❌ API: Open Food Facts request failed:",
+        response.status,
+        response.statusText
+      );
+      throw new Error(
+        `Failed to fetch from Open Food Facts: ${response.status}`
+      );
     }
 
     const data = await response.json();
+    console.log("📦 API: Open Food Facts data status:", data.status);
 
     if (data.status === 0) {
+      console.log("❌ API: Product not found in Open Food Facts");
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
 
     const product = data.product;
+    console.log(
+      "🍎 API: Processing product:",
+      product?.product_name || "Unknown"
+    );
 
-    // Extract nutritional information (per 100g)
     const nutriments = product.nutriments || {};
+    console.log("📊 API: Available nutriments:", Object.keys(nutriments));
 
-    // Convert to our format
     const foodData = {
       id: product.id || barcode,
       name:
@@ -50,11 +66,12 @@ export async function GET(request) {
       source: "openfoodfacts",
     };
 
+    console.log("✅ API: Successfully processed food data:", foodData.name);
     return NextResponse.json({ success: true, food: foodData });
   } catch (error) {
-    console.error("Error fetching food data:", error);
+    console.error("💥 API: Error fetching food data:", error);
     return NextResponse.json(
-      { error: "Failed to fetch food data" },
+      { error: `Failed to fetch food data: ${error.message}` },
       { status: 500 }
     );
   }

@@ -122,10 +122,27 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
     setError(null);
 
     try {
+      console.log("🔍 Scanning barcode:", barcode);
+
       const response = await fetch(`/api/nutrition/scan-qr?barcode=${barcode}`);
+      console.log("📡 API Response status:", response.status);
+
+      if (!response.ok) {
+        console.error(
+          "❌ API Response not OK:",
+          response.status,
+          response.statusText
+        );
+        throw new Error(
+          `API request failed: ${response.status} ${response.statusText}`
+        );
+      }
+
       const data = await response.json();
+      console.log("📦 API Response data:", data);
 
       if (data.success && data.food) {
+        console.log("✅ Food found:", data.food.name);
         setScannedFood(data.food);
         setQuantity("100");
         setShowQuantityDialog(true);
@@ -134,11 +151,12 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
           await routerRef.current.stopCapturing();
         }
       } else {
+        console.error("❌ Food not found or API error:", data);
         setError(data.error || "Food not found in database");
       }
     } catch (err) {
-      console.error("Error fetching food data:", err);
-      setError("Failed to fetch food data. Please try again.");
+      console.error("💥 Error fetching food data:", err);
+      setError(`Failed to fetch food data: ${err.message}`);
     } finally {
       setIsLoading(false);
     }
