@@ -1,14 +1,16 @@
 "use client";
 
 import { useActionState, useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { addCustomFood } from "@/lib/actions";
+import { useRouter, useSearchParams } from "next/navigation";
+import { addCustomFood, logMealAction } from "@/lib/actions";
 import NutritionInput from "./components/NutritionInput";
 import { Camera, Upload } from "lucide-react";
 import { Toast, ToastTitle, ToastDescription } from "@/components/ui/toast";
 import { useRef } from "react";
 import getCroppedImg from "./utils/cropped-image";
 import Cropper from "react-easy-crop";
+import QuantityDialog from "@/components/shared/QuantityDialog";
+
 const MEASUREMENT_UNITS = [
   { value: "g", label: "grams (g)" },
   { value: "ml", label: "milliliters (ml)" },
@@ -18,9 +20,13 @@ const MEASUREMENT_UNITS = [
   { value: "tbsp", label: "tablespoons (tbsp)" },
   { value: "tsp", label: "teaspoons (tsp)" },
 ];
-//
+
 export default function CreateCustomFood() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const mealType = searchParams.get("mealType");
+  const date = searchParams.get("date");
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [measurementUnit, setMeasurementUnit] = useState("g");
   const [servingSize, setServingSize] = useState(100);
@@ -33,6 +39,12 @@ export default function CreateCustomFood() {
   const [sugar, setSugar] = useState("");
   const [imageForCropping, setImageForCropping] = useState(null);
   const [showCropModal, setShowCropModal] = useState(false);
+
+  // New states for quantity dialog
+  const [showQuantityDialog, setShowQuantityDialog] = useState(false);
+  const [createdFood, setCreatedFood] = useState(null);
+  const [quantity, setQuantity] = useState("");
+  const [isLoggingMeal, setIsLoggingMeal] = useState(false);
 
   const [state, formAction] = useActionState(addCustomFood, {
     name: "",
@@ -47,13 +59,24 @@ export default function CreateCustomFood() {
     sugar: sugar,
     errors: {},
   });
+
   const fileInputRef = useRef();
   const [isProcessing, setIsProcessing] = useState(false);
   const [processingError, setProcessingError] = useState(null);
 
   useEffect(() => {
-    if (state.successMessage) {
-      setShowToast(true);
+    if (state.successMessage && state.createdFood) {
+      if (mealType) {
+        // Show quantity dialog if we have mealType
+        setCreatedFood(state.createdFood);
+        setQuantity(state.createdFood.servingSize.toString());
+        setShowQuantityDialog(true);
+      } else {
+        // Show toast if no mealType (normal flow)
+        setShowToast(true);
+      }
+
+      // Reset form
       setCalories("");
       setProtein("");
       setCarbs("");
@@ -63,7 +86,7 @@ export default function CreateCustomFood() {
       setServingSize(100);
       setMeasurementUnit("g");
     }
-  }, [state.successMessage]);
+  }, [state.successMessage, state.createdFood, mealType]);
 
   const handleImageUpload = async (event) => {
     const file = event.target.files[0];
@@ -125,6 +148,54 @@ export default function CreateCustomFood() {
     }
   };
 
+  const handleQuantitySubmit = async (e) => {
+    e.preventDefault();
+
+    if (!quantity || parseFloat(quantity) <= 0) {
+      alert("Please enter a valid quantity");
+      return;
+    }
+
+    setIsLoggingMeal(true);
+
+    try {
+      const multiplier = parseFloat(quantity) / createdFood.servingSize;
+      const foodData = {
+        foodId: createdFood.id.toString(),
+        name: createdFood.name,
+        brand: createdFood.brand || "",
+        servingSize: parseFloat(quantity),
+        servingUnit: createdFood.servingUnit,
+        calories: Math.round(createdFood.calories * multiplier * 100) / 100,
+        protein: Math.round(createdFood.protein * multiplier * 100) / 100,
+        carbs: Math.round(createdFood.carbs * multiplier * 100) / 100,
+        fats: Math.round(createdFood.fats * multiplier * 100) / 100,
+        fiber: Math.round(createdFood.fiber * multiplier * 100) / 100,
+        sugar: Math.round(createdFood.sugar * multiplier * 100) / 100,
+        isCustom: true,
+      };
+
+      const formData = new FormData();
+      formData.append("mealType", mealType);
+      formData.append("foods", JSON.stringify([foodData]));
+
+      const result = await logMealAction(formData, date);
+
+      if (result.success) {
+        // Redirect back to diary
+        router.push(`/nutrition/diary${date ? `?date=${date}` : ""}`);
+      } else {
+        console.error("Failed to log meal:", result.error);
+        alert("Failed to log meal. Please try again.");
+      }
+    } catch (error) {
+      console.error("Error logging meal:", error);
+      alert("Failed to log meal. Please try again.");
+    } finally {
+      setIsLoggingMeal(false);
+    }
+  };
+
   return (
     <>
       {showCropModal && (
@@ -134,6 +205,22 @@ export default function CreateCustomFood() {
           onCancel={() => setShowCropModal(false)}
         />
       )}
+
+      {showQuantityDialog && createdFood && (
+        <QuantityDialog
+          food={createdFood}
+          quantity={quantity}
+          setQuantity={setQuantity}
+          onSubmit={handleQuantitySubmit}
+          onCancel={() => {
+            setShowQuantityDialog(false);
+            router.push(`/nutrition/diary${date ? `?date=${date}` : ""}`);
+          }}
+          isLogging={isLoggingMeal}
+          mealType={mealType}
+        />
+      )}
+
       {showToast && state.successMessage && (
         <Toast
           key={state.successMessage}
@@ -144,6 +231,7 @@ export default function CreateCustomFood() {
           <ToastDescription>{state.successMessage}</ToastDescription>
         </Toast>
       )}
+
       <div className="min-h-screen bg-gradient-to-br from-blue-100 via-cyan-100 to-purple-100 flex flex-col pt-[128px]">
         <header className="w-full py-10 px-4 bg-gradient-to-r from-[var(--primary)] to-[var(--primary-dark)] flex flex-col items-center justify-center shadow-lg">
           <div className="flex items-center gap-3">
@@ -160,8 +248,9 @@ export default function CreateCustomFood() {
             </h1>
           </div>
           <p className="text-white/80 text-lg mt-2 max-w-xl text-center">
-            Create your own food item to use in your nutrition diary. You can
-            also try extracting values from a food label using Google Vision!
+            {mealType
+              ? `Create your custom food and add it to ${mealType.toLowerCase()}`
+              : "Create your own food item to use in your nutrition diary. You can also try extracting values from a food label using Google Vision!"}
           </p>
         </header>
 
@@ -315,6 +404,8 @@ export default function CreateCustomFood() {
                         <span className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
                         Creating...
                       </span>
+                    ) : mealType ? (
+                      "Create & Continue"
                     ) : (
                       "Create Food"
                     )}
@@ -373,10 +464,32 @@ export default function CreateCustomFood() {
     </>
   );
 }
+
 function CropModal({ imageSrc, onComplete, onCancel }) {
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
+
+  useEffect(() => {
+    const originalStyle = window.getComputedStyle(document.body).overflow;
+    const originalPosition = document.body.style.position;
+    const scrollY = window.scrollY;
+
+    document.body.style.overflow = "hidden";
+    document.body.style.position = "fixed";
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.width = "100%";
+    document.documentElement.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = originalStyle;
+      document.body.style.position = originalPosition;
+      document.body.style.top = "";
+      document.body.style.width = "";
+      document.documentElement.style.overflow = "";
+      window.scrollTo(0, scrollY);
+    };
+  }, []);
 
   const handleCropComplete = (croppedArea, croppedPixels) => {
     setCroppedAreaPixels(croppedPixels);
@@ -414,7 +527,6 @@ function CropModal({ imageSrc, onComplete, onCancel }) {
         />
       </div>
 
-      {/* Action buttons */}
       <div className="flex-shrink-0 p-4 flex gap-4 justify-center">
         <button
           onClick={onCancel}

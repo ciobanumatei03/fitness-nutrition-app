@@ -26,6 +26,9 @@ const nextConfig = {
       bodySizeLimit: "2mb",
     },
   },
+  images: {
+    domains: ["images.openfoodfacts.org"],
+  },
 };
 
 module.exports = withPWA(nextConfig);

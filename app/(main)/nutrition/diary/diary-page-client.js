@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Image from "next/image";
 import {
   ChevronLeft,
   ChevronRight,
@@ -10,7 +11,6 @@ import {
   Plus,
   UtensilsCrossed,
   Target,
-  TrendingUp,
   Award,
   Clock,
   Droplets,
@@ -99,6 +99,7 @@ export default function NutritionDiaryPageClient({
   const fatProgress = getProgress(dailyTotals.fat, dailyGoal.fat);
 
   const remainingCalories = (dailyGoal.calories || 2000) - dailyTotals.calories;
+  console.log("dailyTotals", dailyTotals);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 pt-[148px] pb-10">
@@ -285,89 +286,192 @@ export default function NutritionDiaryPageClient({
                   </div>
                 </div>
 
-                <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-xl p-6 text-center backdrop-blur-sm border border-red-200/50">
-                  <p className="text-sm text-red-600 font-medium">Protein</p>
-                  <p className="text-3xl font-bold text-red-700">
-                    {Math.round(dailyTotals.protein)}g
-                  </p>
-                  <p className="text-xs text-red-500">
-                    Goal: {dailyGoal.protein}g
-                  </p>
-                  <div className="w-full bg-red-200/50 h-2 rounded-full mt-3">
-                    <div
-                      className="bg-gradient-to-r from-red-500 to-red-600 h-2 rounded-full transition-all duration-500"
-                      style={{ width: `${proteinProgress}%` }}
-                    ></div>
+                <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-xl p-6 text-center backdrop-blur-sm border border-red-200/50 relative overflow-hidden">
+                  <div className="relative z-10">
+                    <div className="relative w-8 h-8 mx-auto mb-2">
+                      <Image
+                        src="/icons/protein.png"
+                        alt="Protein"
+                        fill
+                        className="object-contain"
+                      />
+                    </div>
+                    <p className="text-sm text-red-600 font-medium">Protein</p>
+                    <p className="text-3xl font-bold text-red-700">
+                      {Math.round(dailyTotals.protein)}g
+                    </p>
+                    <p className="text-xs text-red-500">
+                      Goal: {dailyGoal.protein}g
+                    </p>
+                    <div className="w-full bg-red-200/50 h-2 rounded-full mt-3">
+                      <div
+                        className="bg-gradient-to-r from-red-500 to-red-600 h-2 rounded-full transition-all duration-500"
+                        style={{ width: `${proteinProgress}%` }}
+                      ></div>
+                    </div>
+                  </div>
+                  <div className="absolute top-2 right-2 opacity-10">
+                    <div className="relative w-12 h-12">
+                      <Image
+                        src="/icons/protein.png"
+                        alt="Protein"
+                        fill
+                        className="object-contain"
+                      />
+                    </div>
                   </div>
                 </div>
 
-                <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-xl p-6 text-center backdrop-blur-sm border border-yellow-200/50">
-                  <p className="text-sm text-yellow-600 font-medium">Carbs</p>
-                  <p className="text-3xl font-bold text-yellow-700">
-                    {Math.round(dailyTotals.carbs)}g
-                  </p>
-                  <p className="text-xs text-yellow-500">
-                    Goal: {dailyGoal.carbs}g
-                  </p>
-                  <div className="w-full bg-yellow-200/50 h-2 rounded-full mt-3">
-                    <div
-                      className="bg-gradient-to-r from-yellow-500 to-yellow-600 h-2 rounded-full transition-all duration-500"
-                      style={{ width: `${carbsProgress}%` }}
-                    ></div>
+                <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-xl p-6 text-center backdrop-blur-sm border border-yellow-200/50 relative overflow-hidden">
+                  <div className="relative z-10">
+                    <div className="relative w-8 h-8 mx-auto mb-2">
+                      <Image
+                        src="/icons/carbohydrates.png"
+                        alt="Carbohydrates"
+                        fill
+                        className="object-contain"
+                      />
+                    </div>
+                    <p className="text-sm text-yellow-600 font-medium">Carbs</p>
+                    <p className="text-3xl font-bold text-yellow-700">
+                      {Math.round(dailyTotals.carbs)}g
+                    </p>
+                    <p className="text-xs text-yellow-500">
+                      Goal: {dailyGoal.carbs}g
+                    </p>
+                    <div className="w-full bg-yellow-200/50 h-2 rounded-full mt-3">
+                      <div
+                        className="bg-gradient-to-r from-yellow-500 to-yellow-600 h-2 rounded-full transition-all duration-500"
+                        style={{ width: `${carbsProgress}%` }}
+                      ></div>
+                    </div>
+                  </div>
+                  <div className="absolute top-2 right-2 opacity-10">
+                    <div className="relative w-12 h-12">
+                      <Image
+                        src="/icons/carbohydrates.png"
+                        alt="Carbohydrates"
+                        fill
+                        className="object-contain"
+                      />
+                    </div>
                   </div>
                 </div>
 
-                <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-6 text-center backdrop-blur-sm border border-green-200/50">
-                  <p className="text-sm text-green-600 font-medium">Fat</p>
-                  <p className="text-3xl font-bold text-green-700">
-                    {Math.round(dailyTotals.fat)}g
-                  </p>
-                  <p className="text-xs text-green-500">
-                    Goal: {dailyGoal.fat}g
-                  </p>
-                  <div className="w-full bg-green-200/50 h-2 rounded-full mt-3">
-                    <div
-                      className="bg-gradient-to-r from-green-500 to-green-600 h-2 rounded-full transition-all duration-500"
-                      style={{ width: `${fatProgress}%` }}
-                    ></div>
+                <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-6 text-center backdrop-blur-sm border border-green-200/50 relative overflow-hidden">
+                  <div className="relative z-10">
+                    <div className="relative w-8 h-8 mx-auto mb-2">
+                      <Image
+                        src="/icons/fat.png"
+                        alt="Fat"
+                        fill
+                        className="object-contain"
+                      />
+                    </div>
+                    <p className="text-sm text-green-600 font-medium">Fat</p>
+                    <p className="text-3xl font-bold text-green-700">
+                      {Math.round(dailyTotals.fat)}g
+                    </p>
+                    <p className="text-xs text-green-500">
+                      Goal: {dailyGoal.fat}g
+                    </p>
+                    <div className="w-full bg-green-200/50 h-2 rounded-full mt-3">
+                      <div
+                        className="bg-gradient-to-r from-green-500 to-green-600 h-2 rounded-full transition-all duration-500"
+                        style={{ width: `${fatProgress}%` }}
+                      ></div>
+                    </div>
+                  </div>
+                  <div className="absolute top-2 right-2 opacity-10">
+                    <div className="relative w-12 h-12">
+                      <Image
+                        src="/icons/fat.png"
+                        alt="Fat"
+                        fill
+                        className="object-contain"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-6 text-center backdrop-blur-sm border border-purple-200/50">
-                  <p className="text-sm text-purple-600 font-medium">Fiber</p>
-                  <p className="text-2xl font-bold text-purple-700">
-                    {Math.round(dailyTotals.fiber)}g
-                  </p>
-                  <div className="w-full bg-purple-200/50 h-2 rounded-full mt-3">
-                    <div
-                      className="bg-gradient-to-r from-purple-500 to-purple-600 h-2 rounded-full transition-all duration-500"
-                      style={{
-                        width: `${Math.min(
-                          100,
-                          (dailyTotals.fiber / dailyGoal.fiber) * 100
-                        )}%`,
-                      }}
-                    ></div>
+                <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-6 text-center backdrop-blur-sm border border-purple-200/50 relative overflow-hidden">
+                  <div className="relative z-10">
+                    <div className="relative w-8 h-8 mx-auto mb-2">
+                      <Image
+                        src="/icons/fiber.png"
+                        alt="Fiber"
+                        fill
+                        className="object-contain"
+                      />
+                    </div>
+                    <p className="text-sm text-purple-600 font-medium">Fiber</p>
+                    <p className="text-2xl font-bold text-purple-700">
+                      {Math.round(dailyTotals.fiber)}g
+                    </p>
+                    <p className="text-xs text-purple-600">
+                      Goal: {dailyGoal.fiber}g
+                    </p>
+                    <div className="w-full bg-purple-200/50 h-2 rounded-full mt-3">
+                      <div
+                        className="bg-gradient-to-r from-purple-500 to-purple-600 h-2 rounded-full transition-all duration-500"
+                        style={{
+                          width: `${Math.min(
+                            100,
+                            (dailyTotals.fiber / dailyGoal.fiber) * 100
+                          )}%`,
+                        }}
+                      ></div>
+                    </div>
+                  </div>
+                  <div className="absolute top-2 right-2 opacity-10">
+                    <div className="relative w-10 h-10">
+                      <Image
+                        src="/icons/fiber.png"
+                        alt="Fiber"
+                        fill
+                        className="object-contain"
+                      />
+                    </div>
                   </div>
                 </div>
 
-                <div className="bg-gradient-to-br from-pink-50 to-pink-100 rounded-xl p-6 text-center backdrop-blur-sm border border-pink-200/50">
-                  <p className="text-sm text-pink-600 font-medium">Sugar</p>
-                  <p className="text-2xl font-bold text-pink-700">
-                    {Math.round(dailyTotals.sugar)}g
-                  </p>
-                  <div className="w-full bg-pink-200/50 h-2 rounded-full mt-3">
-                    <div
-                      className="bg-gradient-to-r from-pink-500 to-pink-600 h-2 rounded-full transition-all duration-500"
-                      style={{
-                        width: `${Math.min(
-                          100,
-                          (dailyTotals.sugar / dailyGoal.sugar) * 100
-                        )}%`,
-                      }}
-                    ></div>
+                <div className="bg-gradient-to-br from-pink-50 to-pink-100 rounded-xl p-6 text-center backdrop-blur-sm border border-pink-200/50 relative overflow-hidden">
+                  <div className="relative z-10">
+                    <div className="relative w-8 h-8 mx-auto mb-2">
+                      <Image
+                        src="/icons/sugar.png"
+                        alt="Sugar"
+                        fill
+                        className="object-contain"
+                      />
+                    </div>
+                    <p className="text-sm text-pink-600 font-medium">Sugar</p>
+                    <p className="text-2xl font-bold text-pink-700">
+                      {Math.round(dailyTotals.sugar)}g
+                    </p>
+                    <div className="w-full bg-pink-200/50 h-2 rounded-full mt-3">
+                      <div
+                        className="bg-gradient-to-r from-pink-500 to-pink-600 h-2 rounded-full transition-all duration-500"
+                        style={{
+                          width: `${Math.min(
+                            100,
+                            (dailyTotals.sugar / dailyGoal.sugar) * 100
+                          )}%`,
+                        }}
+                      ></div>
+                    </div>
+                  </div>
+                  <div className="absolute top-2 right-2 opacity-10">
+                    <div className="relative w-10 h-10">
+                      <Image
+                        src="/icons/sugar.png"
+                        alt="Sugar"
+                        fill
+                        className="object-contain"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -422,19 +526,59 @@ export default function NutritionDiaryPageClient({
                               <p className="text-sm text-gray-500 mb-2">
                                 {food.quantity} {food.unit}
                               </p>
-                              <div className="flex flex-wrap gap-4 text-sm text-gray-600">
-                                <span className="bg-red-100 text-red-700 px-2 py-1 rounded">
-                                  P: {food.protein}g
-                                </span>
-                                <span className="bg-yellow-100 text-yellow-700 px-2 py-1 rounded">
-                                  C: {food.carbs}g
-                                </span>
-                                <span className="bg-green-100 text-green-700 px-2 py-1 rounded">
-                                  F: {food.fat}g
-                                </span>
-                                <span className="bg-purple-100 text-purple-700 px-2 py-1 rounded">
-                                  Fiber: {food.fiber}g
-                                </span>
+                              <div className="flex flex-wrap gap-3 text-sm">
+                                <div className="flex items-center gap-1.5 bg-red-100/80 text-red-700 px-3 py-1.5 rounded-lg shadow-sm border border-red-200/50">
+                                  <div className="relative w-4 h-4">
+                                    <Image
+                                      src="/icons/protein.png"
+                                      alt="Protein"
+                                      fill
+                                      className="object-contain"
+                                    />
+                                  </div>
+                                  <span className="font-medium">
+                                    {food.protein}g
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-1.5 bg-yellow-100/80 text-yellow-700 px-3 py-1.5 rounded-lg shadow-sm border border-yellow-200/50">
+                                  <div className="relative w-4 h-4">
+                                    <Image
+                                      src="/icons/carbohydrates.png"
+                                      alt="Carbohydrates"
+                                      fill
+                                      className="object-contain"
+                                    />
+                                  </div>
+                                  <span className="font-medium">
+                                    {food.carbs}g
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-1.5 bg-green-100/80 text-green-700 px-3 py-1.5 rounded-lg shadow-sm border border-green-200/50">
+                                  <div className="relative w-4 h-4">
+                                    <Image
+                                      src="/icons/fat.png"
+                                      alt="Fat"
+                                      fill
+                                      className="object-contain"
+                                    />
+                                  </div>
+                                  <span className="font-medium">
+                                    {food.fat}g
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-1.5 bg-purple-100/80 text-purple-700 px-3 py-1.5 rounded-lg shadow-sm border border-purple-200/50">
+                                  <div className="relative w-4 h-4">
+                                    <Image
+                                      src="/icons/fiber.png"
+                                      alt="Fiber"
+                                      fill
+                                      className="object-contain"
+                                    />
+                                  </div>
+                                  <span className="font-medium">
+                                    {food.fiber}g
+                                  </span>
+                                </div>
                               </div>
                             </div>
                             <div className="text-right ml-4">

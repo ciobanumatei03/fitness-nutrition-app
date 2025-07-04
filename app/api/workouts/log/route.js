@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/app/auth";
 import prisma from "@/lib/prisma";
+import { revalidatePath } from "next/cache";
 
 export async function POST(request) {
   try {
@@ -47,6 +48,10 @@ export async function POST(request) {
         })),
       });
     }
+
+    // Revalidate paths that show workout data
+    revalidatePath("/workouts");
+    revalidatePath("/");
 
     return NextResponse.json({
       success: true,

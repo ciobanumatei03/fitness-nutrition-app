@@ -33,17 +33,12 @@ export default async function HomePage() {
       session.user.id
     );
 
-    const weightHistory = [80, 79.5, 79, 78.8, 78.5];
-    const streak = 0;
-
     return (
       <LoggedPage
         session={session}
         profile={profile}
         calories={calories}
         macros={macros}
-        weightHistory={weightHistory}
-        streak={streak}
       />
     );
   } catch (error) {

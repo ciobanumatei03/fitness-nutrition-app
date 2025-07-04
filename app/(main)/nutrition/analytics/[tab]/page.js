@@ -5,7 +5,7 @@ import { getNutritionAnalyticsData } from "@/lib/data-queries";
 
 const validTabs = ["overview", "trends", "foods", "ai-insights"];
 
-function processNutritionData(profile, startDate, endDate, activePlan) {
+function processNutritionData(profile, startDate, endDate, activePlan, period) {
   const dailyData = {};
   const foodFrequency = {};
   const mealTypeFrequency = {};
@@ -300,7 +300,8 @@ export default async function NutritionAnalyticsPage({ params, searchParams }) {
       profile,
       startDate,
       endDate,
-      activePlan
+      activePlan,
+      period
     );
 
     return (

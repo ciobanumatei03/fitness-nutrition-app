@@ -3,6 +3,7 @@ import { useState, useEffect, useTransition } from "react";
 import { logMealAction } from "@/lib/actions";
 import SearchView from "./components/SearchView";
 import FoodDetailsView from "./components/FoodDetailsView";
+import QRScanner from "./components/QRScanner";
 import { useSearchParams } from "next/navigation";
 
 export default function DiaryModal({ mealType, onClose }) {
@@ -30,7 +31,6 @@ export default function DiaryModal({ mealType, onClose }) {
           onClose();
         } else {
           console.error("Failed to save meal:", res.error);
-          alert(res.error || "Failed to save meal. Please try again.");
         }
       });
     }
@@ -39,6 +39,27 @@ export default function DiaryModal({ mealType, onClose }) {
   const removeFood = (index) => {
     setSelectedFoods(selectedFoods.filter((_, i) => i !== index));
   };
+
+  useEffect(() => {
+    const originalStyle = window.getComputedStyle(document.body).overflow;
+    const originalPosition = document.body.style.position;
+    const scrollY = window.scrollY;
+
+    document.body.style.overflow = "hidden";
+    document.body.style.position = "fixed";
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.width = "100%";
+    document.documentElement.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = originalStyle;
+      document.body.style.position = originalPosition;
+      document.body.style.top = "";
+      document.body.style.width = "";
+      document.documentElement.style.overflow = "";
+      window.scrollTo(0, scrollY);
+    };
+  }, []);
 
   useEffect(() => {
     if (!query) {
@@ -93,25 +114,33 @@ export default function DiaryModal({ mealType, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 sm:p-6 md:p-8">
+    <div className="fixed inset-0 z-250 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 sm:p-6 md:p-8">
       <div className="absolute inset-0" onClick={onClose} />
       <div
         className="
-          relative w-full h-[calc(100vh-148px)] sm:h-auto
+          relative w-full max-h-[85vh] sm:max-h-[90vh]
           max-w-sm sm:max-w-md lg:max-w-lg xl:max-w-xl 
           bg-white rounded-2xl shadow-2xl 
           flex flex-col
           border border-gray-200/50
           animate-fadeIn 
           overflow-hidden
-          mt-[128px] sm:mt-0
+          mt-[120px] sm:mt-0 px-5 py-2
           transition-all duration-300 ease-in-out
         "
       >
-        {/* Header */}
         <div className="sticky top-0 bg-white z-10 px-4 sm:px-6 py-4 border-b border-gray-100">
           <div className="flex items-center justify-between">
             {view === "details" ? (
+              <button
+                type="button"
+                onClick={() => setView("search")}
+                className="text-gray-600 hover:text-gray-800 text-sm font-medium flex items-center gap-1 transition-colors"
+              >
+                <span>←</span>
+                <span>Back to search</span>
+              </button>
+            ) : view === "qr" ? (
               <button
                 type="button"
                 onClick={() => setView("search")}
@@ -135,10 +164,18 @@ export default function DiaryModal({ mealType, onClose }) {
           </div>
         </div>
 
-        {/* Content */}
-        <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-6 min-h-0">
           {view === "search" ? (
             <div className="flex flex-col h-full">
+              <div className="flex gap-2 mb-4">
+                <button
+                  onClick={() => setView("qr")}
+                  className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition-colors"
+                >
+                  <span>📷</span>
+                  Scan QR
+                </button>
+              </div>
               <SearchView
                 query={query}
                 setQuery={setQuery}
@@ -148,6 +185,7 @@ export default function DiaryModal({ mealType, onClose }) {
                 setDataType={setDataType}
                 onFoodSelect={handleFoodSelect}
                 loadingId={loadingId}
+                mealType={mealType}
               />
 
               {selectedFoods.length > 0 && (
@@ -199,6 +237,8 @@ export default function DiaryModal({ mealType, onClose }) {
                 </div>
               )}
             </div>
+          ) : view === "qr" ? (
+            <QRScanner mealType={mealType} onClose={onClose} />
           ) : (
             selected && (
               <FoodDetailsView

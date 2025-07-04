@@ -1,4 +1,3 @@
-import { auth } from "@/app/auth";
 import Link from "next/link";
 import {
   UtensilsCrossed,
@@ -11,78 +10,17 @@ import {
   Eye,
   Target,
 } from "lucide-react";
-import prisma from "@/lib/prisma";
 import MotivationFocusCards from "@/components/shared/motivation-focus-cards";
 import HydrationCard from "@/components/home/hydration-card";
 import MealConsistencyCard from "@/components/home/meal-consistency-card";
 import { getTodayHydration, getMealConsistencyData } from "@/lib/actions";
 
-export default async function LoggedPage() {
-  const session = await auth();
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  const profile = await prisma.profile.findUnique({
-    where: { userId: session.user.id },
-    include: {
-      nutritionPlan: true,
-      customNutritionPlan: true,
-      mealLogs: {
-        where: {
-          date: {
-            gte: today,
-            lt: new Date(today.getTime() + 24 * 60 * 60 * 1000),
-          },
-        },
-        include: {
-          foodLogs: true,
-        },
-      },
-    },
-  });
-
-  const activePlan = profile?.customNutritionPlan || profile?.nutritionPlan;
-
-  const total = {
-    calories: 0,
-    protein: 0,
-    carbs: 0,
-    fats: 0,
-    fiber: 0,
-    sugar: 0,
-  };
-
-  for (const mealLog of profile?.mealLogs || []) {
-    for (const food of mealLog.foodLogs) {
-      total.calories += food.calories;
-      total.protein += food.protein;
-      total.carbs += food.carbs;
-      total.fats += food.fats;
-      total.fiber += food.fiber;
-      total.sugar += food.sugar;
-    }
-  }
-
-  const calories = {
-    consumed: Math.round(total.calories),
-    burned: 0,
-    goal: activePlan?.dailyCalories,
-  };
-  const macros = {
-    protein: Math.round(total.protein),
-    carbs: Math.round(total.carbs),
-    fats: Math.round(total.fats),
-    fiber: Math.round(total.fiber),
-    sugar: Math.round(total.sugar),
-    goal: {
-      protein: activePlan?.dailyProtein,
-      carbs: activePlan?.dailyCarbs,
-      fats: activePlan?.dailyFats,
-      fiber: activePlan?.dailyFiber,
-      sugar: activePlan?.dailySugar,
-    },
-  };
-
+export default async function LoggedPage({
+  session,
+  profile,
+  calories,
+  macros,
+}) {
   const hydrationData = await getTodayHydration();
   const consistencyData = await getMealConsistencyData();
 
@@ -139,7 +77,7 @@ export default async function LoggedPage() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 py-8">
-        {activePlan ? (
+        {calories.goal ? (
           <>
             <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
               <article className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100 hover:shadow-xl transition-shadow">

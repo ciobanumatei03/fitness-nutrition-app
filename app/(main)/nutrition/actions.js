@@ -4,6 +4,7 @@ import { auth } from "@/app/auth";
 import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { generateFullNutritionPlan } from "@/utils/generate-plan-modular";
+import { revalidatePath } from "next/cache";
 
 async function getOrCreateFoodItem(food) {
   let item = await prisma.foodItem.findFirst({
@@ -120,6 +121,9 @@ export async function generatePersonalizedPlan() {
     const savedPlan = await savePlanToDatabase(nutritionPlan, profile.id);
 
     console.log("Plan saved to database:", savedPlan.id);
+
+    revalidatePath("/nutrition");
+    revalidatePath("/");
 
     redirect("/nutrition/custom/details");
   } catch (error) {

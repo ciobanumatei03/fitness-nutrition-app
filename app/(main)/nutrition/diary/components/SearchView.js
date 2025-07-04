@@ -1,5 +1,5 @@
 "use client";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import SearchResults from "./SearchResults";
 import Link from "next/link";
 
@@ -12,11 +12,22 @@ export default function SearchView({
   setDataType,
   onFoodSelect,
   loadingId,
+  mealType,
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const date = searchParams.get("date");
+
   const handleQueryChange = (e) => {
     const value = e.target.value;
     setQuery(value);
+  };
+
+  const getAddFoodUrl = () => {
+    const params = new URLSearchParams();
+    if (mealType) params.append("mealType", mealType);
+    if (date) params.append("date", date);
+    return `/nutrition/add-new-food?${params.toString()}`;
   };
 
   return (
@@ -59,10 +70,10 @@ export default function SearchView({
 
       {dataType === "Custom" && (
         <Link
-          href="/nutrition/add-new-food"
+          href={getAddFoodUrl()}
           className="w-full mb-4 px-4 py-2 bg-[var(--primary)] text-white rounded-lg text-sm hover:bg-[var(--primary-dark)] transition-colors inline-block text-center"
         >
-          + Adaugă Aliment Personalizat
+          + Add Custom Food
         </Link>
       )}
 
