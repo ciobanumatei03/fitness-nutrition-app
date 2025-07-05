@@ -39,8 +39,8 @@ export default function QuantityDialog({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 z-[250] flex items-end sm:items-center justify-center p-4 pt-[128px] sm:pt-4">
-      <div className="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-md max-h-[80vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-black/60 z-[250] flex items-end sm:items-center justify-center p-2 sm:p-4">
+      <div className="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-md sm:max-w-lg max-h-[90vh] sm:max-h-[80vh] overflow-y-auto">
         <div className="bg-gradient-to-r from-[var(--primary)] to-[var(--primary-dark)] p-4 rounded-t-3xl">
           <div className="flex items-center gap-2 mb-1">
             <div className="relative w-6 h-6">
@@ -57,11 +57,11 @@ export default function QuantityDialog({
           <p className="text-white/90 text-sm">Specify the quantity consumed</p>
         </div>
 
-        <div className="p-4 space-y-4">
+        <div className="p-4 sm:p-6 space-y-4">
           <div className="bg-gray-50 rounded-xl p-4">
             <div className="flex items-start gap-3">
               {food.imageUrl && (
-                <div className="relative w-24 h-24">
+                <div className="relative w-20 h-20 sm:w-24 sm:h-24">
                   <Image
                     src={food.imageUrl}
                     alt={food.name}

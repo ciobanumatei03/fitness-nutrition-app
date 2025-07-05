@@ -293,7 +293,7 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
   return (
     <div className="fixed inset-0 bg-black/80 z-[250] flex items-center justify-center p-2 sm:p-4">
       <div className="absolute inset-0" onClick={handleClose} />
-      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg mx-auto max-h-[95vh] overflow-y-auto">
+      <div className="relative bg-white rounded-2xl shadow-2xl w-full h-full sm:h-auto sm:max-w-lg sm:max-h-[95vh] overflow-y-auto">
         <div className="bg-gradient-to-r from-[var(--primary)] to-[var(--primary-dark)] p-4 rounded-t-2xl flex justify-between items-center">
           <div className="flex items-center gap-2">
             <Camera className="w-6 h-6 text-white" />
@@ -307,16 +307,16 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
           </button>
         </div>
 
-        <div className="p-4 sm:p-6">
+        <div className="p-4 sm:p-6 h-full sm:h-auto">
           {!scannedFood && (
             <>
               <div className="mb-4">
                 <div
                   ref={cameraViewRef}
-                  className="w-full aspect-square max-w-sm mx-auto bg-gray-100 rounded-xl overflow-hidden relative"
+                  className="w-full bg-gray-100 rounded-xl overflow-hidden relative"
                   style={{
-                    minHeight: "280px",
-                    maxHeight: "min(400px, 70vh)",
+                    height: "min(calc(100vh - 200px), 400px)",
+                    minHeight: "300px",
                   }}
                 >
                   {isLoading && (
