@@ -6,6 +6,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { X, Camera } from "lucide-react";
 import QuantityDialog from "@/components/shared/QuantityDialog";
 
+// Global flag to track if Dynamsoft has been initialized
+let isDynamsoftInitialized = false;
+
 export default function QRScanner({ onClose, mealType, onFoodFound }) {
   const [isScanning, setIsScanning] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -26,12 +29,14 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
 
   useEffect(() => {
     let mounted = true;
+    let resizeCleanup = null;
 
     const initializeScanner = async () => {
       try {
         setIsLoading(true);
         setError(null);
 
+        // Load Dynamsoft library if not already loaded
         if (!window.Dynamsoft) {
           await new Promise((resolve, reject) => {
             const script = document.createElement("script");
@@ -45,11 +50,14 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
 
         if (!mounted) return;
 
-        await Dynamsoft.License.LicenseManager.initLicense(
-          process.env.NEXT_PUBLIC_BARCODE_SCANNER_KEY
-        );
-
-        await Dynamsoft.Core.CoreModule.loadWasm(["dbr"]);
+        // Initialize license only once globally
+        if (!isDynamsoftInitialized) {
+          await Dynamsoft.License.LicenseManager.initLicense(
+            process.env.NEXT_PUBLIC_BARCODE_SCANNER_KEY
+          );
+          await Dynamsoft.Core.CoreModule.loadWasm(["dbr"]);
+          isDynamsoftInitialized = true;
+        }
 
         if (!mounted) return;
 
@@ -63,7 +71,43 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
         cameraEnhancerRef.current = cameraEnhancer;
 
         if (cameraViewRef.current) {
-          cameraViewRef.current.appendChild(cameraView.getUIElement());
+          const cameraElement = cameraView.getUIElement();
+
+          // Style the camera view to fit the container properly
+          const styleCameraView = () => {
+            cameraElement.style.width = "100%";
+            cameraElement.style.height = "100%";
+            cameraElement.style.objectFit = "cover";
+            cameraElement.style.borderRadius = "12px";
+            cameraElement.style.display = "block";
+
+            // Find the video element within the camera view and style it
+            const videoElement = cameraElement.querySelector("video");
+            if (videoElement) {
+              videoElement.style.width = "100%";
+              videoElement.style.height = "100%";
+              videoElement.style.objectFit = "cover";
+              videoElement.style.borderRadius = "12px";
+            }
+          };
+
+          styleCameraView();
+
+          // Add resize handler to maintain proper sizing
+          const handleResize = () => {
+            setTimeout(styleCameraView, 100);
+          };
+
+          window.addEventListener("resize", handleResize);
+          window.addEventListener("orientationchange", handleResize);
+
+          // Store cleanup function
+          resizeCleanup = () => {
+            window.removeEventListener("resize", handleResize);
+            window.removeEventListener("orientationchange", handleResize);
+          };
+
+          cameraViewRef.current.appendChild(cameraElement);
         }
 
         cvRouter.setInput(cameraEnhancer);
@@ -106,6 +150,9 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
 
     return () => {
       mounted = false;
+      if (resizeCleanup) {
+        resizeCleanup();
+      }
       if (routerRef.current) {
         routerRef.current.dispose();
       }
@@ -244,9 +291,9 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/80 z-[250] flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-black/80 z-[250] flex items-center justify-center p-2 sm:p-4">
       <div className="absolute inset-0" onClick={handleClose} />
-      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg mx-auto max-h-[95vh] overflow-y-auto">
         <div className="bg-gradient-to-r from-[var(--primary)] to-[var(--primary-dark)] p-4 rounded-t-2xl flex justify-between items-center">
           <div className="flex items-center gap-2">
             <Camera className="w-6 h-6 text-white" />
@@ -260,13 +307,17 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
           {!scannedFood && (
             <>
               <div className="mb-4">
                 <div
                   ref={cameraViewRef}
-                  className="w-full h-64 bg-gray-100 rounded-xl overflow-hidden relative"
+                  className="w-full aspect-square max-w-sm mx-auto bg-gray-100 rounded-xl overflow-hidden relative"
+                  style={{
+                    minHeight: "280px",
+                    maxHeight: "min(400px, 70vh)",
+                  }}
                 >
                   {isLoading && (
                     <div className="absolute inset-0 flex items-center justify-center bg-gray-100">
@@ -281,8 +332,11 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
 
               {isScanning && (
                 <div className="text-center mb-4">
-                  <p className="text-gray-600 mb-2">
+                  <p className="text-gray-600 mb-2 text-sm sm:text-base">
                     Point your camera at a barcode
+                  </p>
+                  <p className="text-gray-500 text-xs sm:text-sm mb-2">
+                    Hold your phone steady and ensure good lighting
                   </p>
                   <div className="flex items-center justify-center gap-2">
                     <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
