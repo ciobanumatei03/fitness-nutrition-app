@@ -1,12 +1,11 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { logMealAction } from "@/lib/actions";
-import { useRouter, useSearchParams } from "next/navigation";
-import { X, Camera } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { X, Camera, RefreshCw } from "lucide-react";
 import QuantityDialog from "@/components/shared/QuantityDialog";
+import { logMealAction } from "@/lib/actions";
 
-// Global flag to track if Dynamsoft has been initialized
 let isDynamsoftInitialized = false;
 
 export default function QRScanner({ onClose, mealType, onFoodFound }) {
@@ -15,42 +14,29 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
   const [error, setError] = useState(null);
   const [scannedFood, setScannedFood] = useState(null);
   const [quantity, setQuantity] = useState("100");
-  const [isLoggingMeal, setIsLoggingMeal] = useState(false);
-  const [lastScannedCode, setLastScannedCode] = useState(null);
+  const lastScannedCodeRef = useRef(null);
   const [showQuantityDialog, setShowQuantityDialog] = useState(false);
+  const [isLoggingMeal, setIsLoggingMeal] = useState(false);
 
-  const router = useRouter();
   const searchParams = useSearchParams();
   const date = searchParams.get("date");
 
   const cameraViewRef = useRef(null);
   const routerRef = useRef(null);
   const cameraEnhancerRef = useRef(null);
+  const observerRef = useRef(null);
 
   useEffect(() => {
     let mounted = true;
-    let resizeCleanup = null;
 
     const initializeScanner = async () => {
       try {
         setIsLoading(true);
         setError(null);
 
-        // Load Dynamsoft library if not already loaded
-        if (!window.Dynamsoft) {
-          await new Promise((resolve, reject) => {
-            const script = document.createElement("script");
-            script.src =
-              "https://cdn.jsdelivr.net/npm/dynamsoft-barcode-reader-bundle@10.5.3000/dist/dbr.bundle.js";
-            script.onload = resolve;
-            script.onerror = reject;
-            document.body.appendChild(script);
-          });
-        }
-
         if (!mounted) return;
 
-        // Initialize license only once globally
+        // Initialize license once
         if (!isDynamsoftInitialized) {
           await Dynamsoft.License.LicenseManager.initLicense(
             process.env.NEXT_PUBLIC_BARCODE_SCANNER_KEY
@@ -61,6 +47,7 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
 
         if (!mounted) return;
 
+        // Create scanner instances
         const cvRouter =
           await Dynamsoft.CVR.CaptureVisionRouter.createInstance();
         const cameraView = await Dynamsoft.DCE.CameraView.createInstance();
@@ -70,56 +57,64 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
         routerRef.current = cvRouter;
         cameraEnhancerRef.current = cameraEnhancer;
 
-        if (cameraViewRef.current) {
+        // Setup camera view with styling
+        if (cameraViewRef.current && mounted) {
+          // Clear any existing content first
+          cameraViewRef.current.innerHTML = "";
+
           const cameraElement = cameraView.getUIElement();
 
-          // Style the camera view to fit the container properly
-          const styleCameraView = () => {
-            cameraElement.style.width = "100%";
-            cameraElement.style.height = "100%";
-            cameraElement.style.objectFit = "cover";
-            cameraElement.style.borderRadius = "12px";
-            cameraElement.style.display = "block";
+          // Style the camera element
+          cameraElement.style.width = "100%";
+          cameraElement.style.height = "400px";
+          cameraElement.style.borderRadius = "16px";
+          cameraElement.style.overflow = "hidden";
+          cameraElement.style.boxShadow =
+            "0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)";
 
-            // Find the video element within the camera view and style it
-            const videoElement = cameraElement.querySelector("video");
-            if (videoElement) {
-              videoElement.style.width = "100%";
-              videoElement.style.height = "100%";
-              videoElement.style.objectFit = "cover";
-              videoElement.style.borderRadius = "12px";
+          cameraViewRef.current.appendChild(cameraElement);
+
+          // Style video and scan region
+          const styleElements = () => {
+            if (!mounted) return;
+            const video = cameraElement.querySelector("video");
+            if (video) {
+              video.style.objectFit = "cover";
+              video.style.width = "100%";
+              video.style.height = "100%";
+              video.style.borderRadius = "16px";
+            }
+
+            const scanRegion = cameraElement.querySelector(
+              '[class*="dce-scanarea"]'
+            );
+            if (scanRegion) {
+              scanRegion.style.borderColor = "#6366f1";
+              scanRegion.style.borderWidth = "3px";
+              scanRegion.style.borderRadius = "12px";
             }
           };
 
-          styleCameraView();
-
-          // Add resize handler to maintain proper sizing
-          const handleResize = () => {
-            setTimeout(styleCameraView, 100);
-          };
-
-          window.addEventListener("resize", handleResize);
-          window.addEventListener("orientationchange", handleResize);
-
-          // Store cleanup function
-          resizeCleanup = () => {
-            window.removeEventListener("resize", handleResize);
-            window.removeEventListener("orientationchange", handleResize);
-          };
-
-          cameraViewRef.current.appendChild(cameraElement);
+          // Apply styles immediately and watch for changes
+          styleElements();
+          const observer = new MutationObserver(styleElements);
+          observer.observe(cameraElement, { childList: true, subtree: true });
+          observerRef.current = observer;
         }
 
-        cvRouter.setInput(cameraEnhancer);
+        if (!mounted) return;
 
+        // Setup barcode detection
+        cvRouter.setInput(cameraEnhancer);
         cvRouter.addResultReceiver({
-          onCapturedResultReceived: (result) => {
+          onCapturedResultReceived: async (result) => {
+            if (!mounted) return;
             if (result.barcodeResultItems?.length) {
               for (let item of result.barcodeResultItems) {
                 const barcode = item.text;
-
-                if (barcode !== lastScannedCode) {
-                  setLastScannedCode(barcode);
+                if (barcode !== lastScannedCodeRef.current) {
+                  lastScannedCodeRef.current = barcode;
+                  await routerRef.current.stopCapturing();
                   handleBarcodeScanned(barcode);
                   break;
                 }
@@ -128,17 +123,21 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
           },
         });
 
+        // Add deduplication filter
         const filter = new Dynamsoft.Utility.MultiFrameResultCrossFilter();
-        filter.enableResultDeduplication("barcode", true);
+        filter.enableResultDeduplication("text", true);
         await cvRouter.addResultFilter(filter);
 
+        // Start camera
         await cameraEnhancer.open();
         await cvRouter.startCapturing("ReadSingleBarcode");
 
-        setIsScanning(true);
-        setIsLoading(false);
+        if (mounted) {
+          setIsScanning(true);
+          setIsLoading(false);
+        }
       } catch (err) {
-        console.error("Scanner initialization error:", err);
+        console.error("Scanner error:", err);
         if (mounted) {
           setError("Failed to initialize scanner. Please try again.");
           setIsLoading(false);
@@ -150,103 +149,133 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
 
     return () => {
       mounted = false;
-      if (resizeCleanup) {
-        resizeCleanup();
+      // Disconnect observer first
+      if (observerRef.current) {
+        observerRef.current.disconnect();
+        observerRef.current = null;
       }
-      if (routerRef.current) {
-        routerRef.current.dispose();
-      }
-      if (cameraEnhancerRef.current) {
-        cameraEnhancerRef.current.dispose();
+
+      // Synchronous cleanup to prevent double cameras
+      try {
+        if (routerRef.current) {
+          try {
+            routerRef.current.stopCapturing();
+          } catch (e) {
+            // Ignore errors during unmount
+          }
+          try {
+            routerRef.current.dispose();
+          } catch (e) {
+            // Ignore errors during unmount
+          }
+          routerRef.current = null;
+        }
+
+        if (cameraEnhancerRef.current) {
+          try {
+            cameraEnhancerRef.current.close();
+          } catch (e) {
+            // Ignore errors during unmount
+          }
+          try {
+            cameraEnhancerRef.current.dispose();
+          } catch (e) {
+            // Ignore errors during unmount
+          }
+          cameraEnhancerRef.current = null;
+        }
+
+        // Clear the camera view container
+        if (cameraViewRef.current) {
+          cameraViewRef.current.innerHTML = "";
+        }
+      } catch (error) {
+        // Ignore all errors during unmount
       }
     };
   }, []);
 
   const handleBarcodeScanned = async (barcode) => {
     if (isLoading) return;
-
     setIsLoading(true);
     setError(null);
 
     try {
-      console.log("🔍 Scanning barcode:", barcode);
-
       const response = await fetch(`/api/nutrition/scan-qr?barcode=${barcode}`);
-      console.log("📡 API Response status:", response.status);
+      const { success, food } = await response.json();
 
-      if (!response.ok) {
-        console.error(
-          "❌ API Response not OK:",
-          response.status,
-          response.statusText
-        );
-        throw new Error(
-          `API request failed: ${response.status} ${response.statusText}`
-        );
-      }
-
-      const data = await response.json();
-      console.log("📦 API Response data:", data);
-
-      if (data.success && data.food) {
-        console.log("✅ Food found:", data.food.name);
-        setScannedFood(data.food);
+      if (success && food) {
+        setScannedFood(food);
         setQuantity("100");
         setShowQuantityDialog(true);
-
-        if (routerRef.current) {
-          await routerRef.current.stopCapturing();
-        }
       } else {
-        console.error("❌ Food not found or API error:", data);
-        setError(data.error || "Food not found in database");
+        setError("Food not found in database. Please try a different barcode.");
       }
-    } catch (err) {
-      console.error("💥 Error fetching food data:", err);
-      setError(`Failed to fetch food data: ${err.message}`);
+    } catch (error) {
+      console.error("Error scanning barcode:", error);
+      setError("Failed to scan barcode. Please try again.");
     } finally {
       setIsLoading(false);
     }
   };
 
-  const cleanupScanner = () => {
-    if (routerRef.current) {
-      routerRef.current.dispose();
-      routerRef.current = null;
+  const handleClose = async () => {
+    // Disconnect observer first
+    if (observerRef.current) {
+      observerRef.current.disconnect();
+      observerRef.current = null;
     }
-    if (cameraEnhancerRef.current) {
-      cameraEnhancerRef.current.dispose();
-      cameraEnhancerRef.current = null;
-    }
-  };
 
-  const handleClose = () => {
-    cleanupScanner();
+    // Robust cleanup and close
+    try {
+      if (routerRef.current) {
+        try {
+          await routerRef.current.stopCapturing();
+        } catch (e) {
+          console.error("Stop capturing error:", e);
+        }
+        try {
+          routerRef.current.dispose();
+        } catch (e) {
+          console.error("Router dispose error:", e);
+        }
+        routerRef.current = null;
+      }
+
+      if (cameraEnhancerRef.current) {
+        try {
+          await cameraEnhancerRef.current.close();
+        } catch (e) {
+          console.error("Camera close error:", e);
+        }
+        try {
+          cameraEnhancerRef.current.dispose();
+        } catch (e) {
+          console.error("Camera dispose error:", e);
+        }
+        cameraEnhancerRef.current = null;
+      }
+
+      // Clear the camera view container to prevent double cameras
+      if (cameraViewRef.current) {
+        cameraViewRef.current.innerHTML = "";
+      }
+    } catch (error) {
+      console.error("Cleanup error:", error);
+    }
     onClose();
   };
 
-  const handleRetry = () => {
-    setScannedFood(null);
-    setError(null);
-    setLastScannedCode(null);
+  const handleQuantityDialogCancel = async () => {
     setShowQuantityDialog(false);
-
-    if (routerRef.current) {
-      routerRef.current.startCapturing("ReadSingleBarcode");
-    }
-  };
-
-  const handleQuantityDialogCancel = () => {
-    setShowQuantityDialog(false);
-    cleanupScanner();
-    onClose();
+    await handleClose();
   };
 
   const handleQuantitySubmit = async (e) => {
     e.preventDefault();
 
     if (!scannedFood || !quantity || parseFloat(quantity) <= 0) {
-      alert("Please enter a valid quantity");
+      setError("Please enter a valid quantity");
       return;
     }
 
@@ -269,6 +298,7 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
         barcode: scannedFood.barcode,
       };
 
+      // Log the meal directly using the date from URL parameters
       const formData = new FormData();
       formData.append("mealType", mealType);
       formData.append("foods", JSON.stringify([foodData]));
@@ -276,117 +306,119 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
       const result = await logMealAction(formData, date);
 
       if (result.success) {
-        cleanupScanner();
-        onClose();
-        router.refresh();
+        await handleClose();
+        onFoodFound(foodData); // This will close the modal and refresh the diary
       } else {
-        setError(result.error || "Failed to log meal");
+        console.error("Failed to log meal:", result.error);
+        setError("Failed to log meal. Please try again.");
       }
-    } catch (err) {
-      console.error("Error logging meal:", err);
-      setError("Failed to log meal. Please try again.");
+    } catch (error) {
+      console.error("Error processing food:", error);
+      setError("Failed to process food. Please try again.");
     } finally {
       setIsLoggingMeal(false);
     }
   };
 
+  const handleRetry = async () => {
+    lastScannedCodeRef.current = null;
+    setScannedFood(null);
+    setError(null);
+    setShowQuantityDialog(false);
+    if (routerRef.current) {
+      await routerRef.current.startCapturing("ReadSingleBarcode");
+      setIsScanning(true);
+    }
+  };
+
+  if (showQuantityDialog && scannedFood) {
+    return (
+      <QuantityDialog
+        food={scannedFood}
+        onCancel={handleQuantityDialogCancel}
+        onSubmit={handleQuantitySubmit}
+        quantity={quantity}
+        setQuantity={setQuantity}
+        isLogging={isLoggingMeal}
+        mealType={mealType}
+      />
+    );
+  }
+
   return (
-    <div className="fixed inset-0 bg-black/80 z-[250] flex items-center justify-center p-2 sm:p-4">
-      <div className="absolute inset-0" onClick={handleClose} />
-      <div className="relative bg-white rounded-2xl shadow-2xl w-full h-full sm:h-auto sm:max-w-lg sm:max-h-[95vh] overflow-y-auto">
-        <div className="bg-gradient-to-r from-[var(--primary)] to-[var(--primary-dark)] p-4 rounded-t-2xl flex justify-between items-center">
-          <div className="flex items-center gap-2">
-            <Camera className="w-6 h-6 text-white" />
-            <h3 className="text-lg font-bold text-white">Scan Barcode</h3>
-          </div>
-          <button
-            onClick={handleClose}
-            className="p-2 hover:bg-white/20 rounded-full transition-colors"
-          >
-            <X className="w-5 h-5 text-white" />
-          </button>
+    <div className="space-y-6">
+      <div className="text-center space-y-2">
+        <div className="w-16 h-16 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+          <Camera className="w-8 h-8 text-white" />
         </div>
+        <h3 className="text-2xl font-bold text-gray-900">Scan Barcode</h3>
+        <p className="text-gray-600">
+          Point your camera at the barcode to scan it
+        </p>
+      </div>
 
-        <div className="p-4 sm:p-6 h-full sm:h-auto">
-          {!scannedFood && (
-            <>
-              <div className="mb-4">
-                <div
-                  ref={cameraViewRef}
-                  className="w-full bg-gray-100 rounded-xl overflow-hidden relative"
-                  style={{
-                    height: "min(calc(100vh - 200px), 400px)",
-                    minHeight: "300px",
-                  }}
-                >
-                  {isLoading && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-gray-100">
-                      <div className="text-center">
-                        <div className="w-8 h-8 border-4 border-[var(--primary)] border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
-                        <p className="text-gray-600">Initializing scanner...</p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
+      {isLoading && (
+        <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-center">
+          <div className="animate-spin h-8 w-8 border-3 border-indigo-500 border-t-transparent rounded-full mx-auto mb-3"></div>
+          <p className="text-blue-800 font-medium">
+            {isScanning ? "Initializing camera..." : "Processing barcode..."}
+          </p>
+        </div>
+      )}
 
-              {isScanning && (
-                <div className="text-center mb-4">
-                  <p className="text-gray-600 mb-2 text-sm sm:text-base">
-                    Point your camera at a barcode
-                  </p>
-                  <p className="text-gray-500 text-xs sm:text-sm mb-2">
-                    Hold your phone steady and ensure good lighting
-                  </p>
-                  <div className="flex items-center justify-center gap-2">
-                    <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                    <span className="text-sm text-green-600">Scanning...</span>
-                  </div>
-                </div>
-              )}
+      {error && (
+        <div className="bg-red-50 border border-red-200 rounded-2xl p-4 text-center">
+          <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-3">
+            <X className="w-6 h-6 text-red-500" />
+          </div>
+          <h4 className="font-semibold text-red-900 mb-2">Scanner Error</h4>
+          <p className="text-red-700 text-sm">{error}</p>
+        </div>
+      )}
 
-              {error && (
-                <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-4">
-                  <p className="text-red-700 text-sm">{error}</p>
-                  <button
-                    onClick={handleRetry}
-                    className="mt-2 text-sm text-red-600 hover:text-red-800 underline"
-                  >
-                    Try again
-                  </button>
-                </div>
-              )}
-            </>
-          )}
-
-          {scannedFood && !showQuantityDialog && (
-            <div className="text-center py-8">
-              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl">✅</span>
-              </div>
-              <h4 className="text-lg font-bold text-gray-900 mb-2">
-                Food Found!
-              </h4>
-              <p className="text-gray-600 mb-4">{scannedFood.name}</p>
-              <p className="text-sm text-gray-500">
-                Opening quantity dialog...
-              </p>
+      <div className="bg-gray-100 rounded-2xl p-4">
+        <div
+          ref={cameraViewRef}
+          className="w-full min-h-[400px] bg-gray-200 rounded-xl flex items-center justify-center"
+        >
+          {!isScanning && !isLoading && !error && (
+            <div className="text-center text-gray-500">
+              <Camera className="w-12 h-12 mx-auto mb-3 opacity-50" />
+              <p>Preparing camera...</p>
             </div>
           )}
         </div>
       </div>
 
-      {showQuantityDialog && scannedFood && (
-        <QuantityDialog
-          food={scannedFood}
-          quantity={quantity}
-          setQuantity={setQuantity}
-          onSubmit={handleQuantitySubmit}
-          onCancel={handleQuantityDialogCancel}
-          isLogging={isLoggingMeal}
-          mealType={mealType}
-        />
+      {isScanning && !isLoading && !error && (
+        <div className="bg-green-50 border border-green-200 rounded-2xl p-4 text-center">
+          <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+            <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+          </div>
+          <h4 className="font-semibold text-green-900 mb-2">Scanner Ready</h4>
+          <p className="text-green-700 text-sm">
+            Hold your device steady and point the camera at the barcode
+          </p>
+        </div>
       )}
+
+      <div className="flex gap-3">
+        <button
+          onClick={handleClose}
+          className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-3 px-6 rounded-xl transition-colors"
+        >
+          Cancel
+        </button>
+        {error && (
+          <button
+            onClick={handleRetry}
+            className="flex-1 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 transform hover:scale-105"
+          >
+            <RefreshCw className="w-4 h-4 mr-2 inline" />
+            Retry Scan
+          </button>
+        )}
+      </div>
     </div>
   );
 }

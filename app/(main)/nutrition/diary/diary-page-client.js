@@ -99,7 +99,6 @@ export default function NutritionDiaryPageClient({
   const fatProgress = getProgress(dailyTotals.fat, dailyGoal.fat);
 
   const remainingCalories = (dailyGoal.calories || 2000) - dailyTotals.calories;
-  console.log("dailyTotals", dailyTotals);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 pt-[148px] pb-10">
@@ -293,6 +292,7 @@ export default function NutritionDiaryPageClient({
                         src="/icons/protein.png"
                         alt="Protein"
                         fill
+                        sizes="32px"
                         className="object-contain"
                       />
                     </div>
@@ -316,6 +316,7 @@ export default function NutritionDiaryPageClient({
                         src="/icons/protein.png"
                         alt="Protein"
                         fill
+                        sizes="48px"
                         className="object-contain"
                       />
                     </div>
@@ -329,6 +330,7 @@ export default function NutritionDiaryPageClient({
                         src="/icons/carbohydrates.png"
                         alt="Carbohydrates"
                         fill
+                        sizes="32px"
                         className="object-contain"
                       />
                     </div>
@@ -352,6 +354,7 @@ export default function NutritionDiaryPageClient({
                         src="/icons/carbohydrates.png"
                         alt="Carbohydrates"
                         fill
+                        sizes="48px"
                         className="object-contain"
                       />
                     </div>
@@ -365,6 +368,7 @@ export default function NutritionDiaryPageClient({
                         src="/icons/fat.png"
                         alt="Fat"
                         fill
+                        sizes="32px"
                         className="object-contain"
                       />
                     </div>
@@ -388,6 +392,7 @@ export default function NutritionDiaryPageClient({
                         src="/icons/fat.png"
                         alt="Fat"
                         fill
+                        sizes="48px"
                         className="object-contain"
                       />
                     </div>
@@ -403,6 +408,7 @@ export default function NutritionDiaryPageClient({
                         src="/icons/fiber.png"
                         alt="Fiber"
                         fill
+                        sizes="32px"
                         className="object-contain"
                       />
                     </div>
@@ -431,6 +437,7 @@ export default function NutritionDiaryPageClient({
                         src="/icons/fiber.png"
                         alt="Fiber"
                         fill
+                        sizes="40px"
                         className="object-contain"
                       />
                     </div>
@@ -444,6 +451,7 @@ export default function NutritionDiaryPageClient({
                         src="/icons/sugar.png"
                         alt="Sugar"
                         fill
+                        sizes="32px"
                         className="object-contain"
                       />
                     </div>
@@ -469,6 +477,7 @@ export default function NutritionDiaryPageClient({
                         src="/icons/sugar.png"
                         alt="Sugar"
                         fill
+                        sizes="40px"
                         className="object-contain"
                       />
                     </div>
@@ -533,6 +542,7 @@ export default function NutritionDiaryPageClient({
                                       src="/icons/protein.png"
                                       alt="Protein"
                                       fill
+                                      sizes="16px"
                                       className="object-contain"
                                     />
                                   </div>
@@ -546,6 +556,7 @@ export default function NutritionDiaryPageClient({
                                       src="/icons/carbohydrates.png"
                                       alt="Carbohydrates"
                                       fill
+                                      sizes="16px"
                                       className="object-contain"
                                     />
                                   </div>
@@ -559,6 +570,7 @@ export default function NutritionDiaryPageClient({
                                       src="/icons/fat.png"
                                       alt="Fat"
                                       fill
+                                      sizes="16px"
                                       className="object-contain"
                                     />
                                   </div>
@@ -572,6 +584,7 @@ export default function NutritionDiaryPageClient({
                                       src="/icons/fiber.png"
                                       alt="Fiber"
                                       fill
+                                      sizes="16px"
                                       className="object-contain"
                                     />
                                   </div>

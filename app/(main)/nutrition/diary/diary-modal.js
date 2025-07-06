@@ -13,7 +13,7 @@ export default function DiaryModal({ mealType, onClose }) {
   const [results, setResults] = useState([]);
   const [selected, setSelected] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [view, setView] = useState("search");
+  const [view, setView] = useState("options");
   const [loadingId, setLoadingId] = useState(null);
   const [dataType, setDataType] = useState("Foundation");
   const [selectedFoods, setSelectedFoods] = useState([]);
@@ -113,69 +113,156 @@ export default function DiaryModal({ mealType, onClose }) {
     }
   };
 
+  const handleSearchOption = (type) => {
+    setDataType(type);
+    setView("search");
+  };
+
+  const handleBackToOptions = () => {
+    setView("options");
+    setQuery("");
+    setResults([]);
+    setSelected(null);
+  };
+
+  const renderOptionsView = () => (
+    <div className="space-y-6">
+      <div className="text-center space-y-2">
+        <h3 className="text-2xl font-bold text-gray-900">
+          Choose how to add food
+        </h3>
+        <p className="text-gray-600">
+          Select from different food databases or scan a barcode
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div
+          onClick={() => setView("qr")}
+          className="group relative bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-indigo-100 rounded-2xl p-6 cursor-pointer hover:from-indigo-100 hover:to-purple-100 hover:border-indigo-200 transition-all duration-300 transform hover:scale-105 hover:shadow-lg"
+        >
+          <div className="flex flex-col items-center space-y-4">
+            <div className="w-16 h-16 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center text-white text-3xl shadow-lg group-hover:shadow-xl transition-shadow duration-300">
+              📷
+            </div>
+            <div className="text-center">
+              <h4 className="font-semibold text-lg text-gray-900 mb-1">
+                Scan Barcode
+              </h4>
+              <p className="text-sm text-gray-600">
+                Quick scan of product barcodes
+              </p>
+            </div>
+          </div>
+          <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/10 to-purple-500/10 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+        </div>
+
+        <div
+          onClick={() => handleSearchOption("Foundation")}
+          className="group relative bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-100 rounded-2xl p-6 cursor-pointer hover:from-green-100 hover:to-emerald-100 hover:border-green-200 transition-all duration-300 transform hover:scale-105 hover:shadow-lg"
+        >
+          <div className="flex flex-col items-center space-y-4">
+            <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center text-white text-3xl shadow-lg group-hover:shadow-xl transition-shadow duration-300">
+              🥬
+            </div>
+            <div className="text-center">
+              <h4 className="font-semibold text-lg text-gray-900 mb-1">
+                Foundation Foods
+              </h4>
+              <p className="text-sm text-gray-600">
+                Nutrient-dense whole foods
+              </p>
+            </div>
+          </div>
+          <div className="absolute inset-0 bg-gradient-to-r from-green-500/10 to-emerald-500/10 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+        </div>
+
+        <div
+          onClick={() => handleSearchOption("Branded")}
+          className="group relative bg-gradient-to-br from-orange-50 to-red-50 border-2 border-orange-100 rounded-2xl p-6 cursor-pointer hover:from-orange-100 hover:to-red-100 hover:border-orange-200 transition-all duration-300 transform hover:scale-105 hover:shadow-lg"
+        >
+          <div className="flex flex-col items-center space-y-4">
+            <div className="w-16 h-16 bg-gradient-to-br from-orange-500 to-red-600 rounded-2xl flex items-center justify-center text-white text-3xl shadow-lg group-hover:shadow-xl transition-shadow duration-300">
+              🏷️
+            </div>
+            <div className="text-center">
+              <h4 className="font-semibold text-lg text-gray-900 mb-1">
+                Branded Foods
+              </h4>
+              <p className="text-sm text-gray-600">
+                Packaged & commercial products
+              </p>
+            </div>
+          </div>
+          <div className="absolute inset-0 bg-gradient-to-r from-orange-500/10 to-red-500/10 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+        </div>
+
+        <div
+          onClick={() => handleSearchOption("Custom")}
+          className="group relative bg-gradient-to-br from-blue-50 to-cyan-50 border-2 border-blue-100 rounded-2xl p-6 cursor-pointer hover:from-blue-100 hover:to-cyan-100 hover:border-blue-200 transition-all duration-300 transform hover:scale-105 hover:shadow-lg"
+        >
+          <div className="flex flex-col items-center space-y-4">
+            <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-2xl flex items-center justify-center text-white text-3xl shadow-lg group-hover:shadow-xl transition-shadow duration-300">
+              👨‍🍳
+            </div>
+            <div className="text-center">
+              <h4 className="font-semibold text-lg text-gray-900 mb-1">
+                My Foods
+              </h4>
+              <p className="text-sm text-gray-600">Your custom food entries</p>
+            </div>
+          </div>
+          <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 to-cyan-500/10 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="fixed inset-0 z-250 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 sm:p-6 md:p-8">
+    <div className="fixed inset-0 z-250 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
       <div className="absolute inset-0" onClick={onClose} />
-      <div
-        className="
-          relative w-full max-h-[85vh] sm:max-h-[90vh]
-          max-w-sm sm:max-w-md lg:max-w-lg xl:max-w-xl 
-          bg-white rounded-2xl shadow-2xl 
-          flex flex-col
-          border border-gray-200/50
-          animate-fadeIn 
-          overflow-hidden
-          mt-[120px] sm:mt-0 px-5 py-2
-          transition-all duration-300 ease-in-out
-        "
-      >
-        <div className="sticky top-0 bg-white z-10 px-4 sm:px-6 py-4 border-b border-gray-100">
+      <div className="relative w-full max-h-[90vh] max-w-lg lg:max-w-2xl bg-white rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fadeIn">
+        <div className="sticky top-0 bg-white/95 backdrop-blur-sm z-10 px-6 py-4 border-b border-gray-200/50">
           <div className="flex items-center justify-between">
-            {view === "details" ? (
+            {(view === "details" || view === "qr" || view === "search") &&
+            view !== "options" ? (
               <button
                 type="button"
-                onClick={() => setView("search")}
-                className="text-gray-600 hover:text-gray-800 text-sm font-medium flex items-center gap-1 transition-colors"
+                onClick={
+                  view === "details"
+                    ? () => setView("search")
+                    : view === "search"
+                    ? handleBackToOptions
+                    : handleBackToOptions
+                }
+                className="flex items-center space-x-2 text-gray-600 hover:text-gray-800 transition-colors group"
               >
-                <span>←</span>
-                <span>Back to search</span>
-              </button>
-            ) : view === "qr" ? (
-              <button
-                type="button"
-                onClick={() => setView("search")}
-                className="text-gray-600 hover:text-gray-800 text-sm font-medium flex items-center gap-1 transition-colors"
-              >
-                <span>←</span>
-                <span>Back to search</span>
+                <div className="w-8 h-8 rounded-full bg-gray-100 group-hover:bg-gray-200 flex items-center justify-center transition-colors">
+                  ←
+                </div>
+                <span className="font-medium">Back</span>
               </button>
             ) : (
-              <h2 className="text-xl font-semibold text-gray-800 flex items-center">
-                Add to <span className="capitalize ml-1">{mealType}</span>
+              <h2 className="text-2xl font-bold text-gray-900">
+                Add to{" "}
+                <span className="capitalize text-indigo-600">{mealType}</span>
               </h2>
             )}
             <button
               type="button"
               onClick={onClose}
-              className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
+              className="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500 hover:text-gray-700 transition-colors"
             >
               ✕
             </button>
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-6 min-h-0">
-          {view === "search" ? (
+        <div className="flex-1 overflow-y-auto px-6 py-6 min-h-0">
+          {view === "options" && renderOptionsView()}
+
+          {view === "search" && (
             <div className="flex flex-col h-full">
-              <div className="flex gap-2 mb-4">
-                <button
-                  onClick={() => setView("qr")}
-                  className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition-colors"
-                >
-                  <span>📷</span>
-                  Scan QR
-                </button>
-              </div>
               <SearchView
                 query={query}
                 setQuery={setQuery}
@@ -187,69 +274,80 @@ export default function DiaryModal({ mealType, onClose }) {
                 loadingId={loadingId}
                 mealType={mealType}
               />
-
-              {selectedFoods.length > 0 && (
-                <div className="mt-6 border-t border-gray-100 pt-6">
-                  <h3 className="font-semibold text-gray-900 mb-3">
-                    Selected Foods ({selectedFoods.length})
-                  </h3>
-                  <div className="space-y-3">
-                    {selectedFoods.map((food, index) => (
-                      <div
-                        key={index}
-                        className="flex items-center justify-between p-3 bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors"
-                      >
-                        <div className="flex-1 min-w-0 mr-4">
-                          <p className="font-medium text-gray-900 truncate">
-                            {food.name}
-                          </p>
-                          <p className="text-sm text-gray-500">
-                            {food.servingSize} {food.servingUnit} •{" "}
-                            {food.calories} kcal
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => removeFood(index)}
-                          className="text-red-500 hover:text-red-700 hover:bg-red-50 text-sm font-medium px-3 py-1.5 rounded-lg transition-colors"
-                        >
-                          Remove
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                  <form action={handleSaveMeal} className="mt-6">
-                    <button
-                      type="submit"
-                      disabled={isPending}
-                      className="
-                        w-full px-4 py-3 
-                        bg-[var(--primary)] hover:bg-[var(--primary-dark)] 
-                        text-white font-medium rounded-xl 
-                        transition-colors
-                        disabled:opacity-50 disabled:cursor-not-allowed
-                        shadow-sm hover:shadow-md
-                      "
-                    >
-                      {isPending ? "Saving..." : "Save Meal"}
-                    </button>
-                  </form>
-                </div>
-              )}
             </div>
-          ) : view === "qr" ? (
-            <QRScanner mealType={mealType} onClose={onClose} />
-          ) : (
-            selected && (
-              <FoodDetailsView
-                setSelectedFoods={setSelectedFoods}
-                selected={selected}
-                mealType={mealType}
-                onBack={() => setView("search")}
-              />
-            )
+          )}
+
+          {view === "details" && (
+            <FoodDetailsView
+              selected={selected}
+              mealType={mealType}
+              onBack={() => setView("search")}
+              setSelectedFoods={setSelectedFoods}
+            />
+          )}
+
+          {view === "qr" && (
+            <QRScanner
+              onClose={() => setView("options")}
+              mealType={mealType}
+              onFoodFound={(food) => {
+                setSelectedFoods([...selectedFoods, food]);
+                setView("options");
+              }}
+            />
           )}
         </div>
+
+        {/* Fixed Selected Foods Section - Always visible at bottom when foods are selected */}
+        {selectedFoods.length > 0 && (
+          <div className="border-t border-gray-200 bg-white px-6 py-4">
+            <h3 className="font-semibold text-gray-900 mb-4 flex items-center">
+              <span className="w-6 h-6 bg-green-500 text-white rounded-full flex items-center justify-center text-sm mr-2">
+                {selectedFoods.length}
+              </span>
+              Selected Foods
+            </h3>
+            <div className="space-y-3 max-h-32 overflow-y-auto">
+              {selectedFoods.map((food, index) => (
+                <div
+                  key={index}
+                  className="flex items-center justify-between p-3 bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors border border-gray-200"
+                >
+                  <div className="flex-1">
+                    <p className="font-medium text-gray-900 text-sm">
+                      {food.name}
+                    </p>
+                    <p className="text-xs text-gray-600">
+                      {food.servingSize}
+                      {food.servingUnit} • {food.calories} cal
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => removeFood(index)}
+                    className="w-7 h-7 rounded-full bg-red-100 hover:bg-red-200 flex items-center justify-center text-red-600 hover:text-red-700 transition-colors text-sm"
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSaveMeal(new FormData(e.target));
+              }}
+              className="mt-4"
+            >
+              <button
+                type="submit"
+                disabled={isPending}
+                className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+              >
+                {isPending ? "Saving..." : `Save to ${mealType}`}
+              </button>
+            </form>
+          </div>
+        )}
       </div>
     </div>
   );

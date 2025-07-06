@@ -440,7 +440,7 @@ export default function NutritionAnalyticsClient({
                     Track your nutrition patterns over the selected period
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="overflow-hidden">
                   <ChartContainer
                     config={{
                       calories: { label: "Calories", color: "#3b82f6" },
@@ -449,10 +449,13 @@ export default function NutritionAnalyticsClient({
                       fats: { label: "Fats", color: "#22c55e" },
                       sugar: { label: "Sugar", color: "#f97316" },
                     }}
-                    className="h-[400px]"
+                    className="h-[400px] w-full"
                   >
                     <ResponsiveContainer width="100%" height="100%">
-                      <LineChart data={data.dailyTrends}>
+                      <LineChart
+                        data={data.dailyTrends}
+                        margin={{ top: 20, right: 30, left: 20, bottom: 20 }}
+                      >
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis
                           dataKey="date"

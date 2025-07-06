@@ -47,7 +47,6 @@ export async function middleware(request) {
   }
 
   if (token && isPublicOnly) {
-    console.log("redirectare middleware la home");
     return NextResponse.redirect(new URL("/", request.url));
   }
 
