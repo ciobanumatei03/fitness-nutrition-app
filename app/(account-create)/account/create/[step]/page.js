@@ -9,11 +9,8 @@ export default async function AccountStep({ params }) {
   const { step } = await params;
   const session = await auth();
 
-  const profileStep =
-    (await cookies())
-      .get("profileStatus")
-      ?.value.replace("_", "-")
-      .toLowerCase() ||
+  const rawProfileStatus =
+    (await cookies()).get("profileStatus")?.value ||
     (
       await prisma.user.findUnique({
         where: {
@@ -24,6 +21,12 @@ export default async function AccountStep({ params }) {
         },
       })
     ).profileStatus;
+
+  // Handle NOT_STARTED case - convert to first step
+  const profileStep =
+    rawProfileStatus === "NOT_STARTED"
+      ? "goals"
+      : rawProfileStatus.replace("_", "-").toLowerCase();
 
   if (profileStep === "completed") {
     redirect("/");

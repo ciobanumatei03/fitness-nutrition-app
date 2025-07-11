@@ -68,6 +68,7 @@ model Profile {
   mealLogs MealLog[]
   hydrationLogs HydrationLog[]
   workoutLogs WorkoutLog[]
+  personalizedFoodList PersonalizedFoodList?
 }
 
 model WorkoutPlan {
@@ -276,6 +277,7 @@ model MealFood {
   fats Float
   fiber Float
   sugar Float
+  alternatives Json @default("[]")
 }
 
 model HydrationLog {
@@ -289,6 +291,20 @@ model HydrationLog {
   createdAt DateTime @default(now())
   
   @@unique([profileId, date, time])
+}
+
+model PersonalizedFoodList {
+  id String @id @default(cuid())
+  profileId String @unique
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  
+  breakfastFoods Json @default("[]") // Lista de alimente permise pentru micul dejun
+  lunchFoods Json @default("[]")     // Lista de alimente permise pentru prânz
+  dinnerFoods Json @default("[]")    // Lista de alimente permise pentru cină
+  snackFoods Json @default("[]")     // Lista de alimente permise pentru gustări
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 

@@ -12,7 +12,7 @@ export default function QuantityDialog({
   setQuantity,
   onSubmit,
   onCancel,
-  isLogging,
+  isLogging = false,
   mealType,
 }) {
   const multiplier = quantity ? parseFloat(quantity) / food.servingSize : 0;

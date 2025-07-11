@@ -23,6 +23,10 @@ export default async function HomePage() {
     ).profileStatus;
 
   if (session?.user && profileStatus !== "COMPLETED") {
+    if (profileStatus === "NOT_STARTED") {
+      redirect(`/account/create/goals`);
+    }
+
     redirect(
       `/account/create/${profileStatus.replace("_", "-").toLowerCase()}`
     );

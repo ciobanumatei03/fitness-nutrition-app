@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, useTransition } from "react";
-import { logMealAction } from "@/lib/actions";
+import { logMealAction } from "../actions";
 import SearchView from "./components/SearchView";
 import FoodDetailsView from "./components/FoodDetailsView";
 import QRScanner from "./components/QRScanner";
@@ -298,7 +298,6 @@ export default function DiaryModal({ mealType, onClose }) {
           )}
         </div>
 
-        {/* Fixed Selected Foods Section - Always visible at bottom when foods are selected */}
         {selectedFoods.length > 0 && (
           <div className="border-t border-gray-200 bg-white px-6 py-4">
             <h3 className="font-semibold text-gray-900 mb-4 flex items-center">

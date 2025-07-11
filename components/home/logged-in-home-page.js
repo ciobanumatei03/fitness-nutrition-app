@@ -13,7 +13,10 @@ import {
 import MotivationFocusCards from "@/components/shared/motivation-focus-cards";
 import HydrationCard from "@/components/home/hydration-card";
 import MealConsistencyCard from "@/components/home/meal-consistency-card";
-import { getTodayHydration, getMealConsistencyData } from "@/lib/actions";
+import {
+  getTodayHydration,
+  getMealConsistencyData,
+} from "@/app/(main)/actions";
 
 export default async function LoggedPage({
   session,

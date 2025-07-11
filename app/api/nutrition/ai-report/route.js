@@ -142,7 +142,7 @@ Please provide a comprehensive report that includes:
    - Encouraging words based on their progress
    - Next steps to maintain momentum
 
-Keep the tone encouraging, professional, and personalized. Use specific numbers from their data. Make recommendations practical and achievable. Format the response in clear sections with headers.
+Keep the tone encouraging, professional, and personalized. Use specific numbers from their data. Make recommendations practical and achievable. Format the response in clear sections with headers. Dont add other comments besides this sections
 `;
 
     const completion = await openai.chat.completions.create({
@@ -159,7 +159,7 @@ Keep the tone encouraging, professional, and personalized. Use specific numbers 
         },
       ],
       max_tokens: 1500,
-      temperature: 0.7,
+      temperature: 0.8,
     });
 
     const report = completion.choices[0].message.content;

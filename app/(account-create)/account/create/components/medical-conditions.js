@@ -2,10 +2,10 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import Checkbox from "../ui/checkbox";
+import Checkbox from "@/components/ui/checkbox";
 import { MEDICAL_CONDITIONS } from "@/lib/constants";
-import NextButton from "../ui/next-button";
-import { submitMedicalConditions } from "@/lib/actions";
+import NextButton from "@/components/ui/next-button";
+import { submitMedicalConditions } from "../../actions";
 import { useActionState } from "react";
 
 export default function MedicalConditionsForm({ step }) {

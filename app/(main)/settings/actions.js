@@ -145,7 +145,6 @@ export async function updatePreferences(formData) {
     const dailyWaterGoal = parseFloat(formData.get("dailyWaterGoal"));
     const medicalConditions = formData.getAll("medicalConditions");
 
-    // Get diet and workout preferences
     const dietPreferences = {
       vegetarian: formData.get("vegetarian") === "on",
       vegan: formData.get("vegan") === "on",
@@ -164,7 +163,6 @@ export async function updatePreferences(formData) {
       pilates: formData.get("pilates") === "on",
     };
 
-    // Get current preferences to merge
     const currentProfile = await prisma.profile.findUnique({
       where: { userId: session.user.id },
       select: { preferences: true },
@@ -220,7 +218,6 @@ export async function updatePassword(formData) {
       };
     }
 
-    // Verify current password
     const user = await prisma.user.findUnique({
       where: { id: session.user.id },
       select: { password: true },
@@ -234,7 +231,6 @@ export async function updatePassword(formData) {
       return { success: false, error: "Current password is incorrect" };
     }
 
-    // Hash and update new password
     const hashedPassword = await bcrypt.hash(newPassword, 10);
     await prisma.user.update({
       where: { id: session.user.id },
@@ -266,7 +262,6 @@ export async function deleteAccount(formData) {
       };
     }
 
-    // Verify password
     const user = await prisma.user.findUnique({
       where: { id: session.user.id },
       select: { password: true },
@@ -280,12 +275,10 @@ export async function deleteAccount(formData) {
       return { success: false, error: "Password is incorrect" };
     }
 
-    // Delete user (will cascade delete profile)
     await prisma.user.delete({
       where: { id: session.user.id },
     });
 
-    // Redirect to sign out
     redirect("/account/sign-in");
   } catch (error) {
     console.error("Error deleting account:", error);

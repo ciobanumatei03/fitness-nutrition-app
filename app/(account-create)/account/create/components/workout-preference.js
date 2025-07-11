@@ -2,11 +2,11 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import Checkbox from "../ui/checkbox";
+import Checkbox from "@/components/ui/checkbox";
 import { WORKOUT_PREFERENCES } from "@/lib/constants";
-import NextButton from "../ui/next-button";
+import NextButton from "@/components/ui/next-button";
 import { useActionState } from "react";
-import { submitWorkoutPreferences } from "@/lib/actions";
+import { submitWorkoutPreferences } from "../../actions";
 
 export default function WorkoutPreferenceForm({ step }) {
   const [selectedWorkouts, setSelectedWorkouts] = useState([]);

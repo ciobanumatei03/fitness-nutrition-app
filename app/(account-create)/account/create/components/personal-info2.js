@@ -1,15 +1,17 @@
 "use client";
 
 import Input from "@/components/ui/input";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import HeightInput from "./height-input";
 import WeightInput from "./weight-input";
 import UnitSelectionModal from "./unit-selection-modal";
 import NextButton from "@/components/ui/next-button";
 import { useActionState } from "react";
-import { submitPersonalInfo2 } from "@/lib/actions";
+import { submitPersonalInfo2 } from "../../actions";
 
 export default function PersonalInfo2Form({ step }) {
+  const router = useRouter();
   const [units, setUnits] = useState({
     height: "cm",
     weight: "kg",
@@ -28,6 +30,12 @@ export default function PersonalInfo2Form({ step }) {
       weight: "",
     }
   );
+
+  useEffect(() => {
+    if (state.success && state.redirect && state.redirect !== "/") {
+      router.push(state.redirect);
+    }
+  }, [state.success, state.redirect, router]);
 
   function handleUnitChange(type, newUnit) {
     setUnits((prev) => ({

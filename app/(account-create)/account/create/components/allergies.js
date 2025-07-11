@@ -3,8 +3,8 @@
 import { ALLERGIES } from "@/lib/constants";
 import Checkbox from "@/components/ui/checkbox";
 import { useState, useEffect } from "react";
-import NextButton from "../ui/next-button";
-import { submitAllergies } from "@/lib/actions";
+import NextButton from "@/components/ui/next-button";
+import { submitAllergies } from "../../actions";
 import { useActionState } from "react";
 import { useRouter } from "next/navigation";
 

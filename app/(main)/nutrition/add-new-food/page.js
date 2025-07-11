@@ -2,14 +2,14 @@
 
 import { useActionState, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { addCustomFood, logMealAction } from "@/lib/actions";
+import { addCustomFood, logMealAction } from "./actions";
 import NutritionInput from "./components/NutritionInput";
 import { Camera, Upload } from "lucide-react";
 import { Toast, ToastTitle, ToastDescription } from "@/components/ui/toast";
 import { useRef } from "react";
 import getCroppedImg from "./utils/cropped-image";
 import Cropper from "react-easy-crop";
-import QuantityDialog from "@/components/shared/QuantityDialog";
+import QuantityDialog from "@/components/shared/quantity-dialog";
 
 const MEASUREMENT_UNITS = [
   { value: "g", label: "grams (g)" },

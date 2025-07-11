@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Checkbox from "../ui/checkbox";
+import Checkbox from "@/components/ui/checkbox";
 import { ACTIVITY_LEVELS } from "@/lib/constants";
-import NextButton from "../ui/next-button";
-import { submitActivityLevel } from "@/lib/actions";
+import NextButton from "@/components/ui/next-button";
+import { submitActivityLevel } from "../../actions";
 import { useActionState } from "react";
 import { useRouter } from "next/navigation";
 

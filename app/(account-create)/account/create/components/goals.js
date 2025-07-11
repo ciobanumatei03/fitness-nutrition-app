@@ -2,10 +2,10 @@
 
 import { useState, useEffect } from "react";
 import { useActionState } from "react";
-import Checkbox from "../ui/checkbox";
+import Checkbox from "@/components/ui/checkbox";
 import { GOALS } from "@/lib/constants";
-import NextButton from "../ui/next-button";
-import { submitGoals } from "@/lib/actions";
+import NextButton from "@/components/ui/next-button";
+import { submitGoals } from "../../actions";
 import { useRouter } from "next/navigation";
 
 export default function GoalsForm({ step }) {

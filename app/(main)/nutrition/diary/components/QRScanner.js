@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { X, Camera, RefreshCw } from "lucide-react";
-import QuantityDialog from "@/components/shared/QuantityDialog";
+import QuantityDialog from "@/components/shared/quantity-dialog";
 import { logMealAction } from "@/lib/actions";
 
 let isDynamsoftInitialized = false;
@@ -16,7 +16,6 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
   const [quantity, setQuantity] = useState("100");
   const lastScannedCodeRef = useRef(null);
   const [showQuantityDialog, setShowQuantityDialog] = useState(false);
-  const [isLoggingMeal, setIsLoggingMeal] = useState(false);
 
   const searchParams = useSearchParams();
   const date = searchParams.get("date");
@@ -279,8 +278,6 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
       return;
     }
 
-    setIsLoggingMeal(true);
-
     try {
       const multiplier = parseFloat(quantity) / scannedFood.servingSize;
       const foodData = {
@@ -298,25 +295,11 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
         barcode: scannedFood.barcode,
       };
 
-      // Log the meal directly using the date from URL parameters
-      const formData = new FormData();
-      formData.append("mealType", mealType);
-      formData.append("foods", JSON.stringify([foodData]));
-
-      const result = await logMealAction(formData, date);
-
-      if (result.success) {
-        await handleClose();
-        onFoodFound(foodData); // This will close the modal and refresh the diary
-      } else {
-        console.error("Failed to log meal:", result.error);
-        setError("Failed to log meal. Please try again.");
-      }
+      onFoodFound(foodData);
+      await handleClose();
     } catch (error) {
       console.error("Error processing food:", error);
       setError("Failed to process food. Please try again.");
-    } finally {
-      setIsLoggingMeal(false);
     }
   };
 
@@ -339,7 +322,6 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
         onSubmit={handleQuantitySubmit}
         quantity={quantity}
         setQuantity={setQuantity}
-        isLogging={isLoggingMeal}
         mealType={mealType}
       />
     );

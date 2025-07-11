@@ -88,7 +88,6 @@ export async function POST(request) {
 - protein (g)
 
 ### Important rules:
-- Never confuse **sugar** with **salt** ("sare", "sool") or **saturated fat**.
 - If values appear **on separate lines** from their labels, **use position to associate them**.
 - The order of values likely matches the order of labels above them.
 - Look out for **multi-language rows** (e.g., Romanian, Hungarian, Latvian).
@@ -119,8 +118,9 @@ ${structuredText}
     const aiResponse = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [{ role: "user", content: prompt }],
-      temperature: 0.3,
+      temperature: 0.5,
       max_tokens: 300,
+      response_format: { type: "json_object" },
     });
 
     let responseText = aiResponse.choices[0].message.content;

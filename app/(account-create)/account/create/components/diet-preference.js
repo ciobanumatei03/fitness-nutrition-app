@@ -2,10 +2,10 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import Checkbox from "../ui/checkbox";
+import Checkbox from "@/components/ui/checkbox";
 import { DIET_PREFERENCES } from "@/lib/constants";
-import NextButton from "../ui/next-button";
-import { submitDietPreferences } from "@/lib/actions";
+import NextButton from "@/components/ui/next-button";
+import { submitDietPreferences } from "../../actions";
 import { useActionState } from "react";
 
 export default function DietPreferenceForm({ step }) {

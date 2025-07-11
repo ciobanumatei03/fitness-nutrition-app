@@ -5,7 +5,7 @@ import Input from "@/components/ui/input";
 import { COUNTRIES } from "@/lib/countries";
 import NextButton from "@/components/ui/next-button";
 import { useActionState } from "react";
-import { submitPersonalInfo1 } from "@/lib/actions";
+import { submitPersonalInfo1 } from "../../actions";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";

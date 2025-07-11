@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Droplets, Plus } from "lucide-react";
-import { addHydrationLog } from "@/lib/actions";
+import { addHydrationLog } from "@/app/(main)/actions";
 
 export default function HydrationCard({ hydrationData }) {
   const [isPending, startTransition] = useTransition();
@@ -34,7 +34,7 @@ export default function HydrationCard({ hydrationData }) {
     }
   };
 
-  const quickAmounts = [250, 500, 750]; // ml
+  const quickAmounts = [250, 500, 750];
 
   return (
     <div className="card relative">

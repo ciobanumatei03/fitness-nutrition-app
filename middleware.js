@@ -8,13 +8,6 @@ const ONBOARDING_PREFIX = "/account/create/";
 
 export const config = {
   matcher: [
-    /*
-     * Match all request paths except for the ones starting with:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     * - public folder
-     */
     "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };
@@ -51,9 +44,15 @@ export async function middleware(request) {
   }
 
   if (token && isProtected && !isOnboarding) {
-    const profileStatus = token?.profileStatus;
+    const profileStatus = request.cookies.get("profileStatus")?.value;
 
     if (profileStatus !== "COMPLETED") {
+      if (profileStatus === "NOT_STARTED") {
+        return NextResponse.redirect(
+          new URL(`/account/create/goals`, request.url)
+        );
+      }
+
       const onboardingStep = profileStatus.toLowerCase().replace("_", "-");
 
       return NextResponse.redirect(
