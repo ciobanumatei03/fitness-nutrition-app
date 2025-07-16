@@ -19,6 +19,7 @@ const nextConfig = {
       include: /node_modules/,
       type: "asset/resource",
     });
+
     return config;
   },
   experimental: {
@@ -27,7 +28,24 @@ const nextConfig = {
     },
   },
   images: {
-    domains: ["images.openfoodfacts.org"],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "images.openfoodfacts.org",
+      },
+      {
+        protocol: "https",
+        hostname: "*.githubusercontent.com",
+      },
+      {
+        protocol: "https",
+        hostname: "github.com",
+      },
+      {
+        protocol: "https",
+        hostname: "raw.githubusercontent.com",
+      },
+    ],
   },
 };
 

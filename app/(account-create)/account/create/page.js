@@ -1,4 +1,4 @@
-import { registerUser } from "@/lib/actions";
+import { registerUser } from "../actions";
 import RegisterForm from "@/components/auth/register-form";
 import Link from "next/link";
 import { redirect } from "next/navigation";

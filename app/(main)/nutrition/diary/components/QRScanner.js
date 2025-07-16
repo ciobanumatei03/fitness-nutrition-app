@@ -4,7 +4,6 @@ import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { X, Camera, RefreshCw } from "lucide-react";
 import QuantityDialog from "@/components/shared/quantity-dialog";
-import { logMealAction } from "@/lib/actions";
 
 let isDynamsoftInitialized = false;
 
@@ -35,7 +34,6 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
 
         if (!mounted) return;
 
-        // Initialize license once
         if (!isDynamsoftInitialized) {
           await Dynamsoft.License.LicenseManager.initLicense(
             process.env.NEXT_PUBLIC_BARCODE_SCANNER_KEY
@@ -46,7 +44,6 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
 
         if (!mounted) return;
 
-        // Create scanner instances
         const cvRouter =
           await Dynamsoft.CVR.CaptureVisionRouter.createInstance();
         const cameraView = await Dynamsoft.DCE.CameraView.createInstance();
@@ -56,14 +53,11 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
         routerRef.current = cvRouter;
         cameraEnhancerRef.current = cameraEnhancer;
 
-        // Setup camera view with styling
         if (cameraViewRef.current && mounted) {
-          // Clear any existing content first
           cameraViewRef.current.innerHTML = "";
 
           const cameraElement = cameraView.getUIElement();
 
-          // Style the camera element
           cameraElement.style.width = "100%";
           cameraElement.style.height = "400px";
           cameraElement.style.borderRadius = "16px";
@@ -73,7 +67,6 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
 
           cameraViewRef.current.appendChild(cameraElement);
 
-          // Style video and scan region
           const styleElements = () => {
             if (!mounted) return;
             const video = cameraElement.querySelector("video");
@@ -94,7 +87,6 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
             }
           };
 
-          // Apply styles immediately and watch for changes
           styleElements();
           const observer = new MutationObserver(styleElements);
           observer.observe(cameraElement, { childList: true, subtree: true });
@@ -103,7 +95,6 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
 
         if (!mounted) return;
 
-        // Setup barcode detection
         cvRouter.setInput(cameraEnhancer);
         cvRouter.addResultReceiver({
           onCapturedResultReceived: async (result) => {
@@ -122,12 +113,10 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
           },
         });
 
-        // Add deduplication filter
         const filter = new Dynamsoft.Utility.MultiFrameResultCrossFilter();
         filter.enableResultDeduplication("text", true);
         await cvRouter.addResultFilter(filter);
 
-        // Start camera
         await cameraEnhancer.open();
         await cvRouter.startCapturing("ReadSingleBarcode");
 
@@ -148,49 +137,46 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
 
     return () => {
       mounted = false;
-      // Disconnect observer first
       if (observerRef.current) {
         observerRef.current.disconnect();
         observerRef.current = null;
       }
 
-      // Synchronous cleanup to prevent double cameras
       try {
         if (routerRef.current) {
           try {
             routerRef.current.stopCapturing();
-          } catch (e) {
-            // Ignore errors during unmount
-          }
+          } catch (e) {}
           try {
-            routerRef.current.dispose();
-          } catch (e) {
-            // Ignore errors during unmount
-          }
+            if (
+              routerRef.current &&
+              typeof routerRef.current.dispose === "function"
+            ) {
+              routerRef.current.dispose();
+            }
+          } catch (e) {}
           routerRef.current = null;
         }
 
         if (cameraEnhancerRef.current) {
           try {
             cameraEnhancerRef.current.close();
-          } catch (e) {
-            // Ignore errors during unmount
-          }
+          } catch (e) {}
           try {
-            cameraEnhancerRef.current.dispose();
-          } catch (e) {
-            // Ignore errors during unmount
-          }
+            if (
+              cameraEnhancerRef.current &&
+              typeof cameraEnhancerRef.current.dispose === "function"
+            ) {
+              cameraEnhancerRef.current.dispose();
+            }
+          } catch (e) {}
           cameraEnhancerRef.current = null;
         }
 
-        // Clear the camera view container
         if (cameraViewRef.current) {
           cameraViewRef.current.innerHTML = "";
         }
-      } catch (error) {
-        // Ignore all errors during unmount
-      }
+      } catch (error) {}
     };
   }, []);
 
@@ -219,13 +205,11 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
   };
 
   const handleClose = async () => {
-    // Disconnect observer first
     if (observerRef.current) {
       observerRef.current.disconnect();
       observerRef.current = null;
     }
 
-    // Robust cleanup and close
     try {
       if (routerRef.current) {
         try {
@@ -234,7 +218,12 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
           console.error("Stop capturing error:", e);
         }
         try {
-          routerRef.current.dispose();
+          if (
+            routerRef.current &&
+            typeof routerRef.current.dispose === "function"
+          ) {
+            routerRef.current.dispose();
+          }
         } catch (e) {
           console.error("Router dispose error:", e);
         }
@@ -248,14 +237,18 @@ export default function QRScanner({ onClose, mealType, onFoodFound }) {
           console.error("Camera close error:", e);
         }
         try {
-          cameraEnhancerRef.current.dispose();
+          if (
+            cameraEnhancerRef.current &&
+            typeof cameraEnhancerRef.current.dispose === "function"
+          ) {
+            cameraEnhancerRef.current.dispose();
+          }
         } catch (e) {
           console.error("Camera dispose error:", e);
         }
         cameraEnhancerRef.current = null;
       }
 
-      // Clear the camera view container to prevent double cameras
       if (cameraViewRef.current) {
         cameraViewRef.current.innerHTML = "";
       }

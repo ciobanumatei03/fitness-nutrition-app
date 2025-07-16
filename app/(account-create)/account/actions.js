@@ -1,15 +1,19 @@
 "use server";
 
+import { auth } from "@/app/auth";
+import { getNextStep } from "@/lib/onboarding";
 import { prisma } from "@/lib/prisma";
-import { registerSchema } from "@/lib/validations";
-import { signIn } from "next-auth/react";
+import {
+  loginSchema,
+  personalInfo1Schema,
+  personalInfo2Schema,
+  registerSchema,
+} from "@/lib/validations";
+import bcrypt from "bcrypt";
+import { signIn } from "@/app/auth";
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import bcrypt from "bcrypt";
-import { getNextStep } from "@/lib/onboarding";
-import { auth } from "@/app/auth";
-import { revalidatePath } from "next/cache";
-import { personalInfo1Schema, personalInfo2Schema } from "@/lib/validations";
 
 export async function registerUser(prevState, formData) {
   const data = {
@@ -415,7 +419,6 @@ export async function submitPersonalInfo2(currentStep, prevState, formData) {
       maxAge: 60 * 60 * 24 * 30,
     });
 
-    // For the final step, redirect immediately to avoid flash
     if (result.nextStatus === "COMPLETED") {
       redirect("/");
     }

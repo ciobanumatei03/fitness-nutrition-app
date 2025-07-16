@@ -22,7 +22,6 @@ export default async function AccountStep({ params }) {
       })
     ).profileStatus;
 
-  // Handle NOT_STARTED case - convert to first step
   const profileStep =
     rawProfileStatus === "NOT_STARTED"
       ? "goals"

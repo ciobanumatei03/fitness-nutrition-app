@@ -1,13 +1,37 @@
 "use client";
 
+import { useActionState, useEffect, useState } from "react";
 import { Calendar, Save } from "lucide-react";
 import { updatePersonalDetails } from "../actions";
 
-export default function PersonalDetailsSection({
-  profile,
-  isPending,
-  handleFormSubmit,
-}) {
+export default function PersonalDetailsSection({ profile, onUpdateSuccess }) {
+  const [sex, setSex] = useState(profile?.sex || "");
+  const [dob, setDob] = useState(
+    profile?.dob ? new Date(profile.dob).toISOString().split("T")[0] : ""
+  );
+  const [countryOfResidence, setCountryOfResidence] = useState(
+    profile?.countryOfResidence || ""
+  );
+
+  const [state, formAction, isPending] = useActionState(updatePersonalDetails, {
+    success: false,
+    error: null,
+  });
+
+  useEffect(() => {
+    setSex(profile?.sex || "");
+    setDob(
+      profile?.dob ? new Date(profile.dob).toISOString().split("T")[0] : ""
+    );
+    setCountryOfResidence(profile?.countryOfResidence || "");
+  }, [profile]);
+
+  useEffect(() => {
+    if (state.success || state.error) {
+      onUpdateSuccess(state);
+    }
+  }, [state, onUpdateSuccess]);
+
   return (
     <div>
       <div className="flex items-center gap-3 mb-6">
@@ -15,18 +39,23 @@ export default function PersonalDetailsSection({
         <h2 className="text-2xl font-bold text-gray-900">Personal Details</h2>
       </div>
 
-      <form
-        action={handleFormSubmit(updatePersonalDetails)}
-        className="space-y-6"
-      >
+      <form action={formAction} className="space-y-6">
+        <input type="hidden" name="sex" value={sex} />
+        <input type="hidden" name="dob" value={dob} />
+        <input
+          type="hidden"
+          name="countryOfResidence"
+          value={countryOfResidence}
+        />
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Sex
             </label>
             <select
-              name="sex"
-              defaultValue={profile?.sex || ""}
+              value={sex}
+              onChange={(e) => setSex(e.target.value)}
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               required
             >
@@ -42,12 +71,8 @@ export default function PersonalDetailsSection({
             </label>
             <input
               type="date"
-              name="dob"
-              defaultValue={
-                profile?.dob
-                  ? new Date(profile.dob).toISOString().split("T")[0]
-                  : ""
-              }
+              value={dob}
+              onChange={(e) => setDob(e.target.value)}
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
           </div>
@@ -58,8 +83,8 @@ export default function PersonalDetailsSection({
             </label>
             <input
               type="text"
-              name="countryOfResidence"
-              defaultValue={profile?.countryOfResidence || ""}
+              value={countryOfResidence}
+              onChange={(e) => setCountryOfResidence(e.target.value)}
               placeholder="e.g., Romania"
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />

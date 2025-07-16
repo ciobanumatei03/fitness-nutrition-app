@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useCallback } from "react";
 import {
   User,
   Scale,
@@ -10,8 +10,6 @@ import {
   AlertTriangle,
   Calendar,
   ChevronRight,
-  CheckCircle,
-  XCircle,
 } from "lucide-react";
 import { calculateMetabolicData, getCalorieRecommendations } from "@/lib/tdee";
 import PersonalInfoSection from "./PersonalInfoSection";
@@ -21,27 +19,38 @@ import ActivitySection from "./ActivitySection";
 import PreferencesSection from "./PreferencesSection";
 import SecuritySection from "./SecuritySection";
 import DangerZoneSection from "./DangerZoneSection";
+import { Toast, ToastTitle, ToastDescription } from "@/components/ui/toast";
 
 export default function SettingsClient({ userData }) {
   const [activeSection, setActiveSection] = useState("personal");
-  const [isPending, startTransition] = useTransition();
-  const [feedback, setFeedback] = useState(null);
+  const [showToast, setShowToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
+  const [toastSuccess, setToastSuccess] = useState(true);
 
-  const profile = userData.profile;
+  const [user, setUser] = useState(userData);
+  const [profile, setProfile] = useState(userData.profile);
+
   const metabolicData = calculateMetabolicData(profile);
   const calorieRecommendations = metabolicData?.tdee
     ? getCalorieRecommendations(metabolicData.tdee, profile?.goals)
     : null;
 
-  const handleFormSubmit = (action) => async (formData) => {
-    startTransition(async () => {
-      const result = await action(formData);
-      setFeedback(result);
-
-      // Clear feedback after 3 seconds
-      setTimeout(() => setFeedback(null), 3000);
-    });
-  };
+  const handleUpdateSuccess = useCallback((result) => {
+    if (result.success) {
+      setToastSuccess(true);
+      setToastMessage(result.message);
+      if (result.userData) {
+        setUser((prev) => ({ ...prev, ...result.userData }));
+      }
+      if (result.profileData) {
+        setProfile((prev) => ({ ...prev, ...result.profileData }));
+      }
+    } else {
+      setToastSuccess(false);
+      setToastMessage(result.error);
+    }
+    setShowToast(true);
+  }, []);
 
   const sections = [
     {
@@ -89,132 +98,108 @@ export default function SettingsClient({ userData }) {
   ];
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-      {/* Sidebar Navigation */}
-      <div className="lg:col-span-1">
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">
-            Settings Menu
-          </h2>
-          <nav className="space-y-2">
-            {sections.map((section) => {
-              const Icon = section.icon;
-              return (
-                <button
-                  key={section.id}
-                  onClick={() => setActiveSection(section.id)}
-                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-all duration-200 ${
-                    activeSection === section.id
-                      ? "bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-lg"
-                      : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-                  }`}
-                >
-                  <Icon className="w-5 h-5" />
-                  <div className="flex-1">
-                    <div className="font-medium">{section.title}</div>
-                    <div
-                      className={`text-xs ${
-                        activeSection === section.id
-                          ? "text-blue-100"
-                          : "text-gray-400"
-                      }`}
-                    >
-                      {section.description}
+    <>
+      {showToast && toastMessage && (
+        <Toast
+          key={toastMessage}
+          duration={5000}
+          onOpenChange={(open) => setShowToast(open)}
+          className={toastSuccess ? "bg-green-300" : "bg-red-300"}
+        >
+          <ToastTitle>{toastSuccess ? "Success" : "Error"}</ToastTitle>
+          <ToastDescription>{toastMessage}</ToastDescription>
+        </Toast>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <div className="lg:col-span-1">
+          <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6">
+            <h2 className="text-lg font-semibold text-gray-900 mb-4">
+              Settings Menu
+            </h2>
+            <nav className="space-y-2">
+              {sections.map((section) => {
+                const Icon = section.icon;
+                return (
+                  <button
+                    key={section.id}
+                    onClick={() => setActiveSection(section.id)}
+                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-all duration-200 ${
+                      activeSection === section.id
+                        ? "bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-lg"
+                        : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                    }`}
+                  >
+                    <Icon className="w-5 h-5" />
+                    <div className="flex-1">
+                      <div className="font-medium">{section.title}</div>
+                      <div
+                        className={`text-xs ${
+                          activeSection === section.id
+                            ? "text-blue-100"
+                            : "text-gray-400"
+                        }`}
+                      >
+                        {section.description}
+                      </div>
                     </div>
-                  </div>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-      </div>
-
-      {/* Main Content */}
-      <div className="lg:col-span-3">
-        {/* Feedback Messages */}
-        {feedback && (
-          <div
-            className={`mb-6 p-4 rounded-lg flex items-center gap-3 ${
-              feedback.success
-                ? "bg-green-50 text-green-700 border border-green-200"
-                : "bg-red-50 text-red-700 border border-red-200"
-            }`}
-          >
-            {feedback.success ? (
-              <CheckCircle className="w-5 h-5" />
-            ) : (
-              <XCircle className="w-5 h-5" />
-            )}
-            <span>{feedback.message || feedback.error}</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                );
+              })}
+            </nav>
           </div>
-        )}
+        </div>
 
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8">
-          {/* Personal Information Section */}
-          {activeSection === "personal" && (
-            <PersonalInfoSection
-              userData={userData}
-              isPending={isPending}
-              handleFormSubmit={handleFormSubmit}
-            />
-          )}
+        <div className="lg:col-span-3">
+          <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8">
+            {activeSection === "personal" && (
+              <PersonalInfoSection
+                userData={user}
+                onUpdateSuccess={handleUpdateSuccess}
+              />
+            )}
 
-          {/* Physical Stats Section */}
-          {activeSection === "physical" && (
-            <PhysicalStatsSection
-              profile={profile}
-              isPending={isPending}
-              handleFormSubmit={handleFormSubmit}
-            />
-          )}
+            {activeSection === "physical" && (
+              <PhysicalStatsSection
+                profile={profile}
+                onUpdateSuccess={handleUpdateSuccess}
+              />
+            )}
 
-          {/* Personal Details Section */}
-          {activeSection === "details" && (
-            <PersonalDetailsSection
-              profile={profile}
-              isPending={isPending}
-              handleFormSubmit={handleFormSubmit}
-            />
-          )}
+            {activeSection === "details" && (
+              <PersonalDetailsSection
+                profile={profile}
+                onUpdateSuccess={handleUpdateSuccess}
+              />
+            )}
 
-          {/* Activity & TDEE Section */}
-          {activeSection === "activity" && (
-            <ActivitySection
-              profile={profile}
-              metabolicData={metabolicData}
-              calorieRecommendations={calorieRecommendations}
-              isPending={isPending}
-              handleFormSubmit={handleFormSubmit}
-            />
-          )}
+            {activeSection === "activity" && (
+              <ActivitySection
+                profile={profile}
+                metabolicData={metabolicData}
+                calorieRecommendations={calorieRecommendations}
+                onUpdateSuccess={handleUpdateSuccess}
+              />
+            )}
 
-          {/* Preferences Section */}
-          {activeSection === "preferences" && (
-            <PreferencesSection
-              profile={profile}
-              isPending={isPending}
-              handleFormSubmit={handleFormSubmit}
-            />
-          )}
+            {activeSection === "preferences" && (
+              <PreferencesSection
+                profile={profile}
+                onUpdateSuccess={handleUpdateSuccess}
+              />
+            )}
 
-          {/* Security Section */}
-          {activeSection === "security" && (
-            <SecuritySection
-              isPending={isPending}
-              handleFormSubmit={handleFormSubmit}
-            />
-          )}
+            {activeSection === "security" && (
+              <SecuritySection onUpdateSuccess={handleUpdateSuccess} />
+            )}
 
-          {/* Danger Zone Section */}
-          {activeSection === "danger" && (
-            <DangerZoneSection
-              isPending={isPending}
-              handleFormSubmit={handleFormSubmit}
-            />
-          )}
+            {activeSection === "danger" && (
+              <DangerZoneSection onUpdateSuccess={handleUpdateSuccess} />
+            )}
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }

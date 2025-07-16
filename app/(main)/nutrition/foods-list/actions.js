@@ -1,6 +1,6 @@
 "use server";
 
-export function calculateAge(dob) {
+export async function calculateAge(dob) {
   const today = new Date();
   const birthDate = new Date(dob);
   let age = today.getFullYear() - birthDate.getFullYear();
@@ -19,87 +19,122 @@ export function calculateAge(dob) {
 export async function generatePersonalizedFoodList(
   userProfile,
   openaiApiKey,
-  nutritionPlan = null
+  nutritionPlan = null,
+  currentFoodList = null
 ) {
-  const age = calculateAge(userProfile.dob);
+  const age = await calculateAge(userProfile.dob);
   const dietPreferences = userProfile.preferences?.diet?.preferences || [];
   const dietAllergies = userProfile.preferences?.diet?.allergies || [];
 
+  const currentFoodNames = currentFoodList
+    ? {
+        breakfast:
+          currentFoodList.breakfastFoods?.map((food) => food.name) || [],
+        lunch: currentFoodList.lunchFoods?.map((food) => food.name) || [],
+        dinner: currentFoodList.dinnerFoods?.map((food) => food.name) || [],
+        snack: currentFoodList.snackFoods?.map((food) => food.name) || [],
+      }
+    : null;
+
   const prompt = `
-    Ești un nutriționist AI. Generează o listă personalizată de alimente permise pentru un utilizator, organizată pe tipuri de masă, în format JSON strict, fără explicații.
+    You are an AI nutritionist. Generate a personalized list of allowed foods for a user, organized by meal types, in strict JSON format, without explanations.
     
-    ## Date utilizator:
+    ## User Data:
     - Sex: ${userProfile.sex}
-    - Vârstă: ${age}
-    - Țară: ${userProfile.countryOfResidence}
-    - Înălțime: ${userProfile.height} cm
-    - Greutate: ${userProfile.weight} kg
-    - Țintă: ${userProfile.goalWeight} kg
-    - Nivel activitate: ${userProfile.activityLevel}
-    - Obiective: ${JSON.stringify(userProfile.goals || [])}
-    - Preferințe și alergii: ${JSON.stringify({
-      Preferinte_Dieta: dietPreferences,
-      Alergii: dietAllergies,
+    - Age: ${age}
+    - Country: ${userProfile.countryOfResidence}
+    - Height: ${userProfile.height} cm
+    - Weight: ${userProfile.weight} kg
+    - Target Weight: ${userProfile.goalWeight} kg
+    - Activity Level: ${userProfile.activityLevel}
+    - Goals: ${JSON.stringify(userProfile.goals || [])}
+    - Preferences and Allergies: ${JSON.stringify({
+      Diet_Preferences: dietPreferences,
+      Allergies: dietAllergies,
     })}
-    - Condiții medicale: ${JSON.stringify(userProfile.medicalConditions || [])}
+    - Medical Conditions: ${JSON.stringify(userProfile.medicalConditions || [])}
     
     ${
-      nutritionPlan
-        ? `## Contextul planului nutrițional curent:
-    - Nume plan: ${nutritionPlan.name}
-    - Tip plan: ${nutritionPlan.type}
-    - Calorii zilnice: ${nutritionPlan.dailyCalories} kcal
-    - Proteine zilnice: ${nutritionPlan.dailyProtein}g
-    - Carbohidrați zilnici: ${nutritionPlan.dailyCarbs}g
-    - Grăsimi zilnice: ${nutritionPlan.dailyFats}g
-    - Fibre zilnice: ${nutritionPlan.dailyFiber}g
-    - Zahăr zilnic: ${nutritionPlan.dailySugar}g
+      currentFoodNames
+        ? `## CURRENT FOOD LIST (AVOID THESE FOODS):
+    - Breakfast foods to avoid: ${currentFoodNames.breakfast.join(", ")}
+    - Lunch foods to avoid: ${currentFoodNames.lunch.join(", ")}
+    - Dinner foods to avoid: ${currentFoodNames.dinner.join(", ")}
+    - Snack foods to avoid: ${currentFoodNames.snack.join(", ")}
     
-    IMPORTANT: Alimentele din listă trebuie să se potrivească perfect cu acest plan nutrițional. Ține cont de valorile calorice și distribuția macronutrienților când alegi alimentele.`
+    CRITICAL: Generate COMPLETELY DIFFERENT foods. DO NOT repeat any foods from the current list above.`
         : ""
     }
     
-    ## Instrucțiuni:
-    - Generează liste de alimente permise pentru: Breakfast, Lunch, Dinner, Snack
-    - Fiecare listă să conțină 15-20 alimente EXTREM DE VARIATE și nutritive
-    - OBLIGATORIU: Alege alimente DIVERSE și NEREPETITIVE - evită monotonia
-    - Respectă cu strictețe alergiile și preferințele dietetice
-    - NU INCLUDE alimente care ar putea agrava condițiile medicale
-    - Alimentele să fie disponibile în ${userProfile.countryOfResidence}
-    - Numele alimentelor în română
-    - Include informații nutriționale pentru cantitatea standard (per 100g)
-    - Organizează alimentele pe categorii logice pentru fiecare tip de masă
-    - Combină texturi, culori și surse nutritive diferite pentru diversitate maximă
-    - Folosește atât alimente comune cât și mai puțin cunoscute pentru varietate
     ${
       nutritionPlan
-        ? `- ESENȚIAL: Alege alimente care se potrivesc cu planul nutrițional curent (${nutritionPlan.dailyCalories} kcal, ${nutritionPlan.dailyProtein}g proteine)
-    - Pentru planuri de slăbire: prioritizează alimente cu densitate calorică scăzută și săturate
-    - Pentru planuri de masă: include alimente mai dense caloric și bogate în proteine
-    - Respectă distribuția macronutrienților din planul curent`
+        ? `## Current Nutrition Plan Context:
+    - Plan Name: ${nutritionPlan.name}
+    - Plan Type: ${nutritionPlan.type}
+    - Daily Calories: ${nutritionPlan.dailyCalories} kcal
+    - Daily Protein: ${nutritionPlan.dailyProtein}g
+    - Daily Carbs: ${nutritionPlan.dailyCarbs}g
+    - Daily Fats: ${nutritionPlan.dailyFats}g
+    - Daily Fiber: ${nutritionPlan.dailyFiber}g
+    - Daily Sugar: ${nutritionPlan.dailySugar}g
+    
+    IMPORTANT: Foods in the list must perfectly match this nutrition plan. Consider calorie values and macronutrient distribution when choosing foods.`
         : ""
     }
     
-    ## Format răspuns:
+    ## Instructions:
+    - Generate lists of allowed foods for: Breakfast, Lunch, Dinner, Snack
+    - Each list should contain 15-20 EXTREMELY VARIED and nutritious foods
+    - MANDATORY: Choose DIVERSE and NON-REPETITIVE foods - avoid monotony
+    - CRITICAL: If a current food list is provided, generate COMPLETELY DIFFERENT foods
+    - Strictly respect allergies and dietary preferences
+    - DO NOT INCLUDE foods that could aggravate medical conditions
+    - Foods should be available in ${userProfile.countryOfResidence}
+    - Food names in English
+    - Include nutritional information for standard quantity (per 100g)
+    - Organize foods into logical categories for each meal type
+    - Combine different textures, colors, and nutritional sources for maximum diversity
+    - Use both common and less known foods for variety
+    - Focus on regional and seasonal foods from ${
+      userProfile.countryOfResidence
+    }
+    - Include traditional and modern food options
+    
+    ## CRITICAL NUTRITIONAL ACCURACY RULES:
+    - Use REALISTIC and ACCURATE nutritional values per 100g
+    - Calories MUST be calculated correctly
+    - Common food examples with correct values:
+    - NEVER provide unrealistic values
+    - Ensure all values are scientifically accurate and consistent
+    ${
+      nutritionPlan
+        ? `- ESSENTIAL: Choose foods that match the current nutrition but add variety plan (${nutritionPlan.dailyCalories} kcal, ${nutritionPlan.dailyProtein}g protein)
+    - For weight loss plans: prioritize low-calorie density and satiating foods
+    - For muscle gain plans: include more calorie-dense and protein-rich foods
+    - Respect the macronutrient distribution from the current plan`
+        : ""
+    }
+    
+    ## Response Format:
     {
       "breakfastFoods": [
         {
           "name": string,
-          "category": string, // "cereale", "proteine", "fructe", "lactate", etc.
-          "calories": number, // per 100g
+          "category": string, 
+          "calories": number, 
           "protein": number,
           "carbs": number,
           "fats": number,
           "fiber": number,
           "sugar": number,
-          "servingSize": number, // cantitatea recomandată în grame
-          "benefits": string // beneficii nutritive scurte
+          "servingSize": number, 
+          "benefits": string 
         }
       ],
       "lunchFoods": [
         {
           "name": string,
-          "category": string, // "carne", "pește", "legume", "cereale", etc.
+          "category": string, 
           "calories": number,
           "protein": number,
           "carbs": number,
@@ -127,7 +162,7 @@ export async function generatePersonalizedFoodList(
       "snackFoods": [
         {
           "name": string,
-          "category": string, // "nuci", "fructe", "lactate", "gustări sănătoase", etc.
+          "category": string, 
           "calories": number,
           "protein": number,
           "carbs": number,
@@ -152,19 +187,19 @@ export async function generatePersonalizedFoodList(
         {
           role: "system",
           content:
-            "Ești un nutriționist AI. Generează liste personalizate de alimente permise în format JSON strict și valid, fără explicații, fără comentarii. Respectă cu strictețe alergiile și preferințele utilizatorului.",
+            "You are an AI nutritionist. Generate personalized lists of allowed foods in strict and valid JSON format, without explanations, without comments. Strictly respect user allergies and preferences.",
         },
         {
           role: "user",
           content: prompt,
         },
       ],
-      temperature: 0.85,
+      temperature: 0.7,
       max_tokens: 8000,
       response_format: { type: "json_object" },
     }),
   });
-
+  console.log("prompt trimis ai", prompt);
   if (!response.ok) {
     throw new Error(
       `OpenAI API error: ${response.status} ${response.statusText}`

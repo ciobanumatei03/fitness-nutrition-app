@@ -14,18 +14,37 @@ export async function POST(request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { analyticsData, goals, userProfile } = await request.json();
+    const { analyticsData, goals, userProfile, periodLabel } =
+      await request.json();
 
     const nutritionSummary = {
-      averageIntake: {
-        calories: Math.round(analyticsData.averages.calories),
-        protein: Math.round(analyticsData.averages.protein),
-        carbs: Math.round(analyticsData.averages.carbs),
-        fats: Math.round(analyticsData.averages.fats),
-        fiber: Math.round(analyticsData.averages.fiber),
-        sugar: Math.round(analyticsData.averages.sugar),
-        hydration: Math.round(analyticsData.averages.hydration),
+      // User Profile Information
+      userProfile: {
+        name: userProfile.name || "User",
+        sex: userProfile.sex,
+        age: userProfile.age,
+        country: userProfile.country,
+        height: userProfile.height,
+        weight: userProfile.weight,
+        goalWeight: userProfile.goalWeight,
+        activityLevel: userProfile.activityLevel,
+        goals: userProfile.goals || [],
+        preferences: userProfile.preferences,
+        medicalConditions: userProfile.medicalConditions || [],
+        dailyWaterGoal: userProfile.dailyWaterGoal,
       },
+
+      // Period Information
+      period: {
+        label: periodLabel,
+        startDate: analyticsData.periodInfo.startDate,
+        endDate: analyticsData.periodInfo.endDate,
+        totalDays: analyticsData.periodInfo.totalDays,
+        activeDays: analyticsData.activeDays,
+        participationRate: analyticsData.participationRate,
+      },
+
+      // Nutrition Goals
       goals: {
         calories: goals.dailyCalories,
         protein: goals.dailyProtein,
@@ -34,115 +53,123 @@ export async function POST(request) {
         fiber: goals.dailyFiber,
         sugar: goals.dailySugar,
       },
-      consistency: {
-        score: analyticsData.consistencyScore,
-        totalDays: analyticsData.totalDays,
-        averageMealsPerDay:
-          Math.round(analyticsData.averages.mealsLogged * 10) / 10,
-      },
-      topFoods: analyticsData.topFoods.slice(0, 5),
-      userProfile: {
-        name: userProfile.name || "User",
-        goals: userProfile.goals || [],
-        activityLevel: userProfile.activityLevel,
-      },
-    };
 
-    const achievements = {
-      calories: Math.round(
-        (nutritionSummary.averageIntake.calories /
-          nutritionSummary.goals.calories) *
-          100
-      ),
-      protein: Math.round(
-        (nutritionSummary.averageIntake.protein /
-          nutritionSummary.goals.protein) *
-          100
-      ),
-      carbs: Math.round(
-        (nutritionSummary.averageIntake.carbs / nutritionSummary.goals.carbs) *
-          100
-      ),
-      fats: Math.round(
-        (nutritionSummary.averageIntake.fats / nutritionSummary.goals.fats) *
-          100
-      ),
-      fiber: Math.round(
-        (nutritionSummary.averageIntake.fiber / nutritionSummary.goals.fiber) *
-          100
-      ),
+      // Raw Daily Data (let AI calculate averages and patterns)
+      dailyData: analyticsData.dailyData,
+
+      // Raw Hydration Data
+      hydrationData: analyticsData.hydrationData,
     };
 
     const prompt = `
-You are a professional nutritionist and health coach. Analyze the following nutrition data for ${
+You are a professional nutritionist and health coach with expertise in personalized nutrition analysis. Analyze the following nutrition data for ${
       nutritionSummary.userProfile.name
-    } and provide a comprehensive, personalized report.
+    } and provide a comprehensive, actionable report.
 
-USER PROFILE:
-- Goals: ${nutritionSummary.userProfile.goals.join(", ") || "General health"}
-- Activity Level: ${nutritionSummary.userProfile.activityLevel}
-
-NUTRITION DATA (Last ${nutritionSummary.consistency.totalDays} days):
-
-AVERAGE DAILY INTAKE:
-- Calories: ${nutritionSummary.averageIntake.calories} kcal (Goal: ${
-      nutritionSummary.goals.calories
-    } kcal) - ${achievements.calories}% of goal
-- Protein: ${nutritionSummary.averageIntake.protein}g (Goal: ${
-      nutritionSummary.goals.protein
-    }g) - ${achievements.protein}% of goal
-- Carbs: ${nutritionSummary.averageIntake.carbs}g (Goal: ${
-      nutritionSummary.goals.carbs
-    }g) - ${achievements.carbs}% of goal
-- Fats: ${nutritionSummary.averageIntake.fats}g (Goal: ${
-      nutritionSummary.goals.fats
-    }g) - ${achievements.fats}% of goal
-- Fiber: ${nutritionSummary.averageIntake.fiber}g (Goal: ${
-      nutritionSummary.goals.fiber
-    }g) - ${achievements.fiber}% of goal
-- Sugar: ${nutritionSummary.averageIntake.sugar}g (Goal: ${
-      nutritionSummary.goals.sugar
-    }g)
-- Hydration: ${nutritionSummary.averageIntake.hydration}ml
-
-CONSISTENCY METRICS:
-- Meal logging consistency: ${nutritionSummary.consistency.score}%
-- Average meals logged per day: ${
-      nutritionSummary.consistency.averageMealsPerDay
+## USER PROFILE & CONTEXT
+- **Name**: ${nutritionSummary.userProfile.name}
+- **Age**: ${nutritionSummary.userProfile.age} years old
+- **Sex**: ${nutritionSummary.userProfile.sex}
+- **Country**: ${nutritionSummary.userProfile.country}
+- **Height**: ${nutritionSummary.userProfile.height}cm
+- **Current Weight**: ${nutritionSummary.userProfile.weight}kg
+- **Goal Weight**: ${nutritionSummary.userProfile.goalWeight}kg
+- **Activity Level**: ${nutritionSummary.userProfile.activityLevel}
+- **Health Goals**: ${
+      nutritionSummary.userProfile.goals.join(", ") ||
+      "General health and wellness"
     }
+- **Medical Conditions**: ${
+      nutritionSummary.userProfile.medicalConditions.join(", ") ||
+      "None reported"
+    }
+- **Dietary Preferences**: ${JSON.stringify(
+      nutritionSummary.userProfile.preferences
+    )}
+- **Daily Water Goal**: ${nutritionSummary.userProfile.dailyWaterGoal}ml
 
-TOP FOODS CONSUMED:
-${nutritionSummary.topFoods
-  .map((food, index) => `${index + 1}. ${food.name} (${food.count} times)`)
+## ANALYSIS PERIOD
+- **Period**: ${nutritionSummary.period.label}
+- **Date Range**: ${nutritionSummary.period.startDate} to ${
+      nutritionSummary.period.endDate
+    }
+- **Total Days**: ${analyticsData.periodInfo.totalDays}
+- **Active Days**: ${analyticsData.activeDays} (${
+      analyticsData.participationRate
+    }% participation)
+
+## NUTRITION TARGETS
+- **Calories**: ${nutritionSummary.goals.calories} kcal/day
+- **Protein**: ${nutritionSummary.goals.protein}g/day
+- **Carbs**: ${nutritionSummary.goals.carbs}g/day
+- **Fats**: ${nutritionSummary.goals.fats}g/day
+- **Fiber**: ${nutritionSummary.goals.fiber}g/day
+- **Sugar**: ${nutritionSummary.goals.sugar}g/day
+
+## RAW DAILY DATA
+${nutritionSummary.dailyData
+  .map(
+    (day) =>
+      `**${day.date}**: ${day.calories} kcal, ${day.protein}g protein, ${day.carbs}g carbs, ${day.fats}g fats, ${day.fiber}g fiber, ${day.sugar}g sugar, ${day.mealsLogged} meals logged`
+  )
   .join("\n")}
 
-Please provide a comprehensive report that includes:
+## RAW HYDRATION DATA
+${Object.entries(nutritionSummary.hydrationData)
+  .map(([date, amount]) => `**${date}**: ${amount}ml`)
+  .join("\n")}
 
-1. **OVERALL ASSESSMENT** (2-3 sentences)
-   - Brief summary of their nutrition journey and overall progress
+---
 
-2. **GOAL ACHIEVEMENT ANALYSIS**
-   - Which goals they're meeting well and which need attention
-   - Specific percentage achievements and what they mean
+Please analyze this raw data and provide a comprehensive nutrition report that includes:
 
-3. **STRENGTHS & POSITIVE PATTERNS**
-   - What they're doing well
-   - Healthy habits to continue
+## 1. **EXECUTIVE SUMMARY** (3-4 sentences)
+- Calculate and analyze their average daily intake vs goals
+- Overall assessment of their nutrition journey
+- Key achievements and areas of concern
 
-4. **AREAS FOR IMPROVEMENT**
-   - Specific nutritional gaps or concerns
-   - Behavioral patterns that could be optimized
+## 2. **NUTRITIONAL ANALYSIS**
+- **Calorie Analysis**: Calculate average calories and compare to goal
+- **Macronutrient Balance**: Analyze protein, carbs, and fats distribution
+- **Micronutrient Assessment**: Evaluate fiber and sugar intake
+- **Hydration Analysis**: Calculate average water intake vs goal
+- **Meal Frequency**: Analyze their meal logging patterns
 
-5. **PERSONALIZED RECOMMENDATIONS**
-   - 3-4 specific, actionable recommendations
-   - Food suggestions based on their current eating patterns
-   - Hydration and meal timing advice if relevant
+## 3. **PATTERN ANALYSIS**
+- **Consistency**: Identify patterns in their daily intake
+- **Trends**: Analyze if they're improving over time
+- **Variability**: Assess day-to-day consistency
+- **Meal Patterns**: Identify which meals they log most/least
 
-6. **MOTIVATIONAL MESSAGE**
-   - Encouraging words based on their progress
-   - Next steps to maintain momentum
+## 4. **STRENGTHS & POSITIVE HABITS**
+- **What They're Doing Well**: Specific positive patterns you identify
+- **Healthy Behaviors**: Habits they should continue
+- **Progress Indicators**: Signs of improvement
 
-Keep the tone encouraging, professional, and personalized. Use specific numbers from their data. Make recommendations practical and achievable. Format the response in clear sections with headers. Dont add other comments besides this sections
+## 5. **AREAS FOR IMPROVEMENT**
+- **Nutritional Gaps**: Specific deficiencies or excesses you identify
+- **Behavioral Patterns**: Habits that could be optimized
+- **Goal Alignment**: How well their intake aligns with their goals
+
+## 6. **PERSONALIZED RECOMMENDATIONS**
+- **Immediate Actions** (3-4 specific, actionable steps)
+- **Food Suggestions** (based on their patterns and goals)
+- **Meal Planning** (strategies to improve consistency)
+- **Hydration Strategy** (if needed)
+
+## 7. **PROGRESS TRACKING & NEXT STEPS**
+- **Short-term Goals** (next 2-4 weeks)
+- **Medium-term Milestones** (next 2-3 months)
+- **Motivational Message** (encouraging words based on their progress)
+
+## 8. **SPECIAL CONSIDERATIONS**
+- **Medical Conditions**: How their conditions affect recommendations
+- **Dietary Preferences**: Respecting their food preferences
+- **Lifestyle Factors**: How their activity level impacts nutrition needs
+
+**IMPORTANT**: Calculate all averages, percentages, and patterns yourself from the raw data. Don't rely on pre-calculated values. Provide specific numbers and insights based on your analysis of the daily data.
+
+Keep the tone encouraging, professional, and highly personalized. Use specific numbers from your calculations. Make all recommendations practical and achievable. Format with clear headers and bullet points.
 `;
 
     const completion = await openai.chat.completions.create({
@@ -158,7 +185,7 @@ Keep the tone encouraging, professional, and personalized. Use specific numbers 
           content: prompt,
         },
       ],
-      max_tokens: 1500,
+      max_tokens: 2500,
       temperature: 0.8,
     });
 
@@ -168,8 +195,8 @@ Keep the tone encouraging, professional, and personalized. Use specific numbers 
       report,
       generatedAt: new Date().toISOString(),
       dataAnalyzed: {
-        days: nutritionSummary.consistency.totalDays,
-        consistencyScore: nutritionSummary.consistency.score,
+        days: analyticsData.periodInfo.totalDays,
+        activeDays: analyticsData.activeDays,
       },
     });
   } catch (error) {

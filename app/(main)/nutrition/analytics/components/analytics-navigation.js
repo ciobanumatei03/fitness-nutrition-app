@@ -34,7 +34,6 @@ export default function AnalyticsNavigation() {
   const path = usePathname();
   const searchParams = useSearchParams();
 
-  // Preserve current period parameters when navigating
   const getTabHref = (tabHref) => {
     const params = new URLSearchParams(searchParams);
     const queryString = params.toString();

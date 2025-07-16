@@ -5,7 +5,14 @@ import { getNutritionAnalyticsData } from "@/lib/data-queries";
 
 const validTabs = ["overview", "trends", "foods", "ai-insights"];
 
-function processNutritionData(profile, startDate, endDate, activePlan, period) {
+function processNutritionData(
+  profile,
+  startDate,
+  endDate,
+  activePlan,
+  period,
+  caloriesBurned = 0
+) {
   const dailyData = {};
   const foodFrequency = {};
   const mealTypeFrequency = {};
@@ -112,9 +119,26 @@ function processNutritionData(profile, startDate, endDate, activePlan, period) {
       valueArray.length;
     const stdDev = Math.sqrt(variance);
     const relative = (stdDev / avg) * 100;
-    if (relative <= 10) return "Very Consistent";
-    if (relative <= 20) return "Moderately consistent";
-    return "Inconsistent";
+
+    let score = 0;
+    if (relative <= 10) {
+      score = 90;
+    } else if (relative <= 20) {
+      score = 60;
+    } else {
+      score = 25;
+    }
+
+    return {
+      rating:
+        relative <= 10
+          ? "Very Consistent"
+          : relative <= 20
+          ? "Moderately consistent"
+          : "Inconsistent",
+      score: score,
+      relative: relative,
+    };
   };
 
   const consistencyRatings =
@@ -236,6 +260,7 @@ function processNutritionData(profile, startDate, endDate, activePlan, period) {
       period: period,
     },
     consistencyRatings,
+    caloriesBurned: Math.round(caloriesBurned),
   };
 }
 
@@ -290,18 +315,16 @@ export default async function NutritionAnalyticsPage({ params, searchParams }) {
   const { startDate, endDate } = getDateRange();
 
   try {
-    const { profile, activePlan } = await getNutritionAnalyticsData(
-      session.user.id,
-      startDate,
-      endDate
-    );
+    const { profile, activePlan, caloriesBurned } =
+      await getNutritionAnalyticsData(session.user.id, startDate, endDate);
 
     const analyticsData = processNutritionData(
       profile,
       startDate,
       endDate,
       activePlan,
-      period
+      period,
+      caloriesBurned
     );
 
     return (

@@ -1,15 +1,26 @@
 "use client";
 
-import { useState } from "react";
-import { Shield, Eye, EyeOff } from "lucide-react";
+import { useState, useEffect, useActionState } from "react";
+import { Shield, Eye, EyeOff, Save } from "lucide-react";
 import { updatePassword } from "../actions";
 
-export default function SecuritySection({ isPending, handleFormSubmit }) {
+export default function SecuritySection({ onUpdateSuccess }) {
   const [showPassword, setShowPassword] = useState({
     current: false,
     new: false,
     confirm: false,
   });
+
+  const [state, formAction, isPending] = useActionState(updatePassword, {
+    success: false,
+    error: null,
+  });
+
+  useEffect(() => {
+    if (state.success || state.error) {
+      onUpdateSuccess(state);
+    }
+  }, [state, onUpdateSuccess]);
 
   return (
     <div>
@@ -18,7 +29,7 @@ export default function SecuritySection({ isPending, handleFormSubmit }) {
         <h2 className="text-2xl font-bold text-gray-900">Security Settings</h2>
       </div>
 
-      <form action={handleFormSubmit(updatePassword)} className="space-y-6">
+      <form action={formAction} className="space-y-6">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Current Password
@@ -63,7 +74,10 @@ export default function SecuritySection({ isPending, handleFormSubmit }) {
             <button
               type="button"
               onClick={() =>
-                setShowPassword((prev) => ({ ...prev, new: !prev.new }))
+                setShowPassword((prev) => ({
+                  ...prev,
+                  new: !prev.new,
+                }))
               }
               className="absolute right-3 top-3 text-gray-400 hover:text-gray-600"
             >
@@ -109,9 +123,9 @@ export default function SecuritySection({ isPending, handleFormSubmit }) {
         <button
           type="submit"
           disabled={isPending}
-          className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white px-6 py-3 rounded-lg font-medium transition-all duration-200 flex items-center gap-2 disabled:opacity-50"
+          className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-6 py-3 rounded-lg font-medium transition-all duration-200 flex items-center gap-2 disabled:opacity-50"
         >
-          <Shield className="w-4 h-4" />
+          <Save className="w-4 h-4" />
           {isPending ? "Updating..." : "Update Password"}
         </button>
       </form>

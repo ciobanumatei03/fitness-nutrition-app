@@ -1,4 +1,7 @@
 "use server";
+import { foodSchema } from "@/lib/validations";
+import prisma from "@/lib/prisma";
+import { revalidatePath } from "next/cache";
 
 export async function addCustomFood(prevState, formData) {
   const data = {
@@ -31,6 +34,7 @@ export async function addCustomFood(prevState, formData) {
     });
 
     revalidatePath("/nutrition/diary");
+    revalidatePath("/nutrition/analytics");
 
     return {
       success: true,

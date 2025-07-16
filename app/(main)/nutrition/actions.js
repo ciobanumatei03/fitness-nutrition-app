@@ -3,45 +3,26 @@
 import { auth } from "@/app/auth";
 import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
-import { generateFullNutritionPlan } from "@/utils/generate-plan-modular";
+import { generateFullNutritionPlan } from "@/utils/generate-nutrition-plan";
 import { revalidatePath } from "next/cache";
 
-async function getOrCreateFoodItem(food) {
-  let item = await prisma.foodItem.findFirst({
-    where: { name: { equals: food.name, mode: "insensitive" } },
-  });
-
-  if (item) return item;
-
-  return await prisma.foodItem.create({
-    data: {
-      name: food.name,
-      calories: food.calories,
-      protein: food.protein,
-      carbs: food.carbs,
-      fats: food.fats,
-      fiber: food.fiber,
-      sugar: food.sugar,
-    },
-  });
-}
-
-// Funcție pentru calcularea valorilor nutritive pe baza alimentelor
-function calculateMealNutrients(foods) {
-  return foods.reduce(
-    (total, food) => ({
-      calories: Math.round((total.calories + food.calories) * 100) / 100,
-      protein: Math.round((total.protein + food.protein) * 100) / 100,
-      carbs: Math.round((total.carbs + food.carbs) * 100) / 100,
-      fats: Math.round((total.fats + food.fats) * 100) / 100,
-      fiber: Math.round((total.fiber + food.fiber) * 100) / 100,
-      sugar: Math.round((total.sugar + food.sugar) * 100) / 100,
-    }),
-    { calories: 0, protein: 0, carbs: 0, fats: 0, fiber: 0, sugar: 0 }
-  );
-}
-
 async function savePlanToDatabase(generatedPlan, profileId) {
+  function calculateMealNutrients(foods) {
+    return foods.reduce(
+      (acc, food) => ({
+        calories: acc.calories + (food.calories || 0),
+        protein: acc.protein + (food.protein || 0),
+        carbs: acc.carbs + (food.carbs || 0),
+        fats: acc.fats + (food.fats || 0),
+        fiber: acc.fiber + (food.fiber || 0),
+        sugar: acc.sugar + (food.sugar || 0),
+      }),
+      { calories: 0, protein: 0, carbs: 0, fats: 0, fiber: 0, sugar: 0 }
+    );
+  }
+
+  console.log("Saving nutrition plan to database...");
+
   const createdPlan = await prisma.customNutritionPlan.create({
     data: {
       name: generatedPlan.name || "Personalized Plan",
@@ -54,59 +35,47 @@ async function savePlanToDatabase(generatedPlan, profileId) {
       dailyFiber: generatedPlan.dailyFiber,
       dailySugar: generatedPlan.dailySugar,
       profileId: profileId,
+
       meals: {
-        create: await Promise.all(
-          generatedPlan.meals.flatMap((mealGroup) =>
-            mealGroup.options.map(async (mealOption) => {
-              // Calculez eu valorile nutritive pe baza alimentelor
-              const calculatedNutrients = calculateMealNutrients(
-                mealOption.foods
-              );
+        create: generatedPlan.meals.flatMap((mealGroup) =>
+          mealGroup.options.map((mealOption) => {
+            const calculatedNutrients = calculateMealNutrients(
+              mealOption.foods
+            );
 
-              console.log(`📊 ${mealOption.name}:`);
-              console.log(
-                `  OpenAI: ${mealOption.calories} kcal, ${mealOption.protein}g P, ${mealOption.carbs}g C, ${mealOption.fats}g F`
-              );
-              console.log(
-                `  Calculat: ${calculatedNutrients.calories} kcal, ${calculatedNutrients.protein}g P, ${calculatedNutrients.carbs}g C, ${calculatedNutrients.fats}g F`
-              );
+            return {
+              name: mealOption.name,
+              calories: Math.round(calculatedNutrients.calories),
+              protein: calculatedNutrients.protein,
+              carbs: calculatedNutrients.carbs,
+              fats: calculatedNutrients.fats,
+              fiber: calculatedNutrients.fiber,
+              sugar: calculatedNutrients.sugar,
+              mealFoods: {
+                create: mealOption.foods.map((food) => {
+                  return {
+                    name: food.name,
+                    quantity: food.quantity,
+                    unit: food.unit,
+                    calories: food.calories || 0,
+                    protein: food.protein || 0,
+                    carbs: food.carbs || 0,
+                    fats: food.fats || 0,
+                    fiber: food.fiber || 0,
+                    sugar: food.sugar || 0,
 
-              return {
-                name: mealOption.name, // ex: "Lunch Option 1"
-                // Folosesc valorile CALCULATE, nu pe cele de la OpenAI
-                calories: Math.round(calculatedNutrients.calories),
-                protein: calculatedNutrients.protein,
-                carbs: calculatedNutrients.carbs,
-                fats: calculatedNutrients.fats,
-                fiber: calculatedNutrients.fiber,
-                sugar: calculatedNutrients.sugar,
-                mealFoods: {
-                  create: await Promise.all(
-                    mealOption.foods.map(async (food) => {
-                      const foodItem = await getOrCreateFoodItem(food);
-                      return {
-                        name: food.name,
-                        quantity: food.quantity,
-                        unit: food.unit,
-                        calories: food.calories,
-                        protein: food.protein,
-                        carbs: food.carbs,
-                        fats: food.fats,
-                        fiber: food.fiber,
-                        sugar: food.sugar,
-                        foodItem: { connect: { id: foodItem.id } },
-                      };
-                    })
-                  ),
-                },
-              };
-            })
-          )
+                    ingredients: food.ingredients || [],
+                  };
+                }),
+              },
+            };
+          })
         ),
       },
     },
   });
 
+  console.log("Plan saved successfully:", createdPlan.id);
   return createdPlan;
 }
 
@@ -218,7 +187,6 @@ export async function logMealAction(formData, date) {
 
     const foodLogs = foods.map((food) => ({
       mealLogId: mealLog.id,
-
       foodItemId: food.isCustom && food.foodId ? String(food.foodId) : null,
       name: food.name,
       quantity: parseFloat(food.servingSize),
@@ -236,6 +204,7 @@ export async function logMealAction(formData, date) {
     });
 
     revalidatePath("/nutrition/diary");
+    revalidatePath("/nutrition/analytics");
 
     return { success: true };
   } catch (error) {

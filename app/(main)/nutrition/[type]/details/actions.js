@@ -1,119 +1,42 @@
 "use server";
 
-import { calculateAge } from "@/utils/generate-plan-modular";
+import { calculateAge } from "@/utils/generate-nutrition-plan";
 
-function validateMealOption(option, userProfile) {
-  const dietAllergies = userProfile.preferences?.diet?.allergies || [];
-  const medicalConditions = userProfile.medicalConditions || [];
+export async function convertDatabasePlanToRegenerationFormat(databasePlan) {
+  const getOptionNumber = (mealName) => {
+    const match = mealName.match(/Option (\d+)/i);
+    return match ? parseInt(match[1]) : 0;
+  };
 
-  for (const food of option.foods) {
-    const foodName = food.name.toLowerCase();
-    for (const allergy of dietAllergies) {
-      if (foodName.includes(allergy.toLowerCase())) {
-        return { valid: false, reason: `Conține alergenul: ${allergy}` };
-      }
-    }
-  }
-
-  if (medicalConditions.includes("diabet") && option.sugar > 20) {
-    return {
-      valid: false,
-      reason: "Conținut prea ridicat de zahăr pentru diabet",
-    };
-  }
-
-  if (option.calories < 50 || option.calories > 1500) {
-    return { valid: false, reason: "Valorile calorice sunt nerezonabile" };
-  }
-
-  const tolerance = 5;
-
-  const totalCalories = option.foods.reduce(
-    (sum, food) => sum + (food.calories || 0),
-    0
-  );
-  const totalProtein = option.foods.reduce(
-    (sum, food) => sum + (food.protein || 0),
-    0
-  );
-  const totalCarbs = option.foods.reduce(
-    (sum, food) => sum + (food.carbs || 0),
-    0
-  );
-  const totalFats = option.foods.reduce(
-    (sum, food) => sum + (food.fats || 0),
-    0
-  );
-  const totalFiber = option.foods.reduce(
-    (sum, food) => sum + (food.fiber || 0),
-    0
-  );
-  const totalSugar = option.foods.reduce(
-    (sum, food) => sum + (food.sugar || 0),
-    0
-  );
-
-  if (Math.abs(totalCalories - option.calories) > tolerance) {
-    return {
-      valid: false,
-      reason: `Caloriile nu se potrivesc: suma foods=${Math.round(
-        totalCalories
-      )}, masa=${option.calories}`,
-    };
-  }
-
-  if (Math.abs(totalProtein - option.protein) > tolerance) {
-    return {
-      valid: false,
-      reason: `Proteinele nu se potrivesc: suma foods=${Math.round(
-        totalProtein
-      )}g, masa=${option.protein}g`,
-    };
-  }
-
-  if (Math.abs(totalCarbs - option.carbs) > tolerance) {
-    return {
-      valid: false,
-      reason: `Carbohidrații nu se potrivesc: suma foods=${Math.round(
-        totalCarbs
-      )}g, masa=${option.carbs}g`,
-    };
-  }
-
-  if (Math.abs(totalFats - option.fats) > tolerance) {
-    return {
-      valid: false,
-      reason: `Grăsimile nu se potrivesc: suma foods=${Math.round(
-        totalFats
-      )}g, masa=${option.fats}g`,
-    };
-  }
-
-  return { valid: true };
-}
-
-export function convertDatabasePlanToRegenerationFormat(databasePlan) {
   const groupedMeals = {
-    breakfast: databasePlan.meals.filter(
-      (meal) =>
-        meal.name.toLowerCase().includes("breakfast") ||
-        meal.name.toLowerCase().includes("mic dejun")
-    ),
-    lunch: databasePlan.meals.filter(
-      (meal) =>
-        meal.name.toLowerCase().includes("lunch") ||
-        meal.name.toLowerCase().includes("prânz")
-    ),
-    dinner: databasePlan.meals.filter(
-      (meal) =>
-        meal.name.toLowerCase().includes("dinner") ||
-        meal.name.toLowerCase().includes("cină")
-    ),
-    snacks: databasePlan.meals.filter(
-      (meal) =>
-        meal.name.toLowerCase().includes("snack") ||
-        meal.name.toLowerCase().includes("gustări")
-    ),
+    breakfast: databasePlan.meals
+      .filter(
+        (meal) =>
+          meal.name.toLowerCase().includes("breakfast") ||
+          meal.name.toLowerCase().includes("mic dejun")
+      )
+      .sort((a, b) => getOptionNumber(a.name) - getOptionNumber(b.name)),
+    lunch: databasePlan.meals
+      .filter(
+        (meal) =>
+          meal.name.toLowerCase().includes("lunch") ||
+          meal.name.toLowerCase().includes("prânz")
+      )
+      .sort((a, b) => getOptionNumber(a.name) - getOptionNumber(b.name)),
+    dinner: databasePlan.meals
+      .filter(
+        (meal) =>
+          meal.name.toLowerCase().includes("dinner") ||
+          meal.name.toLowerCase().includes("cină")
+      )
+      .sort((a, b) => getOptionNumber(a.name) - getOptionNumber(b.name)),
+    snacks: databasePlan.meals
+      .filter(
+        (meal) =>
+          meal.name.toLowerCase().includes("snack") ||
+          meal.name.toLowerCase().includes("gustări")
+      )
+      .sort((a, b) => getOptionNumber(a.name) - getOptionNumber(b.name)),
   };
 
   const meals = [];
@@ -139,6 +62,7 @@ export function convertDatabasePlanToRegenerationFormat(databasePlan) {
           fats: mealFood.fats,
           fiber: mealFood.fiber,
           sugar: mealFood.sugar,
+          ingredients: mealFood.ingredients || [],
         })),
       })),
     });
@@ -165,6 +89,7 @@ export function convertDatabasePlanToRegenerationFormat(databasePlan) {
           fats: mealFood.fats,
           fiber: mealFood.fiber,
           sugar: mealFood.sugar,
+          ingredients: mealFood.ingredients || [],
         })),
       })),
     });
@@ -191,6 +116,7 @@ export function convertDatabasePlanToRegenerationFormat(databasePlan) {
           fats: mealFood.fats,
           fiber: mealFood.fiber,
           sugar: mealFood.sugar,
+          ingredients: mealFood.ingredients || [],
         })),
       })),
     });
@@ -217,6 +143,7 @@ export function convertDatabasePlanToRegenerationFormat(databasePlan) {
           fats: mealFood.fats,
           fiber: mealFood.fiber,
           sugar: mealFood.sugar,
+          ingredients: mealFood.ingredients || [],
         })),
       })),
     });
@@ -243,6 +170,20 @@ export async function regenerateMealOption(
   userFeedback,
   openaiApiKey
 ) {
+  function calculateMealNutrients(foods) {
+    return foods.reduce(
+      (acc, food) => ({
+        calories: acc.calories + (food.calories || 0),
+        protein: acc.protein + (food.protein || 0),
+        carbs: acc.carbs + (food.carbs || 0),
+        fats: acc.fats + (food.fats || 0),
+        fiber: acc.fiber + (food.fiber || 0),
+        sugar: acc.sugar + (food.sugar || 0),
+      }),
+      { calories: 0, protein: 0, carbs: 0, fats: 0, fiber: 0, sugar: 0 }
+    );
+  }
+
   const age = calculateAge(userProfile.dob);
   const dietPreferences = userProfile.preferences?.diet?.preferences || [];
   const allergies = userProfile.preferences?.allergies || [];
@@ -262,82 +203,125 @@ export async function regenerateMealOption(
   }
 
   const prompt = `
-    Ești un nutriționist AI. Regenerează o opțiune de masă din planul alimentar personalizat pe baza feedback-ului utilizatorului.
+    You are an AI nutritionist. Regenerate a meal option from the personalized nutrition plan based on user feedback.
     
-    ## Date utilizator:
+    ## User data:
     - Sex: ${userProfile.sex}
-    - Vârstă: ${age}
-    - Țară: ${userProfile.countryOfResidence}
-    - Înălțime: ${userProfile.height} cm
-    - Greutate: ${userProfile.weight} kg
-    - Țintă: ${userProfile.goalWeight} kg
-    - Nivel activitate: ${userProfile.activityLevel}
-    - Obiective: ${JSON.stringify(userProfile.goals || [])}
-    - Preferințe și alergii:
-      -dieta: ${JSON.stringify(dietPreferences)}
-      -alergii: ${JSON.stringify(allAllergies)}
-    - Condiții medicale: ${JSON.stringify(userProfile.medicalConditions || [])}
+    - Age: ${age}
+    - Country: ${userProfile.countryOfResidence}
+    - Height: ${userProfile.height} cm
+    - Weight: ${userProfile.weight} kg
+    - Target: ${userProfile.goalWeight} kg
+    - Activity level: ${userProfile.activityLevel}
+    - Goals: ${JSON.stringify(userProfile.goals || [])}
+    - Preferences and allergies:
+      -diet: ${JSON.stringify(dietPreferences)}
+      -allergies: ${JSON.stringify(allAllergies)}
+    - Medical conditions: ${JSON.stringify(userProfile.medicalConditions || [])}
     
-    ## Planul actual (pentru context):
-    Calorii zilnice: ${currentPlan.dailyCalories}
-    Proteine zilnice: ${currentPlan.dailyProtein}g
-    Carbohidrați zilnici: ${currentPlan.dailyCarbs}g
-    Grăsimi zilnice: ${currentPlan.dailyFats}g
+    ## Current plan (for context):
+    Daily calories: ${currentPlan.dailyCalories}
+    Daily protein: ${currentPlan.dailyProtein}g
+    Daily carbs: ${currentPlan.dailyCarbs}g
+    Daily fats: ${currentPlan.dailyFats}g
     
-    ## Masa de regenerat:
-    Tipul mesei: ${mealType}
-    Opțiunea curentă: ${JSON.stringify(currentOption)}
+    ## Meal to regenerate:
+    Meal type: ${mealType}
+    Current option: ${JSON.stringify(currentOption)}
     
-    ## Feedback utilizator:
+    ## User feedback:
     ${userFeedback}
     
-    ## Instrucțiuni CRITICE pentru valorile nutritive:
-    - SUMA valorilor nutritive din array-ul "foods" TREBUIE să fie EXACT egală cu valorile de la nivelul mesei
-    - calories (masa) = suma calories din toate foods
-    - protein (masa) = suma protein din toate foods
-    - carbs (masa) = suma carbs din toate foods
-    - fats (masa) = suma fats din toate foods
-    - fiber (masa) = suma fiber din toate foods
-    - sugar (masa) = suma sugar din toate foods
+    ## FOOD STRUCTURE RULES:
+    - Each food item should be a simple, individual ingredient or prepared food
+    - For complex dishes (like salads, omelettes, smoothies), break them down into individual ingredients
+    - Example: Instead of "Caesar Salad", use separate items: "Romaine lettuce", "Chicken breast", "Croutons", "Caesar dressing"
+    - Each food item must have accurate nutritional values for the specified quantity
+    - Use realistic quantities and nutritional values per 100g/ml
+    - For complex foods, you can include an "ingredients" array with detailed breakdown
+    - Ingredients are for reference only and don't affect meal-level calculations
     
-    ## Instrucțiuni generale:
-    - Genereaza DOAR o nouă opțiune pentru masa de tip "${mealType}" care să înlocuiască opțiunea curentă
-    - Ține cont de feedback-ul utilizatorului și evită problemele menționate
-    - Respectă cu strictețe profilul utilizatorului, alergiile și preferințele
-    - ABSOLUT INTERZIS: Nu include niciun aliment care să conțină alergeni din lista de alergii
-    - OBLIGATORIU: Numele opțiunii trebuie să rămână EXACT "${
+    ## General instructions:
+    - Generate ONLY a new option for meal type "${mealType}" to replace the current option
+    - Consider user feedback and avoid mentioned issues
+    - Strictly respect user profile, allergies and preferences
+    - ABSOLUTELY FORBIDDEN: Do not include any food containing allergens from the allergy list
+    - MANDATORY: The option name must remain EXACTLY "${
       currentOption.name
-    }" (păstrează numele original)
-    - Valorile nutritive trebuie să fie echilibrate pentru tipul de masă
-    - Pentru ${mealType}: caloriile să fie într-un interval rezonabil pentru acest tip de masă
-    - NU RECOMANDA nimic care să fie legat de alergii sau care ar agrava condițiile medicale
-    - Alimentele să fie în limba română
+    }" (keep the original name)
+    - Nutritional values must be balanced for the meal type
+    - DO NOT recommend anything related to allergies or that would aggravate medical conditions
+    - Foods should be in English
+
+    ## MEAL TYPE SPECIFIC GUIDELINES:
+    ${
+      mealType === "Breakfast"
+        ? `
+    - BREAKFAST: Focus on energizing foods like cereals, bread, eggs, dairy, fruits, nuts
+    - Avoid heavy proteins like large meat portions
+    - Include fiber-rich foods and healthy carbs
+    - Typical breakfast foods: oatmeal, yogurt, eggs, toast, fruits, nuts, smoothies`
+        : ""
+    }
     
-    ## ALERGII CRITICE - VERIFICĂ FIECARE ALIMENT:
-    Alergiile utilizatorului: ${JSON.stringify(allAllergies)}
-    - Verifică FIECARE aliment că NU conține niciunul din acești alergeni
-    - Dacă ai dubii despre un aliment, NU îl include
-    - Folosește alternative sigure pentru toate alergiile menționate
+    ${
+      mealType === "Lunch"
+        ? `
+    - LUNCH: Main meal with balanced proteins, carbs, and vegetables
+    - Include lean proteins (chicken, fish, legumes), complex carbs, and vegetables
+    - Moderate portion sizes
+    - Typical lunch foods: salads, sandwiches, soups, grilled meats, rice/pasta dishes`
+        : ""
+    }
     
-    ## IMPORTANT - Alegerea alimentelor:
-    - Poți folosi DOAR alimente simple (proteine, cereale, legume, fructe, lactate, nuci)
-    - SAU poți folosi UN singur aliment compus per masă (preparate culinare complexe) - dar FĂRĂ să adaugi și ingredientele separate
-    - NU combina alimente compuse cu ingredientele lor separate
-    - Dacă alegi un aliment compus, acesta trebuie să conțină toate valorile nutritive necesare pentru acea masă
-    - OBLIGATORIU: Alege alimente VARIATE și DIVERSE - evită repetarea acelorași alimente
-    - Ține cont de feedback-ul utilizatorului pentru a diversifica opțiunile
-    - Folosește alimente specifice pentru ${userProfile.countryOfResidence}
-    - Combină texturi, culori și surse nutritive diferite
+    ${
+      mealType === "Dinner"
+        ? `
+    - DINNER: Lighter meal, focus on proteins and vegetables
+    - Avoid heavy carbs and large portions
+    - Include lean proteins and non-starchy vegetables
+    - Typical dinner foods: grilled fish, chicken, salads, vegetable dishes, light soups`
+        : ""
+    }
     
-    ## Format răspuns (DOAR pentru o singură opțiune):
+    ${
+      mealType === "Snack"
+        ? `
+    - SNACK: Light, quick, and nutritious between meals
+    - Focus on small portions, easy to eat foods
+    - Avoid heavy proteins like large meat portions or complex dishes
+    - Typical snack foods: fruits, nuts, yogurt, smoothies, protein bars, small portions of cheese, hummus with vegetables
+    - Keep it simple and snack-appropriate`
+        : ""
+    }
+    
+    ## CRITICAL ALLERGIES - CHECK EVERY FOOD:
+    User allergies: ${JSON.stringify(allAllergies)}
+    - Check EVERY food that it does NOT contain any of these allergens
+    - If you have doubts about a food, DO NOT include it
+    - Use safe alternatives for all mentioned allergies
+    
+    ## IMPORTANT - Food selection:
+    - Use simple, individual food items (proteins, cereals, vegetables, fruits, dairy, nuts)
+    - For complex dishes, break them down into individual ingredients
+    - Example: Instead of "Caesar Salad", use: "Romaine lettuce", "Chicken breast", "Croutons", "Caesar dressing"
+    - MANDATORY: Choose VARIED and DIVERSE foods - avoid repeating the same foods
+    - Consider user feedback to diversify options
+    - Use foods specific to ${userProfile.countryOfResidence}
+    - Combine different textures, colors and nutritional sources
+    ${
+      mealType === "Snack"
+        ? `
+    - SNACK-SPECIFIC: Choose light, quick foods suitable for between meals
+    - Avoid heavy proteins like large meat portions, complex dishes, or full meals
+    - Focus on: fruits, nuts, yogurt, protein bars, small cheese portions, hummus, smoothies
+    - Keep portions small and snack-appropriate`
+        : ""
+    }
+    
+    ## Response format (ONLY for one option):
     {
       "name": "${currentOption.name}",
-      "calories": number,
-      "protein": number,
-      "carbs": number,
-      "fats": number,
-      "fiber": number,
-      "sugar": number,
       "foods": [
         {
           "name": string,
@@ -348,7 +332,20 @@ export async function regenerateMealOption(
           "carbs": number,
           "fats": number,
           "fiber": number,
-          "sugar": number
+          "sugar": number,
+          "ingredients": [
+            {
+              "name": string,
+              "quantity": number,
+              "unit": string,
+              "calories": number,
+              "protein": number,
+              "carbs": number,
+              "fats": number,
+              "fiber": number,
+              "sugar": number
+            }
+          ]
         }
       ]
     }`;
@@ -393,10 +390,14 @@ export async function regenerateMealOption(
     throw new Error("Răspunsul OpenAI nu este un JSON valid");
   }
 
-  // const validation = validateMealOption(newOption, userProfile);
-  // if (!validation.valid) {
-  //   throw new Error(`Opțiunea generată nu este validă: ${validation.reason}`);
-  // }
+  const calculatedNutrients = calculateMealNutrients(newOption.foods);
+
+  newOption.calories = Math.round(calculatedNutrients.calories);
+  newOption.protein = calculatedNutrients.protein;
+  newOption.carbs = calculatedNutrients.carbs;
+  newOption.fats = calculatedNutrients.fats;
+  newOption.fiber = calculatedNutrients.fiber;
+  newOption.sugar = calculatedNutrients.sugar;
 
   const updatedPlan = { ...currentPlan };
   const mealIndex = updatedPlan.meals.findIndex(
@@ -412,39 +413,4 @@ export async function regenerateMealOption(
       optionIndex + 1
     } pentru ${mealType} a fost regenerată cu succes`,
   };
-}
-
-export function getMealImprovementSuggestions(mealType) {
-  const suggestions = {
-    Breakfast: [
-      "Vreau ceva mai bogat în proteine",
-      "Prefer ceva mai ușor și mai rapid de preparat",
-      "Nu îmi plac ouăle, vreau alternative",
-      "Vreau ceva mai dulce",
-      "Vreau ceva fără lactoze",
-    ],
-    Lunch: [
-      "Vreau ceva mai sățios",
-      "Prefer ceva vegetarian",
-      "Nu îmi place carnea roșie",
-      "Vreau ceva mai ușor de digerat",
-      "Vreau mai multe legume",
-    ],
-    Dinner: [
-      "Vreau ceva mai ușor pentru seară",
-      "Prefer ceva fără carbohidrați",
-      "Nu îmi place peștele",
-      "Vreau ceva mai consistent",
-      "Vreau ceva mai rapid de preparat",
-    ],
-    Snack: [
-      "Vreau ceva mai dulce",
-      "Prefer ceva sărat",
-      "Vreau ceva mai sănătos",
-      "Nu îmi plac nucile",
-      "Vreau ceva mai consistent",
-    ],
-  };
-
-  return suggestions[mealType] || [];
 }

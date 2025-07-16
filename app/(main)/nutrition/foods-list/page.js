@@ -6,13 +6,12 @@ export default async function PersonalizedFoodsPage() {
       <div className="max-w-6xl mx-auto">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Lista ta personalizată de alimente
+            Your personalized food list
           </h1>
           <p className="text-gray-600">
-            Alimente recomandate special pentru tine pe baza profilului tău
-            nutrițional și a planului tău curent. Aceste alimente respectă
-            preferințele tale dietetice, alergiile și sunt perfect aliniate cu
-            obiectivele tale de sănătate.
+            Recommended foods for you based on your nutritional profile and
+            current plan. These foods respect your dietary preferences,
+            allergies, and are perfectly aligned with your health goals.
           </p>
         </div>
 

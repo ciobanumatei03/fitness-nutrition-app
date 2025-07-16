@@ -10,12 +10,13 @@ async function DiaryContent({ searchParams }) {
   const { date } = await searchParams;
 
   try {
-    const { organizedFoods, total, dailyGoal, selectedDate } =
+    const { organizedFoods, total, caloriesBurned, dailyGoal, selectedDate } =
       await getNutritionDiaryData(session.user.id, date);
 
     return (
       <NutritionDiaryPageClient
         totals={total}
+        caloriesBurned={caloriesBurned}
         initialDate={selectedDate}
         initialFoods={organizedFoods}
         dailyGoal={dailyGoal}

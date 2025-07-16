@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { getMealImprovementSuggestions } from "../actions";
 import { Toast, ToastTitle, ToastDescription } from "@/components/ui/toast";
 import {
   Egg,
@@ -29,10 +28,6 @@ export default function CustomNutritionPlanMeals({
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
 
-  const getSuggestions = (mealType) => {
-    return getMealImprovementSuggestions(mealType);
-  };
-
   const handleRegenerateClick = (mealType, optionIndex) => {
     setSelectedMeal({ mealType, optionIndex });
     setShowFeedbackModal(true);
@@ -43,7 +38,7 @@ export default function CustomNutritionPlanMeals({
 
   const handleRegenerateMeal = async () => {
     if (!feedback.trim()) {
-      setError("Te rog să introduci un feedback pentru a regenera masa");
+      setError("Please provide feedback to regenerate the meal");
       return;
     }
 
@@ -66,11 +61,11 @@ export default function CustomNutritionPlanMeals({
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Eroare la regenerarea mesei");
+        throw new Error(data.error || "Error regenerating the meal");
       }
 
       setSuccessMessage(data.message);
-      setToastMessage(data.message || "Masa a fost regenerată cu succes!");
+      setToastMessage(data.message || "Meal was regenerated successfully!");
       setShowToast(true);
       setShowFeedbackModal(false);
       setSelectedMeal(null);
@@ -82,10 +77,6 @@ export default function CustomNutritionPlanMeals({
     } finally {
       setRegeneratingMeal(null);
     }
-  };
-
-  const handleSuggestionClick = (suggestion) => {
-    setFeedback(suggestion);
   };
 
   const getMealIcon = (key) => {
@@ -150,14 +141,13 @@ export default function CustomNutritionPlanMeals({
 
   return (
     <>
-      {/* Toast pentru succes */}
       {showToast && (
         <Toast
           key={toastMessage}
           duration={5000}
           onOpenChange={(open) => setShowToast(open)}
         >
-          <ToastTitle>Succes</ToastTitle>
+          <ToastTitle>Success</ToastTitle>
           <ToastDescription>{toastMessage}</ToastDescription>
         </Toast>
       )}
@@ -199,7 +189,7 @@ export default function CustomNutritionPlanMeals({
                                   {meal.calories} kcal
                                 </span>
                                 <span className="bg-red-100 text-red-800 px-2 py-1 rounded">
-                                  {meal.protein}g protein
+                                  {meal.protein.toFixed(2)}g protein
                                 </span>
                               </div>
                             </div>
@@ -219,7 +209,7 @@ export default function CustomNutritionPlanMeals({
                                   )}-${realIndex}`
                                 }
                                 className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-3 py-1 rounded-full transition-colors disabled:opacity-50"
-                                title="Regenerează această opțiune de masă"
+                                title="Regenerate this meal option"
                               >
                                 {regeneratingMeal ===
                                 `${getMealTypeForRegeneration(
@@ -227,12 +217,12 @@ export default function CustomNutritionPlanMeals({
                                 )}-${realIndex}` ? (
                                   <>
                                     <Loader2 className="h-4 w-4 animate-spin" />
-                                    Regenerez...
+                                    Regenerating...
                                   </>
                                 ) : (
                                   <>
                                     <RefreshCw className="h-4 w-4" />
-                                    Regenerează
+                                    Regenerate
                                   </>
                                 )}
                               </button>
@@ -242,19 +232,27 @@ export default function CustomNutritionPlanMeals({
                           <div className="grid grid-cols-2 gap-3 mb-4 text-sm">
                             <div className="bg-white p-2 rounded-lg">
                               <span className="text-gray-500">Carbs: </span>
-                              <span className="font-medium">{meal.carbs}g</span>
+                              <span className="font-medium">
+                                {meal.carbs.toFixed(2)}g
+                              </span>
                             </div>
                             <div className="bg-white p-2 rounded-lg">
                               <span className="text-gray-500">Fats: </span>
-                              <span className="font-medium">{meal.fats}g</span>
+                              <span className="font-medium">
+                                {meal.fats.toFixed(2)}g
+                              </span>
                             </div>
                             <div className="bg-white p-2 rounded-lg">
                               <span className="text-gray-500">Fiber: </span>
-                              <span className="font-medium">{meal.fiber}g</span>
+                              <span className="font-medium">
+                                {meal.fiber.toFixed(2)}g
+                              </span>
                             </div>
                             <div className="bg-white p-2 rounded-lg">
                               <span className="text-gray-500">Sugar: </span>
-                              <span className="font-medium">{meal.sugar}g</span>
+                              <span className="font-medium">
+                                {meal.sugar.toFixed(2)}g
+                              </span>
                             </div>
                           </div>
 
@@ -275,12 +273,42 @@ export default function CustomNutritionPlanMeals({
                                     {mealFood.quantity} {mealFood.unit}
                                   </span>
                                 </div>
-                                <div className="text-xs text-gray-500">
-                                  {mealFood.calories} kcal • {mealFood.protein}g
-                                  P • {mealFood.carbs}g C • {mealFood.fats}g F •{" "}
-                                  {mealFood.fiber}g Fib • {mealFood.sugar}g
-                                  Sugars
+                                <div className="text-xs text-gray-500 mb-2">
+                                  {mealFood.calories} kcal •{" "}
+                                  {mealFood.protein.toFixed(2)}g P •{" "}
+                                  {mealFood.carbs.toFixed(2)}g C •{" "}
+                                  {mealFood.fats.toFixed(2)}g F •{" "}
+                                  {mealFood.fiber.toFixed(2)}g Fib •{" "}
+                                  {mealFood.sugar.toFixed(2)}g Sugars
                                 </div>
+
+                                {mealFood.ingredients &&
+                                  Array.isArray(mealFood.ingredients) &&
+                                  mealFood.ingredients.length > 0 && (
+                                    <div className="mt-3 pt-3 border-t border-gray-100">
+                                      <div className="text-xs font-medium text-gray-600 mb-2">
+                                        Contains:
+                                      </div>
+                                      <div className="space-y-1">
+                                        {mealFood.ingredients.map(
+                                          (ingredient, ingredientIndex) => (
+                                            <div
+                                              key={ingredientIndex}
+                                              className="flex justify-between items-center text-xs bg-gray-50 px-2 py-1 rounded"
+                                            >
+                                              <span className="text-gray-700">
+                                                {ingredient.name}
+                                              </span>
+                                              <span className="text-gray-500">
+                                                {ingredient.quantity}{" "}
+                                                {ingredient.unit}
+                                              </span>
+                                            </div>
+                                          )
+                                        )}
+                                      </div>
+                                    </div>
+                                  )}
                               </div>
                             ))}
                           </div>
@@ -298,37 +326,21 @@ export default function CustomNutritionPlanMeals({
         <div className="fixed inset-0 bg-black/60 z-[250] flex items-end sm:items-center justify-center p-2 sm:p-4">
           <div className="bg-white p-6 rounded-lg max-w-md w-full mx-4">
             <h3 className="text-lg font-semibold mb-4">
-              Regenerează {selectedMeal?.mealType} - Opțiunea{" "}
+              Regenerate {selectedMeal?.mealType} - Option{" "}
               {(selectedMeal?.optionIndex || 0) + 1}
             </h3>
 
             <div className="mb-4">
-              <p className="text-sm text-gray-600 mb-2">Sugestii rapide:</p>
-              <div className="flex flex-wrap gap-2">
-                {getSuggestions(selectedMeal?.mealType).map(
-                  (suggestion, index) => (
-                    <button
-                      key={index}
-                      onClick={() => handleSuggestionClick(suggestion)}
-                      className="text-xs bg-gray-100 hover:bg-gray-200 px-2 py-1 rounded"
-                    >
-                      {suggestion}
-                    </button>
-                  )
-                )}
-              </div>
-            </div>
-
-            <div className="mb-4">
               <label className="block text-sm font-medium mb-2">
-                Spune-ne ce nu îți place și ce ai vrea în schimb:
+                Tell us what you don&apos;t like and what you&apos;d prefer
+                instead:
               </label>
               <textarea
                 value={feedback}
                 onChange={(e) => setFeedback(e.target.value)}
                 className="w-full p-2 border rounded-md resize-none"
                 rows="4"
-                placeholder="Ex: Nu îmi plac ouăle, vreau ceva vegetarian mai bogat în proteine..."
+                placeholder="Ex: I don't like eggs, I want something vegetarian with more protein..."
               />
             </div>
 
@@ -358,7 +370,7 @@ export default function CustomNutritionPlanMeals({
                 className="px-4 py-2 text-gray-600 hover:text-gray-800"
                 disabled={regeneratingMeal}
               >
-                Anulează
+                Cancel
               </button>
               <button
                 onClick={handleRegenerateMeal}
@@ -368,10 +380,10 @@ export default function CustomNutritionPlanMeals({
                 {regeneratingMeal ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Regenerez...
+                    Regenerating...
                   </>
                 ) : (
-                  "Regenerează masa"
+                  "Regenerate meal"
                 )}
               </button>
             </div>

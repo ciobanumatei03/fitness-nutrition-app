@@ -1,7 +1,7 @@
 {
   "id": "2",
-  "name": "My awesome PWA app",
-  "short_name": "PWA App",
+  "name": "CBYFitness",
+  "short_name": "CBYFitness",
   "icons": [
     {
       "src": "/icons/192.png",

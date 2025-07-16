@@ -6,26 +6,6 @@ import {
 import { auth } from "../../../auth.js";
 import prisma from "../../../../lib/prisma.js";
 
-async function getOrCreateFoodItem(food) {
-  let item = await prisma.foodItem.findFirst({
-    where: { name: { equals: food.name, mode: "insensitive" } },
-  });
-
-  if (item) return item;
-
-  return await prisma.foodItem.create({
-    data: {
-      name: food.name,
-      calories: food.calories,
-      protein: food.protein,
-      carbs: food.carbs,
-      fats: food.fats,
-      fiber: food.fiber,
-      sugar: food.sugar,
-    },
-  });
-}
-
 export async function POST(request) {
   try {
     const session = await auth();
@@ -38,8 +18,7 @@ export async function POST(request) {
     if (!mealType || optionIndex === undefined || !userFeedback) {
       return NextResponse.json(
         {
-          error:
-            "Toate câmpurile sunt obligatorii: mealType, optionIndex, userFeedback",
+          error: "All fields are required: mealType, optionIndex, userFeedback",
         },
         { status: 400 }
       );
@@ -50,7 +29,7 @@ export async function POST(request) {
       return NextResponse.json(
         {
           error:
-            "Tipul de masă trebuie să fie unul dintre: Breakfast, Lunch, Dinner, Snack",
+            "The meal type must be one of: Breakfast, Lunch, Dinner, Snack",
         },
         { status: 400 }
       );
@@ -58,7 +37,7 @@ export async function POST(request) {
 
     if (optionIndex < 0 || optionIndex >= 3) {
       return NextResponse.json(
-        { error: "Indexul opțiunii trebuie să fie 0, 1 sau 2" },
+        { error: "The option index must be 0, 1 or 2" },
         { status: 400 }
       );
     }
@@ -69,7 +48,7 @@ export async function POST(request) {
 
     if (!profile) {
       return NextResponse.json(
-        { error: "Profilul utilizatorului nu a fost găsit" },
+        { error: "User profile not found" },
         { status: 404 }
       );
     }
@@ -92,18 +71,19 @@ export async function POST(request) {
 
     if (!databasePlan) {
       return NextResponse.json(
-        { error: "Planul personalizat nu a fost găsit" },
+        { error: "Custom nutrition plan not found" },
         { status: 404 }
       );
     }
 
-    const regenerationPlan =
-      convertDatabasePlanToRegenerationFormat(databasePlan);
+    const regenerationPlan = await convertDatabasePlanToRegenerationFormat(
+      databasePlan
+    );
 
     const openaiApiKey = process.env.OPENAI_API_KEY;
     if (!openaiApiKey) {
       return NextResponse.json(
-        { error: "OPENAI_API_KEY nu este configurat" },
+        { error: "OPENAI_API_KEY is not configured" },
         { status: 500 }
       );
     }
@@ -114,11 +94,16 @@ export async function POST(request) {
     if (!mealGroup || !mealGroup.options[optionIndex]) {
       return NextResponse.json(
         {
-          error: `Opțiunea ${optionIndex} pentru ${mealType} nu a fost găsită`,
+          error: `Option ${optionIndex} for ${mealType} not found`,
         },
         { status: 404 }
       );
     }
+
+    const getOptionNumber = (mealName) => {
+      const match = mealName.match(/Option (\d+)/i);
+      return match ? parseInt(match[1]) - 1 : 0;
+    };
 
     const mealTypeMapping = {
       Breakfast: ["breakfast", "mic dejun"],
@@ -128,25 +113,18 @@ export async function POST(request) {
     };
 
     const searchTerms = mealTypeMapping[mealType];
-    const targetMeal = databasePlan.meals.find((meal, index) => {
+    const targetMeal = databasePlan.meals.find((meal) => {
       const isCorrectType = searchTerms.some((term) =>
         meal.name.toLowerCase().includes(term.toLowerCase())
       );
-      const isCorrectIndex =
-        databasePlan.meals
-          .filter((m) =>
-            searchTerms.some((term) =>
-              m.name.toLowerCase().includes(term.toLowerCase())
-            )
-          )
-          .indexOf(meal) === optionIndex;
-      return isCorrectType && isCorrectIndex;
+      const mealOptionNumber = getOptionNumber(meal.name);
+      return isCorrectType && mealOptionNumber === optionIndex;
     });
 
     if (!targetMeal) {
       return NextResponse.json(
         {
-          error: `Masa pentru ${mealType} opțiunea ${optionIndex} nu a fost găsită în baza de date`,
+          error: `Meal for ${mealType} option ${optionIndex} not found in database`,
         },
         { status: 404 }
       );
@@ -167,43 +145,39 @@ export async function POST(request) {
       where: { mealId: targetMeal.id },
     });
 
-    const newMealFoods = await Promise.all(
-      newOption.foods.map(async (food) => {
-        const foodItem = await getOrCreateFoodItem(food);
-        return {
-          name: food.name,
-          quantity: food.quantity,
-          unit: food.unit,
-          calories: food.calories,
-          protein: food.protein,
-          carbs: food.carbs,
-          fats: food.fats,
-          fiber: food.fiber,
-          sugar: food.sugar,
-          foodItem: { connect: { id: foodItem.id } },
-        };
-      })
-    );
+    console.log("Regenerating meal with new structure...");
 
-    const calculatedNutrients = newOption.foods.reduce(
-      (total, food) => ({
-        calories: Math.round((total.calories + food.calories) * 100) / 100,
-        protein: Math.round((total.protein + food.protein) * 100) / 100,
-        carbs: Math.round((total.carbs + food.carbs) * 100) / 100,
-        fats: Math.round((total.fats + food.fats) * 100) / 100,
-        fiber: Math.round((total.fiber + food.fiber) * 100) / 100,
-        sugar: Math.round((total.sugar + food.sugar) * 100) / 100,
-      }),
-      { calories: 0, protein: 0, carbs: 0, fats: 0, fiber: 0, sugar: 0 }
-    );
+    const newMealFoods = newOption.foods.map((food) => {
+      return {
+        name: food.name,
+        quantity: food.quantity,
+        unit: food.unit,
+        calories: food.calories || 0,
+        protein: food.protein || 0,
+        carbs: food.carbs || 0,
+        fats: food.fats || 0,
+        fiber: food.fiber || 0,
+        sugar: food.sugar || 0,
 
-    console.log(`📊 Regenerare ${newOption.name}:`);
-    console.log(
-      `  OpenAI: ${newOption.calories} kcal, ${newOption.protein}g P, ${newOption.carbs}g C, ${newOption.fats}g F`
-    );
-    console.log(
-      `  Calculat: ${calculatedNutrients.calories} kcal, ${calculatedNutrients.protein}g P, ${calculatedNutrients.carbs}g C, ${calculatedNutrients.fats}g F`
-    );
+        ingredients: food.ingredients || [],
+      };
+    });
+
+    function calculateMealNutrients(foods) {
+      return foods.reduce(
+        (acc, food) => ({
+          calories: acc.calories + (food.calories || 0),
+          protein: acc.protein + (food.protein || 0),
+          carbs: acc.carbs + (food.carbs || 0),
+          fats: acc.fats + (food.fats || 0),
+          fiber: acc.fiber + (food.fiber || 0),
+          sugar: acc.sugar + (food.sugar || 0),
+        }),
+        { calories: 0, protein: 0, carbs: 0, fats: 0, fiber: 0, sugar: 0 }
+      );
+    }
+
+    const calculatedNutrients = calculateMealNutrients(newOption.foods);
 
     const updatedMeal = await prisma.meal.update({
       where: { id: targetMeal.id },
@@ -230,34 +204,34 @@ export async function POST(request) {
 
     return NextResponse.json({
       success: true,
-      message: `Opțiunea ${
+      message: `Option ${
         optionIndex + 1
-      } pentru ${mealType} a fost regenerată cu succes`,
+      } for ${mealType} has been regenerated successfully`,
       updatedMeal: updatedMeal,
     });
   } catch (error) {
-    console.error("Eroare la regenerarea mesei:", error);
+    console.error("Error regenerating meal:", error);
 
     if (error.message.includes("OpenAI API error")) {
       return NextResponse.json(
-        { error: "Eroare la comunicarea cu OpenAI. Încearcă din nou." },
+        { error: "Error communicating with OpenAI. Try again." },
         { status: 503 }
       );
     }
 
     if (error.message.includes("nu este un JSON valid")) {
       return NextResponse.json(
-        { error: "Răspunsul generat nu este valid. Încearcă din nou." },
+        { error: "The generated response is not valid. Try again." },
         { status: 500 }
       );
     }
 
-    if (error.message.includes("nu este validă")) {
+    if (error.message.includes("is not valid")) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
 
     return NextResponse.json(
-      { error: "Eroare internă la regenerarea mesei" },
+      { error: "Internal error regenerating meal" },
       { status: 500 }
     );
   }

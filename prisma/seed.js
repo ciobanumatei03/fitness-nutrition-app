@@ -3,26 +3,6 @@ const { plans } = require("./seed-planuri-final.js");
 
 const prisma = new PrismaClient();
 
-async function getOrCreateFoodItem({
-  name,
-  calories,
-  protein,
-  carbs,
-  fats,
-  fiber,
-  sugar,
-}) {
-  let item = await prisma.foodItem.findFirst({
-    where: { name: { equals: name, mode: "insensitive" } },
-  });
-
-  if (item) return item;
-
-  return await prisma.foodItem.create({
-    data: { name, calories, protein, carbs, fats, fiber, sugar },
-  });
-}
-
 async function seedPlans() {
   for (const plan of plans) {
     const existingPlan = await prisma.nutritionPlan.findFirst({
@@ -33,6 +13,7 @@ async function seedPlans() {
       console.log(`Plan already exists: ${plan.name} - skipping`);
       continue;
     }
+
     const createdPlan = await prisma.nutritionPlan.create({
       data: {
         name: plan.name,
@@ -45,38 +26,34 @@ async function seedPlans() {
         dailyFiber: plan.dailyFiber,
         dailySugar: plan.dailySugar,
         meals: {
-          create: await Promise.all(
-            plan.meals.map(async (meal) => {
-              const createdMealFoods = await Promise.all(
-                meal.foods.map(async (food) => {
-                  const foodItem = await getOrCreateFoodItem(food);
+          create: plan.meals.map((meal) => {
+            return {
+              name: meal.name,
+              calories: meal.calories,
+              protein: meal.protein,
+              carbs: meal.carbs,
+              fats: meal.fats,
+              fiber: meal.fiber,
+              sugar: meal.sugar,
+              mealFoods: {
+                create: meal.foods.map((food) => {
                   return {
                     name: food.name,
                     quantity: food.quantity,
                     unit: food.unit,
-                    calories: food.calories,
-                    protein: food.protein,
-                    carbs: food.carbs,
-                    fats: food.fats,
-                    fiber: food.fiber,
-                    sugar: food.sugar,
-                    foodItem: { connect: { id: foodItem.id } },
+                    calories: food.calories || 0,
+                    protein: food.protein || 0,
+                    carbs: food.carbs || 0,
+                    fats: food.fats || 0,
+                    fiber: food.fiber || 0,
+                    sugar: food.sugar || 0,
+                    ingredients: food.ingredients || [],
+                    ingredients: food.ingredients || [],
                   };
-                })
-              );
-
-              return {
-                name: meal.name,
-                calories: meal.calories,
-                protein: meal.protein,
-                carbs: meal.carbs,
-                fats: meal.fats,
-                fiber: meal.fiber,
-                sugar: meal.sugar,
-                mealFoods: { create: createdMealFoods },
-              };
-            })
-          ),
+                }),
+              },
+            };
+          }),
         },
       },
     });

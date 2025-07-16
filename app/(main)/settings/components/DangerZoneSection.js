@@ -1,9 +1,21 @@
 "use client";
 
+import { useEffect, useActionState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { deleteAccount } from "../actions";
 
-export default function DangerZoneSection({ isPending, handleFormSubmit }) {
+export default function DangerZoneSection({ onUpdateSuccess }) {
+  const [state, formAction, isPending] = useActionState(deleteAccount, {
+    success: false,
+    error: null,
+  });
+
+  useEffect(() => {
+    if (state.success || state.error) {
+      onUpdateSuccess(state);
+    }
+  }, [state, onUpdateSuccess]);
+
   return (
     <div>
       <div className="flex items-center gap-3 mb-6">
@@ -12,16 +24,15 @@ export default function DangerZoneSection({ isPending, handleFormSubmit }) {
       </div>
 
       <div className="bg-red-50 border border-red-200 rounded-lg p-6">
-        <h3 className="text-lg font-semibold text-red-900 mb-4">
+        <h3 className="text-lg font-semibold text-red-800 mb-2">
           Delete Account
         </h3>
-        <p className="text-red-700 mb-6">
+        <p className="text-sm text-red-700 mb-4">
           Once you delete your account, there is no going back. Please be
-          certain. All your data, including workouts, nutrition logs, and
-          preferences will be permanently deleted.
+          certain.
         </p>
 
-        <form action={handleFormSubmit(deleteAccount)} className="space-y-4">
+        <form action={formAction} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-red-700 mb-2">
               Type DELETE to confirm

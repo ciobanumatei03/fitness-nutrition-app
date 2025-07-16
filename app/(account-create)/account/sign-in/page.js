@@ -1,4 +1,4 @@
-import { loginUser } from "@/lib/actions";
+import { loginUser } from "../actions";
 import LoginForm from "@/components/auth/login-form";
 import Link from "next/link";
 

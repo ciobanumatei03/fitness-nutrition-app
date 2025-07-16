@@ -9,6 +9,7 @@ import {
   Plus,
   Eye,
   Target,
+  Flame,
 } from "lucide-react";
 import MotivationFocusCards from "@/components/shared/motivation-focus-cards";
 import HydrationCard from "@/components/home/hydration-card";
@@ -149,8 +150,12 @@ export default async function LoggedPage({
                     </span>{" "}
                     / {calories.goal} kcal
                   </div>
-                  <div className="text-xs text-gray-500">
+                  <div className="text-xs text-orange-600 font-medium flex items-center justify-center gap-1">
+                    <Flame className="w-3 h-3" />
                     Burned: {calories.burned} kcal
+                  </div>
+                  <div className="text-xs text-gray-500 mt-1">
+                    Net: {calories.consumed - calories.burned} kcal
                   </div>
                 </footer>
               </article>
@@ -264,7 +269,7 @@ export default async function LoggedPage({
               </Link>
 
               <Link
-                href="/workouts/add"
+                href="/workouts"
                 className="group bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white p-6 rounded-2xl shadow-lg transition-all duration-300 hover:shadow-xl hover:scale-105"
               >
                 <header className="flex items-center justify-between mb-3">

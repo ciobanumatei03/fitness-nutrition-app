@@ -1,95 +1,76 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useActionState } from "react";
 import { Heart, Droplets, Save, CheckCircle } from "lucide-react";
 import { updatePreferences } from "../actions";
 import { SettingsCheckbox } from "@/components/ui/settings-checkbox";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import {
+  DIET_PREFERENCES,
+  WORKOUT_PREFERENCES,
+  MEDICAL_CONDITIONS,
+} from "@/lib/constants";
 
-export default function PreferencesSection({
-  profile,
-  isPending,
-  handleFormSubmit,
-}) {
+export default function PreferencesSection({ profile, onUpdateSuccess }) {
   const [dailyWaterGoal, setDailyWaterGoal] = useState(
     profile?.dailyWaterGoal || 2000
   );
   const [dietPreferences, setDietPreferences] = useState(
-    profile?.preferences?.diet || {}
+    profile?.preferences?.diet?.preferences || []
   );
   const [workoutPreferences, setWorkoutPreferences] = useState(
-    profile?.preferences?.workout || {}
+    profile?.preferences?.workout?.preferences || []
   );
   const [medicalConditions, setMedicalConditions] = useState(
     profile?.medicalConditions || []
   );
 
-  const medicalConditionOptions = [
-    { value: "diabetes", label: "Diabetes" },
-    { value: "hypertension", label: "High Blood Pressure" },
-    { value: "heart_disease", label: "Heart Disease" },
-    { value: "arthritis", label: "Arthritis" },
-    { value: "asthma", label: "Asthma" },
-    { value: "back_problems", label: "Back Problems" },
-    { value: "knee_problems", label: "Knee Problems" },
-    { value: "other", label: "Other" },
-  ];
+  const [state, formAction, isPending] = useActionState(updatePreferences, {
+    success: false,
+    error: null,
+  });
 
-  // Update local state when profile changes
   useEffect(() => {
     setDailyWaterGoal(profile?.dailyWaterGoal || 2000);
-    setDietPreferences(profile?.preferences?.diet || {});
-    setWorkoutPreferences(profile?.preferences?.workout || {});
+    setDietPreferences(profile?.preferences?.diet?.preferences || []);
+    setWorkoutPreferences(profile?.preferences?.workout?.preferences || []);
     setMedicalConditions(profile?.medicalConditions || []);
   }, [profile]);
 
-  const handleDietPreferenceToggle = (prefName) => {
-    setDietPreferences((prev) => ({
-      ...prev,
-      [prefName]: !prev[prefName],
-    }));
-  };
+  useEffect(() => {
+    if (state.success || state.error) {
+      onUpdateSuccess(state);
+    }
+  }, [state, onUpdateSuccess]);
 
-  const handleWorkoutPreferenceToggle = (prefName) => {
-    setWorkoutPreferences((prev) => ({
-      ...prev,
-      [prefName]: !prev[prefName],
-    }));
-  };
-
-  const handleMedicalConditionToggle = (conditionValue) => {
-    setMedicalConditions((prev) =>
-      prev.includes(conditionValue)
-        ? prev.filter((c) => c !== conditionValue)
-        : [...prev, conditionValue]
+  const handleDietPreferenceToggle = (preference) => {
+    setDietPreferences((prev) =>
+      prev.includes(preference)
+        ? prev.filter((p) => p !== preference)
+        : [...prev, preference]
     );
   };
 
-  const handleFormAction = async (formData) => {
-    // Add the current state values to formData
-    formData.set("dailyWaterGoal", dailyWaterGoal.toString());
+  const handleWorkoutPreferenceToggle = (preference) => {
+    setWorkoutPreferences((prev) =>
+      prev.includes(preference)
+        ? prev.filter((p) => p !== preference)
+        : [...prev, preference]
+    );
+  };
 
-    // Add diet preferences
-    Object.entries(dietPreferences).forEach(([key, value]) => {
-      if (value) {
-        formData.set(key, "on");
+  const handleMedicalConditionToggle = (condition) => {
+    setMedicalConditions((prev) => {
+      const isNone = condition === "None";
+      if (isNone) {
+        return [condition];
+      } else if (prev.includes(condition)) {
+        return prev.filter((c) => c !== condition && c !== "None");
+      } else {
+        return [...prev.filter((c) => c !== "None"), condition];
       }
     });
-
-    // Add workout preferences
-    Object.entries(workoutPreferences).forEach(([key, value]) => {
-      if (value) {
-        formData.set(key, "on");
-      }
-    });
-
-    // Add medical conditions
-    medicalConditions.forEach((condition) => {
-      formData.append("medicalConditions", condition);
-    });
-
-    return handleFormSubmit(updatePreferences)(formData);
   };
 
   return (
@@ -101,7 +82,34 @@ export default function PreferencesSection({
         </h2>
       </div>
 
-      <form action={handleFormAction} className="space-y-8">
+      <form action={formAction} className="space-y-8">
+        {/* Hidden inputs for current state */}
+        <input type="hidden" name="dailyWaterGoal" value={dailyWaterGoal} />
+        {dietPreferences.map((preference) => (
+          <input
+            key={`diet-${preference}`}
+            type="hidden"
+            name="diet"
+            value={preference}
+          />
+        ))}
+        {workoutPreferences.map((preference) => (
+          <input
+            key={`workout-${preference}`}
+            type="hidden"
+            name="workout"
+            value={preference}
+          />
+        ))}
+        {medicalConditions.map((condition) => (
+          <input
+            key={`medical-${condition}`}
+            type="hidden"
+            name="medicalConditions"
+            value={condition}
+          />
+        ))}
+
         {/* Water Goal */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -130,39 +138,32 @@ export default function PreferencesSection({
             Diet Preferences
           </label>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-            {[
-              { name: "vegetarian", label: "Vegetarian" },
-              { name: "vegan", label: "Vegan" },
-              { name: "glutenFree", label: "Gluten Free" },
-              { name: "dairyFree", label: "Dairy Free" },
-              { name: "lowCarb", label: "Low Carb" },
-              { name: "keto", label: "Ketogenic" },
-            ].map((pref) => {
-              const isSelected = dietPreferences[pref.name];
+            {DIET_PREFERENCES.map((preference) => {
+              const isSelected = dietPreferences.includes(preference);
               return (
                 <label
-                  key={pref.name}
-                  htmlFor={pref.name}
+                  key={preference}
+                  htmlFor={`diet-${preference}`}
                   className={cn(
                     "relative flex items-center space-x-3 p-3 border-2 rounded-lg cursor-pointer transition-all duration-300 hover:shadow-md",
                     isSelected
-                      ? "border-emerald-500 bg-emerald-50 shadow-lg scale-[1.02]"
+                      ? "border-green-500 bg-green-50 shadow-lg scale-[1.02]"
                       : "border-gray-200 hover:border-gray-300 bg-white"
                   )}
                 >
                   <SettingsCheckbox
-                    id={pref.name}
+                    id={`diet-${preference}`}
                     checked={isSelected}
                     onCheckedChange={() =>
-                      handleDietPreferenceToggle(pref.name)
+                      handleDietPreferenceToggle(preference)
                     }
                     className="flex-shrink-0"
                   />
                   <span className="text-sm font-medium text-gray-900 flex-1">
-                    {pref.label}
+                    {preference}
                   </span>
                   {isSelected && (
-                    <CheckCircle className="w-4 h-4 text-emerald-500 flex-shrink-0 animate-in fade-in-0 zoom-in-95 duration-200" />
+                    <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0 animate-in fade-in-0 zoom-in-95 duration-200" />
                   )}
                 </label>
               );
@@ -176,39 +177,32 @@ export default function PreferencesSection({
             Workout Preferences
           </label>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-            {[
-              { name: "homeWorkouts", label: "Home Workouts" },
-              { name: "gymWorkouts", label: "Gym Workouts" },
-              { name: "cardio", label: "Cardio" },
-              { name: "strength", label: "Strength Training" },
-              { name: "yoga", label: "Yoga" },
-              { name: "pilates", label: "Pilates" },
-            ].map((pref) => {
-              const isSelected = workoutPreferences[pref.name];
+            {WORKOUT_PREFERENCES.map((preference) => {
+              const isSelected = workoutPreferences.includes(preference);
               return (
                 <label
-                  key={pref.name}
-                  htmlFor={pref.name}
+                  key={preference}
+                  htmlFor={`workout-${preference}`}
                   className={cn(
                     "relative flex items-center space-x-3 p-3 border-2 rounded-lg cursor-pointer transition-all duration-300 hover:shadow-md",
                     isSelected
-                      ? "border-indigo-500 bg-indigo-50 shadow-lg scale-[1.02]"
+                      ? "border-blue-500 bg-blue-50 shadow-lg scale-[1.02]"
                       : "border-gray-200 hover:border-gray-300 bg-white"
                   )}
                 >
                   <SettingsCheckbox
-                    id={pref.name}
+                    id={`workout-${preference}`}
                     checked={isSelected}
                     onCheckedChange={() =>
-                      handleWorkoutPreferenceToggle(pref.name)
+                      handleWorkoutPreferenceToggle(preference)
                     }
                     className="flex-shrink-0"
                   />
                   <span className="text-sm font-medium text-gray-900 flex-1">
-                    {pref.label}
+                    {preference}
                   </span>
                   {isSelected && (
-                    <CheckCircle className="w-4 h-4 text-indigo-500 flex-shrink-0 animate-in fade-in-0 zoom-in-95 duration-200" />
+                    <CheckCircle className="w-4 h-4 text-blue-500 flex-shrink-0 animate-in fade-in-0 zoom-in-95 duration-200" />
                   )}
                 </label>
               );
@@ -221,13 +215,13 @@ export default function PreferencesSection({
           <label className="block text-sm font-medium text-gray-700 mb-4">
             Medical Conditions
           </label>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {medicalConditionOptions.map((condition) => {
-              const isSelected = medicalConditions.includes(condition.value);
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+            {MEDICAL_CONDITIONS.map((condition) => {
+              const isSelected = medicalConditions.includes(condition);
               return (
                 <label
-                  key={condition.value}
-                  htmlFor={condition.value}
+                  key={condition}
+                  htmlFor={`medical-${condition}`}
                   className={cn(
                     "relative flex items-center space-x-3 p-3 border-2 rounded-lg cursor-pointer transition-all duration-300 hover:shadow-md",
                     isSelected
@@ -236,15 +230,15 @@ export default function PreferencesSection({
                   )}
                 >
                   <SettingsCheckbox
-                    id={condition.value}
+                    id={`medical-${condition}`}
                     checked={isSelected}
                     onCheckedChange={() =>
-                      handleMedicalConditionToggle(condition.value)
+                      handleMedicalConditionToggle(condition)
                     }
                     className="flex-shrink-0"
                   />
                   <span className="text-sm font-medium text-gray-900 flex-1">
-                    {condition.label}
+                    {condition}
                   </span>
                   {isSelected && (
                     <CheckCircle className="w-4 h-4 text-red-500 flex-shrink-0 animate-in fade-in-0 zoom-in-95 duration-200" />

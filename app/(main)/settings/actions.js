@@ -6,7 +6,7 @@ import bcrypt from "bcrypt";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-export async function updatePersonalInfo(formData) {
+export async function updatePersonalInfo(prevState, formData) {
   const session = await auth();
 
   if (!session?.user?.id) {
@@ -18,7 +18,7 @@ export async function updatePersonalInfo(formData) {
     const lastName = formData.get("lastName");
     const email = formData.get("email");
 
-    await prisma.user.update({
+    const updatedUser = await prisma.user.update({
       where: { id: session.user.id },
       data: {
         firstName,
@@ -31,6 +31,11 @@ export async function updatePersonalInfo(formData) {
     return {
       success: true,
       message: "Personal information updated successfully",
+      userData: {
+        firstName: updatedUser.firstName,
+        lastName: updatedUser.lastName,
+        email: updatedUser.email,
+      },
     };
   } catch (error) {
     console.error("Error updating personal info:", error);
@@ -38,7 +43,7 @@ export async function updatePersonalInfo(formData) {
   }
 }
 
-export async function updatePhysicalStats(formData) {
+export async function updatePhysicalStats(prevState, formData) {
   const session = await auth();
 
   if (!session?.user?.id) {
@@ -50,7 +55,7 @@ export async function updatePhysicalStats(formData) {
     const weight = parseFloat(formData.get("weight"));
     const goalWeight = parseFloat(formData.get("goalWeight"));
 
-    await prisma.profile.update({
+    const updatedProfile = await prisma.profile.update({
       where: { userId: session.user.id },
       data: {
         height,
@@ -60,14 +65,22 @@ export async function updatePhysicalStats(formData) {
     });
 
     revalidatePath("/settings");
-    return { success: true, message: "Physical stats updated successfully" };
+    return {
+      success: true,
+      message: "Physical stats updated successfully",
+      profileData: {
+        height: updatedProfile.height,
+        weight: updatedProfile.weight,
+        goalWeight: updatedProfile.goalWeight,
+      },
+    };
   } catch (error) {
     console.error("Error updating physical stats:", error);
     return { success: false, error: "Failed to update physical stats" };
   }
 }
 
-export async function updateActivityAndGoals(formData) {
+export async function updateActivityAndGoals(prevState, formData) {
   const session = await auth();
 
   if (!session?.user?.id) {
@@ -78,7 +91,7 @@ export async function updateActivityAndGoals(formData) {
     const activityLevel = formData.get("activityLevel");
     const goals = formData.getAll("goals");
 
-    await prisma.profile.update({
+    const updatedProfile = await prisma.profile.update({
       where: { userId: session.user.id },
       data: {
         activityLevel,
@@ -90,6 +103,10 @@ export async function updateActivityAndGoals(formData) {
     return {
       success: true,
       message: "Activity level and goals updated successfully",
+      profileData: {
+        activityLevel: updatedProfile.activityLevel,
+        goals: updatedProfile.goals,
+      },
     };
   } catch (error) {
     console.error("Error updating activity and goals:", error);
@@ -100,7 +117,7 @@ export async function updateActivityAndGoals(formData) {
   }
 }
 
-export async function updatePersonalDetails(formData) {
+export async function updatePersonalDetails(prevState, formData) {
   const session = await auth();
 
   if (!session?.user?.id) {
@@ -121,20 +138,28 @@ export async function updatePersonalDetails(formData) {
       updateData.dob = new Date(dobString);
     }
 
-    await prisma.profile.update({
+    const updatedProfile = await prisma.profile.update({
       where: { userId: session.user.id },
       data: updateData,
     });
 
     revalidatePath("/settings");
-    return { success: true, message: "Personal details updated successfully" };
+    return {
+      success: true,
+      message: "Personal details updated successfully",
+      profileData: {
+        sex: updatedProfile.sex,
+        dob: updatedProfile.dob,
+        countryOfResidence: updatedProfile.countryOfResidence,
+      },
+    };
   } catch (error) {
     console.error("Error updating personal details:", error);
     return { success: false, error: "Failed to update personal details" };
   }
 }
 
-export async function updatePreferences(formData) {
+export async function updatePreferences(prevState, formData) {
   const session = await auth();
 
   if (!session?.user?.id) {
@@ -145,36 +170,26 @@ export async function updatePreferences(formData) {
     const dailyWaterGoal = parseFloat(formData.get("dailyWaterGoal"));
     const medicalConditions = formData.getAll("medicalConditions");
 
-    const dietPreferences = {
-      vegetarian: formData.get("vegetarian") === "on",
-      vegan: formData.get("vegan") === "on",
-      glutenFree: formData.get("glutenFree") === "on",
-      dairyFree: formData.get("dairyFree") === "on",
-      lowCarb: formData.get("lowCarb") === "on",
-      keto: formData.get("keto") === "on",
-    };
-
-    const workoutPreferences = {
-      homeWorkouts: formData.get("homeWorkouts") === "on",
-      gymWorkouts: formData.get("gymWorkouts") === "on",
-      cardio: formData.get("cardio") === "on",
-      strength: formData.get("strength") === "on",
-      yoga: formData.get("yoga") === "on",
-      pilates: formData.get("pilates") === "on",
-    };
-
     const currentProfile = await prisma.profile.findUnique({
       where: { userId: session.user.id },
       select: { preferences: true },
     });
 
+    const dietPreferences = formData.getAll("diet");
+
+    const workoutPreferences = formData.getAll("workout");
+
     const updatedPreferences = {
       ...currentProfile.preferences,
-      diet: dietPreferences,
-      workout: workoutPreferences,
+      diet: {
+        preferences: dietPreferences,
+      },
+      workout: {
+        preferences: workoutPreferences,
+      },
     };
 
-    await prisma.profile.update({
+    const updatedProfile = await prisma.profile.update({
       where: { userId: session.user.id },
       data: {
         dailyWaterGoal,
@@ -184,14 +199,22 @@ export async function updatePreferences(formData) {
     });
 
     revalidatePath("/settings");
-    return { success: true, message: "Preferences updated successfully" };
+    return {
+      success: true,
+      message: "Preferences updated successfully",
+      profileData: {
+        dailyWaterGoal: updatedProfile.dailyWaterGoal,
+        medicalConditions: updatedProfile.medicalConditions,
+        preferences: updatedProfile.preferences,
+      },
+    };
   } catch (error) {
     console.error("Error updating preferences:", error);
     return { success: false, error: "Failed to update preferences" };
   }
 }
 
-export async function updatePassword(formData) {
+export async function updatePassword(prevState, formData) {
   const session = await auth();
 
   if (!session?.user?.id) {
@@ -244,7 +267,7 @@ export async function updatePassword(formData) {
   }
 }
 
-export async function deleteAccount(formData) {
+export async function deleteAccount(prevState, formData) {
   const session = await auth();
 
   if (!session?.user?.id) {

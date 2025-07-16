@@ -41,7 +41,8 @@ export async function GET(request) {
         : data.servingSizeUnit) ||
       (data.servingSizeUnit === "MLT" || data.servingSizeUnit === "ml"
         ? "ml"
-        : data.servingSizeUnit),
+        : data.servingSizeUnit) ||
+      "g",
     ingredients: extractIngredients(data),
     fullDescription: extractDescription(data),
   };

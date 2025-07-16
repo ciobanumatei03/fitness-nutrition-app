@@ -7,6 +7,7 @@ export default function FoodCard({
   isFirst,
   isLast,
 }) {
+  console.log("food", food);
   return (
     <div
       onClick={() => onSelect(food)}

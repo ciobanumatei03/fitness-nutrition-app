@@ -179,7 +179,7 @@ export default async function NutritionPage() {
                 </GeneratePlanForm>
               )}
               <Link
-                href="/nutrition/personalized-foods"
+                href="/nutrition/foods-list"
                 className="inline-block bg-white/10 backdrop-blur-sm text-white border-2 border-white px-8 py-4 rounded-xl font-bold text-lg hover:bg-white/20 transition-all transform hover:scale-105"
               >
                 View My Food List →

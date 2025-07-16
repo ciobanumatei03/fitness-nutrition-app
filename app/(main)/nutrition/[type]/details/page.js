@@ -63,7 +63,6 @@ export default async function NutritionDetailsPage({ params }) {
 
   if (!plan) return notFound();
 
-  // Funcție helper pentru a extrage numărul opțiunii din nume
   const getOptionNumber = (mealName) => {
     const match = mealName.match(/Option (\d+)/i);
     return match ? parseInt(match[1]) : 0;
@@ -192,7 +191,7 @@ export default async function NutritionDetailsPage({ params }) {
             Daily Meal Plan
             {type === "custom" && (
               <span className="text-sm bg-blue-100 text-blue-800 px-3 py-1 rounded-full font-medium">
-                Click &quot;Regenerează&quot; to customize any meal
+                Click &quot;Regenerate&quot; to customize any meal
               </span>
             )}
           </h2>
@@ -259,7 +258,7 @@ export default async function NutritionDetailsPage({ params }) {
                                   {meal.calories} kcal
                                 </span>
                                 <span className="bg-red-100 text-red-800 px-2 py-1 rounded">
-                                  {meal.protein}g protein
+                                  {meal.protein.toFixed(2)}g protein
                                 </span>
                               </div>
 
@@ -267,25 +266,25 @@ export default async function NutritionDetailsPage({ params }) {
                                 <div className="bg-white p-2 rounded-lg">
                                   <span className="text-gray-500">Carbs: </span>
                                   <span className="font-medium">
-                                    {meal.carbs}g
+                                    {meal.carbs.toFixed(2)}g
                                   </span>
                                 </div>
                                 <div className="bg-white p-2 rounded-lg">
                                   <span className="text-gray-500">Fats: </span>
                                   <span className="font-medium">
-                                    {meal.fats}g
+                                    {meal.fats.toFixed(2)}g
                                   </span>
                                 </div>
                                 <div className="bg-white p-2 rounded-lg">
                                   <span className="text-gray-500">Fiber: </span>
                                   <span className="font-medium">
-                                    {meal.fiber}g
+                                    {meal.fiber.toFixed(2)}g
                                   </span>
                                 </div>
                                 <div className="bg-white p-2 rounded-lg">
                                   <span className="text-gray-500">Sugar: </span>
                                   <span className="font-medium">
-                                    {meal.sugar}g
+                                    {meal.sugar.toFixed(2)}g
                                   </span>
                                 </div>
                               </div>
@@ -307,11 +306,42 @@ export default async function NutritionDetailsPage({ params }) {
                                         {mealFood.quantity} {mealFood.unit}
                                       </span>
                                     </div>
-                                    <div className="text-xs text-gray-500">
+                                    <div className="text-xs text-gray-500 mb-2">
                                       {mealFood.calories} kcal •{" "}
-                                      {mealFood.protein}g P • {mealFood.carbs}g
-                                      C • {mealFood.fats}g F
+                                      {mealFood.protein.toFixed(2)}g P •{" "}
+                                      {mealFood.carbs.toFixed(2)}g C •{" "}
+                                      {mealFood.fats.toFixed(2)}g F •{" "}
+                                      {mealFood.fiber.toFixed(2)}g Fib •{" "}
+                                      {mealFood.sugar.toFixed(2)}g Sugars
                                     </div>
+
+                                    {mealFood.ingredients &&
+                                      Array.isArray(mealFood.ingredients) &&
+                                      mealFood.ingredients.length > 0 && (
+                                        <div className="mt-3 pt-3 border-t border-gray-100">
+                                          <div className="text-xs font-medium text-gray-600 mb-2">
+                                            Contains:
+                                          </div>
+                                          <div className="space-y-1">
+                                            {mealFood.ingredients.map(
+                                              (ingredient, ingredientIndex) => (
+                                                <div
+                                                  key={ingredientIndex}
+                                                  className="flex justify-between items-center text-xs bg-gray-50 px-2 py-1 rounded"
+                                                >
+                                                  <span className="text-gray-700">
+                                                    {ingredient.name}
+                                                  </span>
+                                                  <span className="text-gray-500">
+                                                    {ingredient.quantity}{" "}
+                                                    {ingredient.unit}
+                                                  </span>
+                                                </div>
+                                              )
+                                            )}
+                                          </div>
+                                        </div>
+                                      )}
                                   </div>
                                 ))}
                               </div>

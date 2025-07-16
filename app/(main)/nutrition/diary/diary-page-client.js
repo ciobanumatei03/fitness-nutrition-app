@@ -17,6 +17,7 @@ import {
   Zap,
   Activity,
   BarChart3,
+  Flame,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -27,6 +28,7 @@ const mealTimes = ["Breakfast", "Lunch", "Dinner", "Snacks"];
 
 export default function NutritionDiaryPageClient({
   totals,
+  caloriesBurned = 0,
   initialDate,
   initialFoods,
   dailyGoal,
@@ -219,6 +221,26 @@ export default function NutritionDiaryPageClient({
                   <span className="text-sm text-gray-600">Avg per meal</span>
                   <span className="font-semibold text-gray-800">
                     {Math.round(dailyTotals.calories / 4)} kcal
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-gray-600 flex items-center gap-1">
+                    Calories burned
+                  </span>
+                  <span className="font-semibold text-orange-600">
+                    {caloriesBurned} kcal
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-gray-600">Net calories</span>
+                  <span
+                    className={`font-semibold ${
+                      dailyTotals.calories - caloriesBurned > 0
+                        ? "text-green-600"
+                        : "text-red-600"
+                    }`}
+                  >
+                    {Math.round(dailyTotals.calories - caloriesBurned)} kcal
                   </span>
                 </div>
               </div>
@@ -459,6 +481,9 @@ export default function NutritionDiaryPageClient({
                     <p className="text-2xl font-bold text-pink-700">
                       {Math.round(dailyTotals.sugar)}g
                     </p>
+                    <p className="text-xs text-pink-600">
+                      Limit: {dailyGoal.sugar}g
+                    </p>
                     <div className="w-full bg-pink-200/50 h-2 rounded-full mt-3">
                       <div
                         className="bg-gradient-to-r from-pink-500 to-pink-600 h-2 rounded-full transition-all duration-500"
@@ -504,10 +529,12 @@ export default function NutritionDiaryPageClient({
                     <div className="flex items-center gap-4">
                       {foods[mealTime] && foods[mealTime].length > 0 && (
                         <span className="text-white/80 text-sm">
-                          {foods[mealTime].reduce(
-                            (sum, food) => sum + food.calories,
-                            0
-                          )}{" "}
+                          {Math.round(
+                            foods[mealTime].reduce(
+                              (sum, food) => sum + food.calories,
+                              0
+                            ) * 100
+                          ) / 100}{" "}
                           kcal
                         </span>
                       )}

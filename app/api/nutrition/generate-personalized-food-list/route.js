@@ -6,6 +6,8 @@ import { generatePersonalizedFoodList } from "@/app/(main)/nutrition/foods-list/
 export async function POST(request) {
   try {
     const session = await auth();
+    const body = await request.json();
+    const currentFoodList = body.currentFoodList || null;
 
     if (!session || !session.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -29,7 +31,6 @@ export async function POST(request) {
           medicalConditions: true,
           nutritionPlanId: true,
           customNutritionPlanId: true,
-          personalizedFoodList: true,
         },
       }),
       prisma.nutritionPlan.findFirst({
@@ -72,13 +73,6 @@ export async function POST(request) {
       return NextResponse.json({ error: "Profile not found" }, { status: 404 });
     }
 
-    if (userProfile.personalizedFoodList) {
-      return NextResponse.json({
-        message: "Lista personalizată există deja",
-        foodList: userProfile.personalizedFoodList,
-      });
-    }
-
     let currentNutritionPlan = null;
     if (userProfile.customNutritionPlanId && customPlan) {
       currentNutritionPlan = customPlan;
@@ -89,7 +83,8 @@ export async function POST(request) {
     const personalizedFoodList = await generatePersonalizedFoodList(
       userProfile,
       process.env.OPENAI_API_KEY,
-      currentNutritionPlan
+      currentNutritionPlan,
+      currentFoodList
     );
 
     const savedFoodList = await prisma.personalizedFoodList.create({
@@ -104,14 +99,14 @@ export async function POST(request) {
 
     return NextResponse.json({
       success: true,
-      message: "Lista personalizată de alimente a fost generată cu succes",
+      message: "Personalized food list has been generated successfully",
       foodList: savedFoodList,
     });
   } catch (error) {
     console.error("Eroare la generarea listei personalizate:", error);
     return NextResponse.json(
       {
-        error: "Eroare la generarea listei personalizate",
+        error: "Error generating personalized food list",
         details: error.message,
       },
       { status: 500 }
@@ -130,7 +125,7 @@ export async function GET(request) {
     const userProfile = await prisma.profile.findUnique({
       where: { userId: session.user.id },
       select: {
-        personalizedFoodList: true,
+        id: true,
       },
     });
 
@@ -138,22 +133,28 @@ export async function GET(request) {
       return NextResponse.json({ error: "Profile not found" }, { status: 404 });
     }
 
-    if (!userProfile.personalizedFoodList) {
+    const personalizedFoodList = await prisma.personalizedFoodList.findUnique({
+      where: {
+        profileId: userProfile.id,
+      },
+    });
+
+    if (!personalizedFoodList) {
       return NextResponse.json({
-        message: "Nu există listă personalizată generată",
+        success: false,
         foodList: null,
       });
     }
 
     return NextResponse.json({
       success: true,
-      foodList: userProfile.personalizedFoodList,
+      foodList: personalizedFoodList,
     });
   } catch (error) {
     console.error("Eroare la obținerea listei personalizate:", error);
     return NextResponse.json(
       {
-        error: "Eroare la obținerea listei personalizate",
+        error: "Error retrieving personalized food list",
         details: error.message,
       },
       { status: 500 }
@@ -186,13 +187,13 @@ export async function DELETE(request) {
 
     return NextResponse.json({
       success: true,
-      message: "Lista personalizată a fost ștearsă cu succes",
+      message: "Personalized food list has been deleted successfully",
     });
   } catch (error) {
     console.error("Eroare la ștergerea listei personalizate:", error);
     return NextResponse.json(
       {
-        error: "Eroare la ștergerea listei personalizate",
+        error: "Error deleting personalized food list",
         details: error.message,
       },
       { status: 500 }

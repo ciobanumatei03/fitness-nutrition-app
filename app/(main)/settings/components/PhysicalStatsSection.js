@@ -1,13 +1,21 @@
 "use client";
 
+import { useActionState, useEffect } from "react";
 import { Scale, Save } from "lucide-react";
 import { updatePhysicalStats } from "../actions";
 
-export default function PhysicalStatsSection({
-  profile,
-  isPending,
-  handleFormSubmit,
-}) {
+export default function PhysicalStatsSection({ profile, onUpdateSuccess }) {
+  const [state, formAction, isPending] = useActionState(updatePhysicalStats, {
+    success: false,
+    error: null,
+  });
+
+  useEffect(() => {
+    if (state.success || state.error) {
+      onUpdateSuccess(state);
+    }
+  }, [state, onUpdateSuccess]);
+
   return (
     <div>
       <div className="flex items-center gap-3 mb-6">
@@ -15,10 +23,7 @@ export default function PhysicalStatsSection({
         <h2 className="text-2xl font-bold text-gray-900">Physical Stats</h2>
       </div>
 
-      <form
-        action={handleFormSubmit(updatePhysicalStats)}
-        className="space-y-6"
-      >
+      <form action={formAction} className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">

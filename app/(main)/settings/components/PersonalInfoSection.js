@@ -1,13 +1,21 @@
 "use client";
 
+import { useActionState, useEffect } from "react";
 import { User, Save } from "lucide-react";
 import { updatePersonalInfo } from "../actions";
 
-export default function PersonalInfoSection({
-  userData,
-  isPending,
-  handleFormSubmit,
-}) {
+export default function PersonalInfoSection({ userData, onUpdateSuccess }) {
+  const [state, formAction, isPending] = useActionState(updatePersonalInfo, {
+    success: false,
+    error: null,
+  });
+
+  useEffect(() => {
+    if (state.success || state.error) {
+      onUpdateSuccess(state);
+    }
+  }, [state, onUpdateSuccess]);
+
   return (
     <div>
       <div className="flex items-center gap-3 mb-6">
@@ -17,7 +25,7 @@ export default function PersonalInfoSection({
         </h2>
       </div>
 
-      <form action={handleFormSubmit(updatePersonalInfo)} className="space-y-6">
+      <form action={formAction} className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">

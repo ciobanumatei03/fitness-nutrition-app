@@ -11,9 +11,14 @@ export async function POST(request) {
     }
 
     const body = await request.json();
-    const { workoutId, duration, exercises, notes } = body;
+    const {
+      customWorkoutId,
+      duration,
+      totalRestTime,
+      exercises,
+      caloriesBurned,
+    } = body;
 
-    // Get user profile
     const profile = await prisma.profile.findUnique({
       where: { userId: session.user.id },
     });
@@ -22,34 +27,55 @@ export async function POST(request) {
       return NextResponse.json({ error: "Profile not found" }, { status: 404 });
     }
 
-    // Create workout log
     const workoutLog = await prisma.workoutLog.create({
       data: {
         profileId: profile.id,
-        workoutId: workoutId,
+        customWorkoutId: customWorkoutId,
         date: new Date(),
         duration: duration,
-        notes: notes || null,
+        totalRestTime: totalRestTime || 0,
+        caloriesBurned: caloriesBurned || 0,
       },
     });
 
-    // Create exercise logs if provided
     if (exercises && exercises.length > 0) {
-      await prisma.workoutLogExercise.createMany({
-        data: exercises.map((exercise) => ({
-          workoutLogId: workoutLog.id,
-          exerciseId: exercise.exerciseId,
-          sets: exercise.sets,
-          reps: exercise.reps,
-          weight: exercise.weight,
-          duration: exercise.duration,
-          restTime: exercise.restTime,
-          notes: exercise.notes,
-        })),
-      });
+      for (const exercise of exercises) {
+        const exerciseDetails = await prisma.customWorkoutExercise.findUnique({
+          where: { id: exercise.id },
+          select: { name: true, muscle: true, type: true },
+        });
+
+        const sets = exercise.sets?.map((set) => set.reps || 0) || [];
+        const reps = exercise.sets?.map((set) => set.reps || 0) || [];
+        const weights = exercise.sets?.map((set) => set.weight || 0) || [];
+
+        await prisma.workoutLogExercise.create({
+          data: {
+            workoutLogId: workoutLog.id,
+            customWorkoutExerciseId: exercise.id,
+            exerciseName: exerciseDetails?.name || exercise.name,
+            exerciseMuscle: exerciseDetails?.muscle,
+            exerciseType: exerciseDetails?.type,
+            sets,
+            reps,
+            weights,
+          },
+        });
+      }
     }
 
-    // Revalidate paths that show workout data
+    await prisma.customWorkout.update({
+      where: { id: customWorkoutId },
+      data: {
+        status: "COMPLETED",
+        completedAt: new Date(),
+        totalDuration: duration * 60,
+        activeProfile: {
+          disconnect: true,
+        },
+      },
+    });
+
     revalidatePath("/workouts");
     revalidatePath("/");
 
