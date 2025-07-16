@@ -230,7 +230,6 @@ export default function NotLoggedInHomePage() {
           >
             Start Your Journey Now
           </Link>
-          <Link href="/test">Test</Link>
         </div>
       </section>
     </main>
